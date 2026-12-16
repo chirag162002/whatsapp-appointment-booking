@@ -311,6 +311,8 @@ async function deliver(db: Db, message: Message): Promise<Change> {
 }
 
 export async function sendDue(db: Db, deadline = Date.now() + 15_000) {
+  // For use after a restore, while we check nothing would be sent twice.
+  if (process.env.SENDING_PAUSED === "true") return;
   while (Date.now() < deadline) {
     const messages = must(await db.rpc("claim_messages", { p_limit: 20 }));
     if (!messages.length) return;

@@ -1,11 +1,17 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { contentSecurityPolicy } from "@/lib/csp";
 import { supabasePublishableKey, supabaseUrl } from "@/lib/env";
 
 const PUBLIC_PATHS = ["/login", "/invite"];
 
 /** Refreshes the session cookie and sends signed-out visitors to /login. */
 export async function proxy(request: NextRequest) {
+  // Next.js reads the nonce from the request and puts it on its own scripts.
+  const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
+  const policy = contentSecurityPolicy(nonce, process.env.NODE_ENV === "development");
+  request.headers.set("x-nonce", nonce);
+  request.headers.set("Content-Security-Policy", policy);
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(supabaseUrl(), supabasePublishableKey(), {
@@ -31,6 +37,7 @@ export async function proxy(request: NextRequest) {
   if (!data?.claims && !open) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
+  response.headers.set("Content-Security-Policy", policy);
   return response;
 }
 

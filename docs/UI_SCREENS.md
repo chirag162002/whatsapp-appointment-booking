@@ -39,6 +39,7 @@ Roles: O owner, R receptionist, D doctor, A super admin. Mobile (M) screens work
 | Payments setup | `/settings/payments` | O | Keys (write only), webhook URL, test/live badge, pay mode |
 | Staff | `/settings/staff` | O | Invite link, roles, permissions. Last owner cannot be removed |
 | Notifications | `/settings/notifications` | O | Reminder switches, cancel cutoff, alert contacts |
+| Two-step sign-in | `/mfa` | All | Set up, enter code, turn off (not platform admins) |
 | Audit log | `/settings/audit` | O | Filter by person, action, date |
 | Privacy requests | `/settings/privacy` | O | Queue with due dates |
 

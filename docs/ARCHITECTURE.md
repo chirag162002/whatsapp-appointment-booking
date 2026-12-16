@@ -50,7 +50,7 @@ The tables are the queues.
 | holds | 1 min | Expire unpaid or unconfirmed holds |
 | reminders | 1 min | Add due reminders and follow-ups to `notices` |
 | monitor | 5 min | Call `/api/jobs/monitor`: stalls, failure rate, account problems, reported to Sentry |
-| retention (Phase 8) | daily | Apply retention rules, trim cron history |
+| retention | daily, 03:00 IST | Apply retention rules, trim cron history |
 
 ## Exactly-once behaviour
 - **Inbound:** `webhook_events` is unique on `(provider, event_key)`. One Meta POST can hold many messages and statuses, so each becomes its own row.

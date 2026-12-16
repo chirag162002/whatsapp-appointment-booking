@@ -40,7 +40,7 @@
 | `consents` | clinic_id, contact_id, patient_id, purpose(utility/marketing/guardian), granted (false = withdrawn), at, source, notice_version, evidence (message id or staff id). Append only; the latest row wins |
 | `appointments` | clinic_id, branch_id, doctor_id, service_id, patient_id, mode, start_at, end_at, block_end_at, seat, queue_session_id, token_no, status, source(whatsapp/walk_in/phone), hold_expires_at, fee_paise, rescheduled_from, delay_min |
 | `appointment_events` | appointment_id, from_status, to_status, actor, at |
-| `data_requests` | contact_id, type(access/correction/deletion/grievance), status, due_at, handled_by |
+| `data_requests` | contact_id, type(access/correction/deletion/grievance), status(open/done/refused), due_at, created_by, handled_by. Written by `add_data_request`, `close_data_request`, `erase_contact`; `export_contact_data` reads |
 
 `wa_user_id` matters: WhatsApp users with usernames can appear **without a phone number**. Patients are matched by `wa_user_id` first, then phone.
 
@@ -98,6 +98,7 @@ Live queue: a trigger on `appointments` sends an empty message on the private Re
 - Helpers `is_member(clinic_id, roles[])` and `is_platform_admin()` are `security definer` with a fixed `search_path`.
 - Doctors see appointments where `doctor_id` is their own, and patients who have one.
 - Secrets, `webhook_events` and queues: no client policies at all.
+- `check_request` runs before every API request and refuses a password-only session for anyone with two-step sign-in on. Platform powers require it (`is_platform_admin`).
 - Platform admins read clinics, plans, usage counts and health views, not patients, chats or appointments.
 
 ## Indexes

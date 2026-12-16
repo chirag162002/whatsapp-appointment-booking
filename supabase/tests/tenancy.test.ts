@@ -20,6 +20,7 @@ const TABLES = [
   "consents",
   "contacts",
   "conversations",
+  "data_requests",
   "doctor_branches",
   "doctor_services",
   "doctors",

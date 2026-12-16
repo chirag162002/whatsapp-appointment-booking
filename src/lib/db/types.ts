@@ -215,6 +215,26 @@ isOneToOne: false
       referencedColumns: ["id","clinic_id"]
     }
                   ]
+                },"data_requests": {
+                  Row: {
+                    "clinic_id": string,"contact_id": string,"created_at": string,"created_by": string,"due_at": string,"handled_at": string | null,"handled_by": string | null,"id": string,"status": string,"type": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "clinic_id": string,"contact_id": string,"created_at"?: string,"created_by": string,"due_at"?: string,"handled_at"?: string | null,"handled_by"?: string | null,"id"?: string,"status"?: string,"type": string
+                  }
+                  Update: {
+                    "clinic_id"?: string,"contact_id"?: string,"created_at"?: string,"created_by"?: string,"due_at"?: string,"handled_at"?: string | null,"handled_by"?: string | null,"id"?: string,"status"?: string,"type"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "data_requests_contact_id_clinic_id_fkey"
+      columns: ["contact_id","clinic_id"]
+isOneToOne: false
+      referencedRelation: "contacts"
+      referencedColumns: ["id","clinic_id"]
+    }
+                  ]
                 },"doctor_branches": {
                   Row: {
                     "branch_id": string,"clinic_id": string,"doctor_id": string
@@ -811,7 +831,10 @@ isOneToOne: true
             [_ in never]: never
           }
           Functions: {
-            "add_membership":
+            "add_data_request":
+{ Args: { "p_contact": string,"p_type": string }; Returns: undefined
+                           },
+"add_membership":
 { Args: { "p_actor": string,"p_clinic": string,"p_role": Database["public"]['Enums']["member_role"],"p_user": string }; Returns: string
                            },
 "apply_payment":
@@ -839,6 +862,9 @@ isOneToOne: true
                            },
 "cancel_follow_up":
 { Args: { "p_id": string }; Returns: undefined
+                           },
+"check_request":
+{ Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "claim_events":
 { Args: { "p_limit": number }; Returns: {
@@ -964,6 +990,9 @@ isOneToOne: true
               "label": string,"section": string,"value": number
             }[]
                            },
+"close_data_request":
+{ Args: { "p_id": string,"p_status": string }; Returns: undefined
+                           },
 "close_invoice":
 { Args: { "p_id": string,"p_status": string }; Returns: undefined
                            },
@@ -978,6 +1007,12 @@ isOneToOne: true
                            },
 "create_invoice":
 { Args: { "p_amount": number,"p_clinic": string,"p_due": string,"p_end": string,"p_start": string }; Returns: undefined
+                           },
+"erase_contact":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"export_contact_data":
+{ Args: { "p_id": string }; Returns: Json
                            },
 "finish_event":
 { Args: { "p_conversation": string,"p_event": number,"p_mode": string,"p_replies": Json,"p_state": Json }; Returns: undefined

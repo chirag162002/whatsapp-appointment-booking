@@ -30,10 +30,12 @@ Both Supabase projects are in `ap-south-1`. Vercel functions run in `bom1` (`ver
 | `SENTRY_AUTH_TOKEN` | yes | Source map upload |
 | `SUPABASE_DB_URL` | yes | Local tests only |
 
-Variables for WhatsApp, jobs and encryption are added in the phase that uses them.
+| `SENDING_PAUSED` | no | `true` holds all outgoing messages |
 
 ## First setup of a cloud project
-- Authentication settings: turn **off** new sign-ups, set minimum password length 10.
+- Authentication settings: turn **off** new sign-ups, set minimum password length 10, and check that authenticator-app (TOTP) factors are enabled.
+- After the migrations, confirm that a password-only session of a user with two-step sign-in gets `MFA_REQUIRED` from the API.
+- Lost authenticator: check who is asking, then `npm run admin:reset-mfa -- <email>`.
 - Create the first platform admin: `npm run admin:create -- <email>` with that project's values in `.env.local`.
 
 Razorpay keys are per clinic, stored encrypted in the database. `.env.example` lists names only.
@@ -46,6 +48,8 @@ Razorpay keys are per clinic, stored encrypted in the database. `.env.example` l
    select vault.create_secret('the same value as JOBS_SECRET', 'jobs_secret');
    ```
    Without these, messages are only handled right after a webhook or a staff action: reminders, retries and monitoring never run.
+Embedded Signup needs a Facebook Login for Business configuration set to **v4**; its ID is `NEXT_PUBLIC_META_CONFIG_ID`.
+
 3. In the Meta app, set the webhook to `<APP_URL>/api/webhooks/whatsapp` with `META_VERIFY_TOKEN`, and subscribe to `messages` and `message_template_status_update`.
 4. Optional booking form: create a 2048-bit key and set it as `FLOW_PRIVATE_KEY`, then connect (or reconnect) the number.
    ```powershell
@@ -70,7 +74,7 @@ Forward only and backward compatible: add first, switch code, remove in a later 
 ## Backups and restore
 - Supabase Pro keeps daily backups for 7 days. Worst case loses up to 24 hours. Point-in-time recovery ($100/month) reduces this to minutes.
 - **Restore drill before launch, then quarterly:** restore the latest backup into a new project, check row counts and a sample booking, confirm tokens decrypt, confirm cron and queues are set up, record the time taken. Never test a restore over production.
-- After a real restore: re-apply erasure requests, reconcile Razorpay payments, check for unsent or duplicate reminders before turning sends on (a global `sending_paused` switch).
+- After a real restore: re-apply erasure requests, reconcile Razorpay payments, check for unsent or duplicate reminders before turning sends on (set `SENDING_PAUSED=true` and redeploy before restoring).
 - Keep `ENCRYPTION_KEYS` in a password manager. Losing it means every clinic must reconnect WhatsApp and Razorpay.
 
 ## Alerts (by email, through Sentry)

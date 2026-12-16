@@ -15,7 +15,8 @@
     "test:e2e": "playwright test",
     "db:types": "node scripts/gen-types.mjs",
     "env:local": "node scripts/local-env.mjs",
-    "admin:create": "node --env-file=.env.local scripts/create-platform-admin.mjs"
+    "admin:create": "node --env-file=.env.local scripts/create-platform-admin.mjs",
+    "admin:reset-mfa": "node --env-file=.env.local scripts/reset-mfa.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

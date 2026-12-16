@@ -7,6 +7,7 @@ import { scheduleFollowUp } from "@/features/inbox/actions";
 import { STATUS_LABELS } from "@/features/desk/queries";
 import { recordConsent } from "@/features/patients/actions";
 import { PatientForm } from "@/features/patients/patient-form";
+import { RequestForm } from "@/features/privacy/request-form";
 import { requireMember } from "@/lib/auth";
 import { createClient } from "@/lib/db/server";
 import { addDays, formatDateTime, todayIst } from "@/lib/time";
@@ -183,6 +184,8 @@ export default async function PatientPage({ params }: PageProps<"/patients/[id]"
           />
         </details>
       )}
+
+      {desk && <RequestForm contactId={patient.contact_id} />}
     </div>
   );
 }

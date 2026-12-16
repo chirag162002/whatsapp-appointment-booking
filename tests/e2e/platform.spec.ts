@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
-import { createClinicOwner, fitsTheScreen, PASSWORD, platformAdmin } from "./helpers";
+import { createClinicOwner, fitsTheScreen, PASSWORD, platformAdmin, setUpSecondStep } from "./helpers";
 
 async function signIn(page: Page, email: string) {
   await page.goto("/login");
@@ -12,6 +12,7 @@ async function signIn(page: Page, email: string) {
 test("platform admin bills a clinic and checks usage and health; the owner reads reports", async ({ page, browser }) => {
   const clinic = await createClinicOwner();
   await signIn(page, (await platformAdmin()).email);
+  await setUpSecondStep(page);
   await expect(page).toHaveURL(/\/platform$/);
 
   await page.getByRole("link", { name: "Billing" }).click();

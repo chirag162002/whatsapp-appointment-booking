@@ -17,6 +17,7 @@ The dashboard uses **server actions**, not a public REST API. HTTP routes exist 
 | `/api/payments/keys` | POST | Owner's browser | Session, same origin |
 | `/api/dev/pay` | POST | Simulator only | Session; off in production |
 | `/api/exports/reports` | GET | Owner's browser | Session |
+| `/api/exports/data/{requestId}` | GET | Owner's browser | Session |
 | `/api/health` | GET | Uptime monitor | None; returns only ok/degraded |
 
 ## Server actions
@@ -28,7 +29,7 @@ Every action: check session, check role, validate with Zod, call the database, a
 | Onboarding | createBranch, saveDoctor, saveService |
 | Schedule | addSitting, removeSitting, addTimeOff, removeTimeOff |
 | Booking | bookAppointment (walk-ins too), rescheduleAppointment, setStatus (cancel too), announceDelay |
-| Patients | savePatient, mergePatients, recordConsent; later handleDataRequest |
+| Patients | savePatient, mergePatients, recordConsent; addDataRequest, closeDataRequest, eraseContact |
 | Inbox | markRead, takeOver, handBack, sendReply, sendDetails, retryMessage, markHandled |
 | Payments | recordPayment, sendPaymentLink, refundPayment, resolvePayment, savePayMode. Receipts are the page `/payments/{id}` |
 | Messaging | scheduleFollowUp, cancelFollowUp, sendBroadcast, saveNotifications, resumeSending |

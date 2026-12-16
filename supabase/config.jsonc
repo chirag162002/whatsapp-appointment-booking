@@ -31,7 +31,9 @@
     "enable_signup": false,
     "enable_anonymous_sign_ins": false,
     "minimum_password_length": 10,
-    "email": { "enable_confirmations": false }
+    "email": { "enable_confirmations": false },
+    // Two-step sign-in with an authenticator app. On by default in cloud projects.
+    "mfa": { "totp": { "enroll_enabled": true, "verify_enabled": true } }
   },
 
   // Realtime drives the live queue. The rest is off to save memory.

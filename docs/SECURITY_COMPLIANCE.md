@@ -49,6 +49,8 @@ A doctor's speciality plus a patient name can still reveal health information. T
 | Clinic leaving | Export, then delete after 90 days |
 | Backups | 7 days; erased data ages out. Re-apply erasures after any restore |
 
+A daily job deletes chats after 1 year, empties webhook bodies after 30 days and deletes their records after a year. Patients, appointments, payments, consents and the audit log are not deleted automatically.
+
 ## Breach process
 1. Contain: revoke keys and tokens, suspend accounts.
 2. Record the time you became aware. **CERT-In expects cyber incidents within 6 hours** (from my background knowledge; verify).

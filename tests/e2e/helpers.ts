@@ -1,8 +1,19 @@
 import { createClient } from "@supabase/supabase-js";
 import { expect, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
+import { enrol, totp } from "../../supabase/tests/totp";
 
 export const PASSWORD = "test-password-123";
+/** The first sign-in of a platform admin: set up the authenticator app. */
+export async function setUpSecondStep(page: Page) {
+  await expect(page).toHaveURL(/\/mfa$/);
+  await page.getByRole("button", { name: "Set up" }).click();
+  const secret = await page.getByTestId("totp-secret").innerText();
+  await page.getByLabel("6-digit code").fill(totp(secret));
+  await page.getByRole("button", { name: "Verify" }).click();
+  return secret;
+}
+
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 if (!url.startsWith("http://127.0.0.1")) throw new Error("E2E tests run on local Supabase only.");
 export const options = { auth: { persistSession: false } };
@@ -29,6 +40,7 @@ export async function createClinicOwner() {
   const platform = await platformAdmin();
   const session = createClient(url, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, options);
   await session.auth.signInWithPassword({ email: platform.email, password: PASSWORD });
+  await enrol(session.auth.mfa);
   const name = `Clinic ${randomUUID().slice(0, 8)}`;
   const clinic = await session
     .rpc("create_clinic", { p_name: name, p_slug: name.toLowerCase().replace(" ", "-") })

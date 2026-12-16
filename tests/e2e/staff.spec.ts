@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { expect, test, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
+import { setUpSecondStep } from "./helpers";
 
 const PASSWORD = "test-password-123";
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
@@ -55,6 +56,7 @@ test("platform admin to owner to receptionist", async ({ page, browser }) => {
   const receptionEmail = `${randomUUID()}@example.test`;
 
   await signIn(page, await createPlatformAdmin());
+  await setUpSecondStep(page);
   await expect(page).toHaveURL(/\/platform$/);
   await page.getByLabel("Clinic name").fill(clinicName);
   await page.getByRole("button", { name: "Create clinic" }).click();

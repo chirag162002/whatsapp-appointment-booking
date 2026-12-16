@@ -2,6 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
 import { Client } from "pg";
 import type { Database } from "@/lib/db/types";
+import { enrol } from "./totp";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
@@ -52,7 +53,9 @@ export async function createPlatformAdmin() {
   const user = await createUser();
   const { error } = await admin.from("platform_admins").insert({ user_id: user.id });
   if (error) throw error;
-  return { ...user, client: await signIn(user.email) };
+  const client = await signIn(user.email);
+  await enrol(client.auth.mfa);
+  return { ...user, client };
 }
 
 type Role = Database["public"]["Enums"]["member_role"];

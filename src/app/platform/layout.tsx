@@ -12,6 +12,7 @@ export default async function PlatformLayout({ children }: { children: ReactNode
           { href: "/platform/billing", label: "Billing" },
           { href: "/platform/usage", label: "Usage" },
           { href: "/platform/health", label: "Health" },
+          { href: "/mfa", label: "Two-step sign-in" },
         ]} />
       <main className="mx-auto max-w-3xl p-4">{children}</main>
     </>

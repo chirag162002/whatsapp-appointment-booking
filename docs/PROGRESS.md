@@ -1,6 +1,6 @@
 # Progress
 
-**Next step:** you verify Phase 7. Then Phase 8 (launch).
+**Next step:** you verify Phase 8, then work through **Before launch**.
 
 ## Phases
 - [x] **0 Docs** (approved 2026-12-16)
@@ -10,16 +10,27 @@
 - [x] **5 Reminders and inbox** (built 2026-12-16, tested with the simulator only): 24-hour and 2-hour reminders, confirmation, delay, cancel and move alerts, template buttons, staff inbox, failed messages, follow-ups, broadcasts, reminder settings, job monitoring
 - [x] **6 Payments** (built 2026-12-16, tested with simulated payments only):
 - [x] **7 Reports and platform admin** (built 2026-12-16): clinic reports with CSV, plans, subscriptions and invoices, usage with cost estimate, health screen, `/api/health`
-- [ ] **8 Launch**
+- [ ] **8 Launch**: the software part is built (2026-12-16): two-step sign-in, content security policy, privacy requests and erasure, retention, send pause. The rest is under **Before launch** and needs accounts or people
 
-## Verify Phase 7
-1. `npx supabase start`, `npx supabase migration up`, then `npm run dev`.
+## Verify Phase 8
+1. `npx supabase stop`, then `npx supabase start` (turns two-step sign-in on locally), `npx supabase migration up`, `npm run dev`.
 2. `npm test`, then `npm run test:e2e` (stop `npm run dev` first).
-3. Sign in as an owner. **Reports**: change dates, branch and doctor, then **Download CSV**.
-4. Sign in as the platform admin (`npm run admin:create -- <email>`). **Billing**: add a plan.
-5. On a clinic's page: set the plan, create an invoice with a past due date, then mark it paid.
-6. **Usage** shows messages by category. **Health** shows what is waiting and when each scheduled job last ran.
-7. Open `/api/health`: it answers `ok` or `degraded`.
+3. Sign in as platform admin: you must set up an authenticator app (any one, for example Google Authenticator).
+4. As an owner: **Two-step sign-in** in the menu turns it on. Sign out and in again.
+5. On a patient's page: record a **Privacy request**. Under **Privacy**, download their data, or erase a deletion request.
+
+## Before launch
+Needs you:
+- [ ] Items under **Start now** below, and the open questions
+- [ ] Lawyer: privacy notice, clinic agreement, retention periods, the 30-day response time for privacy requests
+- [ ] Name an incident owner and a public grievance contact; add the contact to the privacy notice
+- [ ] In Meta, create a Facebook Login for Business configuration for Embedded Signup **v4** (v2 and v3 ended on 15 October 2026)
+
+Needs the cloud projects first (I can do these with you):
+- [ ] Deploy to the test project; first real runs against Meta's test number and Razorpay test keys
+- [ ] Check Meta's sign-up window works under the content security policy; only its script address is documented
+- [ ] Load test (TEST_PLAN.md) and restore drill (DEPLOYMENT.md)
+- [ ] Sentry project, alerts and an uptime monitor on `/api/health`
 
 ## Left open
 - **Nothing has run against real Razorpay**, not even with test keys. Request and webhook shapes follow the current docs.
@@ -34,7 +45,10 @@
 - Invoices are created one at a time; there is no automatic monthly run.
 - Usage costs use third-party rates and ignore any free allowance.
 - Meta's Marketing Messages API is not built (see below).
-- Saved webhooks and messages are not trimmed yet (retention, Phase 8).
+- Patients and appointments are not anonymised automatically after inactivity. It cannot be undone, so it waits for the lawyer's answer on the period.
+- Erasure keeps consent records (their evidence can be a WhatsApp message id) and audit entries. Backups age out in 7 days; after a restore, erase again.
+- A lost authenticator is reset by you: `npm run admin:reset-mfa -- <email>`. There are no recovery codes.
+- Meta's sign-up window has not been tried under the content security policy.
 - The privacy notice is placeholder text until the lawyer reviews it.
 - The menu wraps to several rows on a phone.
 - Hours are changed by removing and adding them again.
@@ -98,6 +112,12 @@
 | 2026-12-16 | No-show rate is no-shows out of completed plus no-shows | Cancelled and future visits would dilute it |
 | 2026-12-16 | An invoice can be paid or withdrawn once, and a period invoiced once | A simple, trustworthy record |
 | 2026-12-16 | Stall and failure alerts stay with Sentry, which emails us | Meets the email alert without a new service |
+| 2026-12-16 | Two-step sign-in is enforced by the database before every request, not only by screens | A stolen password cannot be used against the API |
+| 2026-12-16 | Every page is rendered per request | Needed for a nonce in the content security policy; pages were nearly all dynamic already |
+| 2026-12-16 | Inline styles are allowed by the policy; inline scripts are not | UI components set style attributes |
+| 2026-12-16 | A privacy request covers the phone number, is due in 30 days, and only the owner acts on it | Family members share a number; the period is ours to confirm |
+| 2026-12-16 | Erasure removes names, number and chats but keeps appointments and payments | The clinic's accounts need them |
+| 2026-12-16 | Sending is paused with `SENDING_PAUSED=true` | Simple switch for after a restore |
 | 2026-12-16 | Referrer policy changed from `no-referrer` to `same-origin` | The old one broke our own form posts, including the Phase 4 manual WhatsApp connect |
 
 ## To confirm with you
