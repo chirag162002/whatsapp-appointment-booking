@@ -112,7 +112,7 @@ async function provision(db: Db, c: Connection) {
             clinic_id: c.clinicId,
             name: template.name,
             language,
-            category: "UTILITY",
+            category: template.category ?? "UTILITY",
           }),
         );
       });

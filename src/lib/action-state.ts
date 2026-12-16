@@ -25,6 +25,12 @@ const MESSAGES: Record<string, string> = {
   TOO_EARLY: "It is too early to mark a no-show.",
   BAD_PHONE: "Check the phone number.",
   PHONE_IN_USE: "Another record already uses that number.",
+  OUTSIDE_WINDOW: "More than 24 hours since they wrote. Only templates can be sent.",
+  BAD_MESSAGE: "Check the message text.",
+  STALE: "The appointment has changed, so this message is out of date.",
+  BAD_DATE: "Choose a date after today.",
+  NO_AUDIENCE: "No one has agreed to offers and news.",
+  ALREADY_SENT: "That message was already sent in the last day.",
   GUARDIAN_REQUIRED: "For a child, confirm that an adult parent or guardian agreed.",
 };
 

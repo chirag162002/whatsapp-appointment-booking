@@ -11,6 +11,7 @@ The dashboard uses **server actions**, not a public REST API. HTTP routes exist 
 | `/api/webhooks/razorpay/{publicId}` | POST | Razorpay | `X-Razorpay-Signature` with that clinic's webhook secret |
 | `/api/whatsapp/signup` | POST | Embedded Signup result, or manual connect | Session: owner (signup) or platform admin (manual); same origin |
 | `/api/dev/simulator` | GET, POST | Simulator page | Session: owner or receptionist; off unless `WHATSAPP_MODE=simulator` |
+| `/api/jobs/monitor` | POST | Supabase Cron | `Authorization: Bearer <JOBS_SECRET>` |
 | `/api/jobs/drain` | POST | Supabase Cron | `Authorization: Bearer <JOBS_SECRET>` |
 | `/api/exports/{type}` | GET | Staff browser | Session, `can_export`; audited |
 | `/api/receipts/{paymentId}` | GET | Staff browser | Session |
@@ -26,9 +27,9 @@ Every action: check session, check role, validate with Zod, call the database, a
 | Schedule | addSitting, removeSitting, addTimeOff, removeTimeOff |
 | Booking | bookAppointment (walk-ins too), rescheduleAppointment, setStatus (cancel too), announceDelay |
 | Patients | savePatient, mergePatients, recordConsent; later handleDataRequest |
-| Inbox | sendReply, sendTemplate, takeOver, handBack, retryMessage |
+| Inbox | markRead, takeOver, handBack, sendReply, sendDetails, retryMessage, markHandled |
 | Payments | recordDeskPayment, sendPaymentLink, refund |
-| Messaging | scheduleFollowUp, createBroadcast, estimateBroadcast, sendBroadcast |
+| Messaging | scheduleFollowUp, cancelFollowUp, sendBroadcast, saveNotifications, resumeSending |
 | Staff | inviteStaff, updateMembership, deactivate, saveNotificationSettings |
 | Platform | createClinic, suspend, reactivate, savePlan, createInvoice, markPaid |
 

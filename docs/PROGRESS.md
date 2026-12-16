@@ -1,35 +1,38 @@
 # Progress
 
-**Next step:** you verify Phase 4. Then Phase 5 (reminders and inbox).
+**Next step:** you verify Phase 5. Then Phase 6 (payments).
 
 ## Phases
 - [x] **0 Docs** (approved 2026-12-16)
 - [x] **1 Setup, login, clinics, roles** (built 2026-12-16): scaffold, lint and tests, local Supabase, tenancy tables and RLS, sign-in, invite and reset links, role guards, clinic create/suspend, staff, audit log, Sentry wiring
 - [x] **3 Dashboard booking and queue** (built 2026-12-16): patients and consent, phone and walk-in booking, reschedule, cancel, calendar, live queue, delay, merge, CSV export
 - [x] **4 WhatsApp** (built 2026-12-16, tested with the simulator only): signed webhook, saved events, job runner and outbox, bot in English and Hindi, booking form, Embedded Signup and manual connect, utility templates, simulator, privacy page
-- [ ] **5 Reminders and inbox**
+- [x] **5 Reminders and inbox** (built 2026-12-16, tested with the simulator only): 24-hour and 2-hour reminders, confirmation, delay, cancel and move alerts, template buttons, staff inbox, failed messages, follow-ups, broadcasts, reminder settings, job monitoring
 - [ ] **6 Payments**
 - [ ] **7 Reports and platform admin**
 - [ ] **8 Launch**
 
-## Verify Phase 4
-1. `npx supabase start`, `npx supabase migration up`, `npm run env:local`, then restart `npm run dev` so it reads the new settings.
-2. `npm test`, then `npm run test:e2e` (stop `npm run dev` first; both use port 3000).
-3. Sign in as an owner or receptionist of a clinic that has finished **Setup**, and open `/dev/simulator`.
-4. Say `Hi`, choose a language, agree, and book. The appointment appears in **Calendar**.
-5. In the chat: **My appointments**, reschedule, then cancel. Try `menu`, `भाषा`, `STOP`, `START`.
-6. Say `human`. **Today** shows the patient under **Patients asking for staff**; press **Hand back**.
-7. **WhatsApp** in the menu shows the connected (simulator) number.
+## Verify Phase 5
+1. `npx supabase start`, `npx supabase migration up`, then `npm run dev`.
+2. `npm test`, then `npm run test:e2e` (stop `npm run dev` first).
+3. In `/dev/simulator`, say `Hi`, agree and book a day or two ahead.
+4. **Inbox**: open the chat and reply. The reply appears in the simulator after **Load chat**. Hand back.
+5. Open the appointment and cancel it. In the simulator, press **Load chat**: the cancellation is there with **Book again**.
+6. Book again, then press **Skip 24 hours ahead** until the reminder appears (only for bookings made more than 24 hours ahead; nothing is sent between 9 pm and 8 am).
+7. On the patient's page: schedule a follow-up, and record agreement to **Offers and news**. Then send one from **Broadcasts**.
+8. **Reminders** in the menu turns reminders off and sets the cancel cutoff.
+
+Locally, the database's schedule cannot reach the app, so waiting reminders go out when something else happens: press **Send what is due** in the simulator.
 
 ## Left open
-- **Nothing has run against real Meta.** Sending, Embedded Signup, template approval and the booking form are built to Meta's docs and tested only in the simulator or with our own test messages.
-- The simulator does not show the booking form; the form's steps are tested directly.
-- Templates are submitted but not sent. Reminders, delay and cancel messages, and their buttons, are Phase 5.
-- Staff see only a waiting list for handovers. The inbox, replies and retry of failed sends are Phase 5.
-- A number with an account problem is flagged on its WhatsApp page; pausing its sends and alerting the owner are Phase 5.
+- **Nothing has run against real Meta.** Sending, templates, button taps, Embedded Signup and the booking form are tested only with the simulator and our own test messages.
+- A clinic connected before this phase must reconnect to submit the two new templates (`followup_reminder`, `clinic_update`).
+- Alerts to a clinic are banners on the dashboard. There are no emails to owners (no email service); Sentry emails the platform team.
+- Agreement to offers and news can be recorded only at the desk, not in the chat.
+- The platform health and usage screens are Phase 7.
 - Saved webhooks and messages are not trimmed yet (retention, Phase 8).
 - The privacy notice is placeholder text until the lawyer reviews it.
-- The cancel cutoff is 120 minutes for every clinic; there is no screen to change it.
+- The menu wraps to several rows on a phone.
 - Hours are changed by removing and adding them again.
 
 ## Decisions
@@ -75,12 +78,19 @@
 | 2026-12-16 | Lists offer up to 21 free days, nine to a page with **More** | No separate "Later date" step |
 | 2026-12-16 | Patients asking for staff are listed on **Today** until the inbox exists | Nobody is left waiting unseen |
 | 2026-12-16 | Unprocessed events are retried 6 times, then kept with their error | A bad event cannot block a chat for good |
+| 2026-12-16 | Alerts are rows in `notices`, made by a database trigger or the reminder job, and turned into messages by the runner | No staff action can forget to tell the patient; one place to check consent |
+| 2026-12-16 | A tapped template button is matched by the message it was on (`context.id`), not a payload we set | Meta documents the first; I found no official page for the second |
+| 2026-12-16 | A reminder that would fall at night moves: day-before to 8 pm, 2-hour to 8 am or not at all | As specified |
+| 2026-12-16 | Consent is checked again just before sending | It can be withdrawn while a message waits |
+| 2026-12-16 | A number with an account problem is paused until the owner presses **Fixed** or reconnects | Stops a growing pile of failures |
+| 2026-12-16 | Replies typed by staff end the bot's turn until handed back | Two voices in one chat confuse patients |
 
 ## To confirm with you
 1. **Razorpay:** Razorpay says Technology Partners must use OAuth rather than collect merchants' keys. Plan: pasted keys (encrypted) for the pilot, apply for partner OAuth before wider rollout.
-2. **Email:** no SMTP provider means no self-service password reset. Add one later?
-3. **Git host and CI:** GitHub and GitHub Actions?
-4. **Point-in-time recovery** ($100/month) at launch?
+2. **Marketing messages:** Meta says new accounts cannot send them through the Cloud API from 13 April 2027, and none can from 13 October 2027. Broadcasts must move to Meta's Marketing Messages API before then. Do it in Phase 7?
+3. **Email:** no SMTP provider means no self-service password reset. Add one later?
+4. **Git host and CI:** GitHub and GitHub Actions?
+5. **Point-in-time recovery** ($100/month) at launch?
 
 ## Start now (long lead times, your side)
 - [ ] Registered business and its documents
@@ -94,7 +104,10 @@
 ## Not verified yet
 | Item | Check by |
 |---|---|
-| Meta India rate card (estimates use third-party figures) | Before Phase 5 broadcasts |
+| Meta India rate card (the broadcast estimate uses a third-party figure, about ₹1.01 each) | Before a clinic relies on it |
+| Template button taps report the original message as documented | First real connection |
+| Meta's rules on line breaks and spaces in template values (we remove them) | First real template send |
+| Sentry cron monitor and alerts with a real project | When the Sentry project exists |
 | DPDP Rules text: children, retention, exemptions; CERT-In 6 hours | Before Phase 8, with lawyer |
 | Whether WhatsApp's healthcare restriction affects booking messages | First real template approval |
 | Booking form accepted and published by Meta (layout version 7.3, data API 3.0, size limits) | First real connection |

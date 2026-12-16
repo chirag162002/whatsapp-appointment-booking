@@ -10,6 +10,8 @@ type Message = {
   direction: "in" | "out";
   body: string;
   status: string;
+  wa_message_id: string | null;
+  buttons: string[];
   payload: {
     interactive?: {
       action?: {
@@ -81,6 +83,21 @@ export function Simulator({ clinic }: { clinic: string }) {
             <div className={`rounded-lg px-3 py-2 whitespace-pre-wrap break-words ${m.direction === "in" ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
               {m.body}
             </div>
+            {m.buttons.length > 0 && (
+              <div className="mt-1 flex flex-wrap gap-1">
+                {m.buttons.map((label) => (
+                  <Button
+                    key={label}
+                    type="button"
+                    variant="outline"
+                    disabled={busy}
+                    onClick={() => call({ button: { text: label, context: m.wa_message_id } })}
+                  >
+                    {label}
+                  </Button>
+                ))}
+              </div>
+            )}
             {m === last && (
               <div className="mt-1 flex flex-wrap gap-1">
                 {choicesOf(m).map((c) => (
@@ -99,6 +116,14 @@ export function Simulator({ clinic }: { clinic: string }) {
           </li>
         ))}
       </ol>
+      <div className="flex gap-2">
+        <Button type="button" variant="outline" disabled={busy} onClick={() => call({ forward: 0 })}>
+          Send what is due
+        </Button>
+        <Button type="button" variant="outline" disabled={busy} onClick={() => call({ forward: 24 })}>
+          Skip 24 hours ahead
+        </Button>
+      </div>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <form onSubmit={submit} className="flex gap-2">
         <Input aria-label="Message" value={draft} onChange={(e) => setDraft(e.target.value)} />

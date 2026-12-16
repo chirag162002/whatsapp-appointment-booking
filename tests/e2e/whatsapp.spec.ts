@@ -15,7 +15,7 @@ test("a patient books in the simulator and asks for staff", async ({ page, brows
   const chat = page.getByRole("list", { name: "Chat" });
   const say = async (text: string) => {
     await page.getByLabel("Message").fill(text);
-    await page.getByRole("button", { name: "Send" }).click();
+    await page.getByRole("button", { name: "Send", exact: true }).click();
   };
   const tap = (name: string | RegExp) => chat.getByRole("button", { name }).first().click();
 

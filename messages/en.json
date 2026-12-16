@@ -67,6 +67,7 @@
   "stop.done": "You will not get messages from us unless you write first. Send START to get appointment messages again.",
   "start.done": "You will get appointment messages again.",
   "media.warning": "Please don't share medical details or files here. Choose an option or talk to our staff.",
+  "confirm.thanks": "Thank you. See you then.",
   "expired": "That option has expired.",
   "unavailable": "Booking on WhatsApp is not available right now. Please call {phone}",
   "problem": "Something did not work. Please try again."

@@ -38,7 +38,6 @@
 | `consents` | clinic_id, contact_id, patient_id, purpose(utility/marketing/guardian), granted (false = withdrawn), at, source, notice_version, evidence (message id or staff id). Append only; the latest row wins |
 | `appointments` | clinic_id, branch_id, doctor_id, service_id, patient_id, mode, start_at, end_at, block_end_at, seat, queue_session_id, token_no, status, source(whatsapp/walk_in/phone), hold_expires_at, fee_paise, rescheduled_from, delay_min |
 | `appointment_events` | appointment_id, from_status, to_status, actor, at |
-| `follow_ups` | patient_id, due_on, template, status |
 | `data_requests` | contact_id, type(access/correction/deletion/grievance), status, due_at, handled_by |
 
 `wa_user_id` matters: WhatsApp users with usernames can appear **without a phone number**. Patients are matched by `wa_user_id` first, then phone.
@@ -49,12 +48,14 @@
 | `whatsapp_accounts` | clinic_id (unique), waba_id, phone_number_id (unique), display_phone, status, status_note, flow_id |
 | `whatsapp_secrets` | clinic_id, token_ciphertext (carries the key version). No client access |
 | `templates` | clinic_id, name, language, category, status, rejection_reason |
-| `conversations` | clinic_id, contact_id (unique), mode(bot/human), state jsonb, last_inbound_at |
-| `messages` | conversation_id, direction(in/out), payload, body, dedupe_key (unique), wa_message_id (unique), status(received/queued/sending/sent/delivered/read/failed/unknown/cancelled), business_initiated, attempts, next_attempt_at, send_before, error_code |
+| `conversations` | clinic_id, contact_id (unique), mode(bot/human), state jsonb, last_inbound_at, unread |
+| `messages` | conversation_id, direction(in/out), payload, body, dedupe_key (unique), wa_message_id (unique), status(received/queued/sending/sent/delivered/read/failed/unknown/cancelled), business_initiated, kind, appointment_id, broadcast_id, attempts, next_attempt_at, send_before, error_code, handled_at |
 | `webhook_events` | provider, event_key, clinic_id, sender, payload, received_at, processed_at, locked_until, attempts, error. Unique (provider, event_key) |
-| `broadcasts`, `broadcast_recipients` (Phase 5) | template, status, counts; unique (broadcast_id, contact_id) |
+| `notices` | clinic_id, contact_id, kind, appointment_id / follow_up_id / broadcast_id, dedupe_key (unique), done_at, problem, handled_at |
+| `follow_ups` | clinic_id, patient_id, doctor_id, due_on, status(scheduled/sent/cancelled/skipped) |
+| `broadcasts` | clinic_id, body, recipients, created_by |
 
-Owners read the WhatsApp account and templates; owners and receptionists read chats. All writes are by the server, except `hand_back`.
+Owners read the WhatsApp account, templates and broadcasts; owners and receptionists read chats and notices; doctors read their own follow-ups. Staff write only through SQL functions.
 
 ### Payments
 | Table | Key columns |
@@ -82,7 +83,7 @@ exclude using gist (
 
 Token mode: `take_token()` locks the `queue_sessions` row, checks active bookings `< max_tokens`, increments `last_token`. Unique `(queue_session_id, token_no)`. Numbers are not reused.
 
-SQL functions: `available_slots`, `create_booking` (hold or book, slot or token), `confirm_appointment`, `reschedule_appointment`, `set_appointment_status`, `set_delay`, `save_patient`, `record_consent`, `merge_patients`, `authorize_export`. For messaging: `claim_events`, `finish_event`, `claim_messages`, `cancel_by_patient`, `hand_back`, `public_clinic`.
+SQL functions: `available_slots`, `create_booking` (hold or book, slot or token), `confirm_appointment`, `reschedule_appointment`, `set_appointment_status`, `set_delay`, `save_patient`, `record_consent`, `merge_patients`, `authorize_export`. For messaging: `claim_events`, `finish_event`, `claim_messages`, `cancel_by_patient`, `hand_back`, `public_clinic`, `claim_notices`, `queue_reminders`, `queue_health`. Staff: `mark_read`, `take_over`, `send_reply`, `send_details`, `retry_message`, `mark_handled`, `schedule_follow_up`, `cancel_follow_up`, `broadcast_audience`, `send_broadcast`, `save_notification_settings`, `resume_sending`.
 
 Live queue: a trigger on `appointments` sends an empty message on the private Realtime channel `queue:{clinic_id}`; a policy on `realtime.messages` lets only that clinic's active members receive it.
 

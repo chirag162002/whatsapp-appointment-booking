@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { ActionForm } from "@/components/action-form";
+import { resumeSending } from "@/features/inbox/actions";
 import { requireMember } from "@/lib/auth";
 import { createClient } from "@/lib/db/server";
 import { whatsappMode } from "@/lib/env";
@@ -37,6 +39,9 @@ export default async function WhatsAppPage() {
         </dl>
       ) : (
         <p className="text-sm">No number connected yet.</p>
+      )}
+      {a?.status === "problem" && (
+        <ActionForm action={resumeSending} submit="Fixed: send again" variant="outline" />
       )}
       {whatsappMode() === "simulator" ? (
         <p className="text-sm">

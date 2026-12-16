@@ -61,7 +61,7 @@ flowchart TD
 My appointments → pick one → Reschedule / Cancel. Reschedule reuses the date and slot steps; the old booking stays until the new one is confirmed. Cancel asks once. Past the cutoff: show clinic phone and "Talk to staff".
 
 ## Human handover
-Bot sets the conversation to `human`, says staff will reply and gives the clinic phone, and goes silent. Staff hand back from **Today** (from the inbox in Phase 5); it also returns to the bot after 24 hours of silence. WhatsApp policy requires this escalation path.
+Bot sets the conversation to `human`, says staff will reply and gives the clinic phone, and goes silent. Staff can also take over or reply from the **Inbox**, and hand back there or from **Today**; it also returns to the bot after 24 hours of silence. WhatsApp policy requires this escalation path.
 
 ## STOP
 Sets `opted_out_at`, withdraws consents, cancels queued messages, sends one confirmation. The patient can still message and book; we only reply. Staff see "Opted out – phone them" for delays and cancellations.
@@ -78,7 +78,9 @@ Sets `opted_out_at`, withdraws consents, cancels queued messages, sends one conf
 | `payment_link` | Utility | name, amount, link | – |
 | `payment_receipt` | Utility | name, amount, receipt no | – |
 | `followup_reminder` | Utility | name, doctor, due date | Book |
-| `clinic_update` | Marketing | clinic text | Book, Stop |
+| `clinic_update` | Marketing | clinic name, text | Book, Stop |
+
+A tap on a template button is matched to its appointment by the message it was on. The two payment templates come in Phase 6.
 
 Utility templates never contain offers, or Meta reclassifies them as marketing. A follow-up reminder is only for a visit that doctor scheduled. Marketing goes only to contacts with a separate marketing opt-in.
 

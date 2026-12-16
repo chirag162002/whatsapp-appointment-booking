@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { AppHeader } from "@/components/app-header";
 import { Button } from "@/components/ui/button";
 import { switchClinic } from "@/features/clinics/actions";
+import { MessageAlerts } from "@/features/inbox/alerts";
 import { requireMember } from "@/lib/auth";
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
@@ -12,7 +13,12 @@ export default async function DashboardLayout({ children }: { children: ReactNod
     { href: "/calendar", label: "Calendar" },
     { href: "/patients", label: "Patients" },
   ];
-  if (membership.role !== "doctor") links.splice(1, 0, { href: "/book", label: "Book" });
+  const desk = membership.role !== "doctor";
+  if (desk) {
+    links.splice(1, 0, { href: "/book", label: "Book" });
+    links.push({ href: "/inbox", label: "Inbox" });
+  }
+  links.push({ href: "/follow-ups", label: "Follow-ups" });
   if (membership.role === "owner") {
     links.push({ href: "/onboarding", label: "Setup" });
     links.push({ href: "/settings/branches", label: "Branches" });
@@ -21,6 +27,8 @@ export default async function DashboardLayout({ children }: { children: ReactNod
     links.push({ href: "/settings/schedules", label: "Schedules" });
     links.push({ href: "/settings/staff", label: "Staff" });
     links.push({ href: "/settings/whatsapp", label: "WhatsApp" });
+    links.push({ href: "/settings/notifications", label: "Reminders" });
+    links.push({ href: "/broadcasts", label: "Broadcasts" });
     links.push({ href: "/settings/audit", label: "Audit log" });
   }
   if (viewer.isPlatformAdmin) links.push({ href: "/platform", label: "Platform" });
@@ -33,6 +41,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
           This clinic is suspended. You can view data, but changes are disabled.
         </p>
       )}
+      {desk && <MessageAlerts clinicId={membership.clinic_id} />}
       {viewer.memberships.length > 1 && (
         <form action={switchClinic} className="flex gap-2 px-4 pt-3">
           <select

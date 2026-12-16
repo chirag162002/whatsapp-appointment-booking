@@ -2,12 +2,14 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { ActionForm } from "@/components/action-form";
+import { Field } from "@/components/field";
+import { scheduleFollowUp } from "@/features/inbox/actions";
 import { STATUS_LABELS } from "@/features/desk/queries";
 import { recordConsent } from "@/features/patients/actions";
 import { PatientForm } from "@/features/patients/patient-form";
 import { requireMember } from "@/lib/auth";
 import { createClient } from "@/lib/db/server";
-import { formatDateTime } from "@/lib/time";
+import { addDays, formatDateTime, todayIst } from "@/lib/time";
 
 const PURPOSES = [
   ["utility", "Appointment messages"],
@@ -15,7 +17,7 @@ const PURPOSES = [
 ] as const;
 
 export default async function PatientPage({ params }: PageProps<"/patients/[id]">) {
-  const { membership } = await requireMember();
+  const { viewer, membership } = await requireMember();
   const id = z.uuid().safeParse((await params).id).data;
   if (!id) notFound();
   const supabase = await createClient();
@@ -31,7 +33,16 @@ export default async function PatientPage({ params }: PageProps<"/patients/[id]"
   if (!patient) notFound();
   if (patient.merged_into) redirect(`/patients/${patient.merged_into}`);
 
-  const [family, visits, consents] = await Promise.all([
+  // A doctor may only schedule under their own name.
+  let doctorQuery = supabase
+    .from("doctors")
+    .select("id, display_name")
+    .eq("clinic_id", membership.clinic_id)
+    .eq("active", true)
+    .order("display_name");
+  if (membership.role === "doctor") doctorQuery = doctorQuery.eq("user_id", viewer.userId);
+
+  const [family, visits, consents, doctors] = await Promise.all([
     supabase
       .from("patients")
       .select("id, name, relation")
@@ -49,7 +60,9 @@ export default async function PatientPage({ params }: PageProps<"/patients/[id]"
       .select("id, purpose, granted, source, at")
       .eq("contact_id", patient.contact_id)
       .order("id", { ascending: false }),
+    doctorQuery,
   ]);
+  if (doctors.error) throw doctors.error;
   if (family.error) throw family.error;
   if (visits.error) throw visits.error;
   if (consents.error) throw consents.error;
@@ -136,6 +149,26 @@ export default async function PatientPage({ params }: PageProps<"/patients/[id]"
           ))}
         </ul>
       </section>
+
+      {doctors.data.length > 0 && (
+        <section>
+          <h2 className="mb-2 font-medium">Follow-up reminder</h2>
+          <ActionForm action={scheduleFollowUp} submit="Schedule reminder" reset>
+            <input type="hidden" name="patientId" value={id} />
+            <label className="flex flex-col gap-1 text-sm">
+              Doctor
+              <select name="doctorId" className="h-9 rounded-md border bg-background px-2">
+                {doctors.data.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.display_name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <Field label="Remind on" name="due" type="date" min={addDays(todayIst(), 1)} required />
+          </ActionForm>
+        </section>
+      )}
 
       {desk && (
         <details className="rounded-lg border p-4">

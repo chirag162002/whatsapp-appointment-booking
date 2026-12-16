@@ -137,6 +137,8 @@ class Turn {
       return this.send(text(this.say("unavailable", { phone: await this.phone() })));
     }
     if (input.kind === "choice" && input.id.startsWith("lang:")) return this.setLanguage(input.id.slice(5));
+    // A template button: they were sent it because they had already agreed.
+    if (input.kind === "choice" && input.id.startsWith("t:")) return this.templateButton(input.id);
     if (!this.state.agreed) return this.onboard(input);
 
     if (word === "menu") return this.menu();
@@ -231,6 +233,19 @@ class Turn {
     must(await this.db.from("contacts").update({ opted_out_at: null }).eq("id", this.chat.contact.id));
     await this.consent("utility", true);
     this.send(text(this.say("start.done")));
+  }
+
+  private async templateButton(id: string) {
+    const [, action, appointmentId = ""] = id.split(":");
+    this.state = { agreed: true, step: "menu" };
+    if (action === "book" || action === "again") return this.begin("book");
+    if (!appointmentId) return this.mine();
+    if (action === "resched") return this.reschedule(appointmentId);
+    if (action === "cancel") return this.askCancel(appointmentId);
+    const a = await appointmentOf(this.db, this.chat.contact.id, appointmentId);
+    if (a?.status !== "booked") return this.mine();
+    must(await this.db.from("appointments").update({ confirmed_at: new Date().toISOString() }).eq("id", a.id));
+    this.send(text(this.say("confirm.thanks")));
   }
 
   // Menu ------------------------------------------------------------------------

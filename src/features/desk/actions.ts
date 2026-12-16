@@ -6,6 +6,7 @@ import { z } from "zod";
 import { failure, fromDbError, success, type ActionState } from "@/lib/action-state";
 import { requireMember } from "@/lib/auth";
 import { createClient } from "@/lib/db/server";
+import { kickJobs } from "@/lib/jobs";
 
 // Who may do what is decided inside each database function.
 async function session() {
@@ -14,6 +15,7 @@ async function session() {
 }
 
 function done(message: string) {
+  kickJobs();
   revalidatePath("/", "layout");
   return success(message);
 }
@@ -44,6 +46,7 @@ export async function bookAppointment(_: ActionState, form: FormData): Promise<A
     revalidatePath("/book"); // show the slots as they are now
     return fromDbError(error);
   }
+  kickJobs();
   revalidatePath("/", "layout");
   redirect(`/appointments/${data}?new=1`);
 }
@@ -64,6 +67,7 @@ export async function rescheduleAppointment(_: ActionState, form: FormData): Pro
     revalidatePath("/book");
     return fromDbError(error);
   }
+  kickJobs();
   revalidatePath("/", "layout");
   redirect(`/appointments/${data}?new=1`);
 }

@@ -45,7 +45,7 @@ Razorpay keys are per clinic, stored encrypted in the database. `.env.example` l
    select vault.create_secret('https://your-app.example', 'app_url');
    select vault.create_secret('the same value as JOBS_SECRET', 'jobs_secret');
    ```
-   Without these, messages are only handled right after a webhook and retries never run.
+   Without these, messages are only handled right after a webhook or a staff action: reminders, retries and monitoring never run.
 3. In the Meta app, set the webhook to `<APP_URL>/api/webhooks/whatsapp` with `META_VERIFY_TOKEN`, and subscribe to `messages` and `message_template_status_update`.
 4. Optional booking form: create a 2048-bit key and set it as `FLOW_PRIVATE_KEY`, then connect (or reconnect) the number.
    ```powershell

@@ -22,7 +22,7 @@ export default async function AppointmentPage({
   const [found, events] = await Promise.all([
     supabase
       .from("appointments")
-      .select(`${APPOINTMENT_FIELDS}, fee_paise`)
+      .select(`${APPOINTMENT_FIELDS}, fee_paise, confirmed_at`)
       .eq("id", id)
       .eq("clinic_id", membership.clinic_id)
       .maybeSingle(),
@@ -30,7 +30,7 @@ export default async function AppointmentPage({
   ]);
   if (found.error) throw found.error;
   if (events.error) throw events.error;
-  const a = found.data as unknown as (Row & { fee_paise: number }) | null;
+  const a = found.data as unknown as (Row & { fee_paise: number; confirmed_at: string | null }) | null;
   if (!a) notFound();
 
   return (
@@ -66,7 +66,10 @@ export default async function AppointmentPage({
           {a.services.name_en}, {formatRupees(a.fee_paise)}
         </dd>
         <dt className="text-muted-foreground">Status</dt>
-        <dd>{STATUS_LABELS[a.status]}</dd>
+        <dd>
+          {STATUS_LABELS[a.status]}
+          {a.confirmed_at && " · confirmed by patient"}
+        </dd>
       </dl>
       <StatusButtons row={a} role={membership.role} />
       {a.status === "booked" && membership.role !== "doctor" && (

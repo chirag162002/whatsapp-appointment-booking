@@ -41,14 +41,15 @@ The tables are the queues.
 | Work | Table | Claimed by |
 |---|---|---|
 | Bot replies, delivery and template statuses | `webhook_events` | `claim_events` |
+| Turning alerts and reminders into messages | `notices` | `claim_notices` |
 | Sending | `messages` (status `queued`) | `claim_messages` |
 
 | Cron | Every | Does |
 |---|---|---|
 | drain | 10 s | Call the job runner if work is due |
 | holds | 1 min | Expire unpaid or unconfirmed holds |
-| reminders (Phase 5) | 1 min | Insert due reminders into the outbox |
-| monitor (Phase 5) | 5 min | Check stalls and failure rate, report to Sentry |
+| reminders | 1 min | Add due reminders and follow-ups to `notices` |
+| monitor | 5 min | Call `/api/jobs/monitor`: stalls, failure rate, account problems, reported to Sentry |
 | retention (Phase 8) | daily | Apply retention rules, trim cron history |
 
 ## Exactly-once behaviour
@@ -89,7 +90,7 @@ sequenceDiagram
     A->>D: outbox: confirmation
     A->>M: confirmation (free-form, window open)
   end
-  Note over D,A: Later, cron inserts reminders, sent as templates
+  Note over D,A: Later, cron adds reminder notices, sent as templates
 ```
 
 ## Appointment states

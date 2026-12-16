@@ -15,7 +15,7 @@ const body = z.object({
   entry: z.array(z.object({ id: z.string(), changes: z.array(change) })),
 });
 
-const KEPT = ["id", "from", "from_user_id", "type", "timestamp", "interactive", "button"];
+const KEPT = ["id", "from", "from_user_id", "type", "timestamp", "interactive", "button", "context"];
 
 /**
  * Only what the bot reads is kept. Files are never fetched, and their ids and

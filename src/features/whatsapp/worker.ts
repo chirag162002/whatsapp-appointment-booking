@@ -6,6 +6,8 @@ import { respond, type Input, type State } from "@/features/bot/bot";
 import { decrypt } from "@/lib/crypto";
 import type { Database, Json } from "@/lib/db/types";
 import { sendMessage, type Payload } from "@/lib/whatsapp/client";
+import { consented, processNotices } from "./notices";
+import { actionOf } from "./templates";
 
 type Event = Database["public"]["Tables"]["webhook_events"]["Row"];
 type Status = Database["public"]["Enums"]["message_status"];
@@ -27,6 +29,8 @@ type Inbound = {
   type: string;
   text?: { body: string };
   button?: { payload: string; text: string };
+  /** Which of our messages a button belongs to. */
+  context?: { id?: string };
   interactive?: {
     type: string;
     button_reply?: { id: string; title: string };
@@ -42,7 +46,7 @@ export function readInput(message: Inbound): { input: Input; body: string } {
   }
   if (choice) return { input: { kind: "choice", id: choice.id }, body: choice.title };
   if (message.button) {
-    return { input: { kind: "choice", id: message.button.payload }, body: message.button.text };
+    return { input: { kind: "text", text: message.button.text }, body: message.button.text };
   }
   if (message.interactive?.nfm_reply) {
     let response: Record<string, unknown> = {};
@@ -76,6 +80,24 @@ async function contactFor(db: Db, clinicId: string, message: Inbound) {
     await db.from("contacts").update({ wa_user_id: userId }).eq("id", found.id);
   }
   return found;
+}
+
+/** A template button acts on the appointment that template was about. */
+async function tapped(db: Db, conversationId: string, message: Inbound): Promise<Input | null> {
+  const action = message.button && actionOf(message.button.text);
+  if (!action) return null;
+  if (action === "stop") return { kind: "text", text: "stop" };
+  const original = message.context?.id
+    ? must(
+        await db
+          .from("messages")
+          .select("appointment_id")
+          .eq("conversation_id", conversationId)
+          .eq("wa_message_id", message.context.id)
+          .maybeSingle(),
+      )
+    : null;
+  return { kind: "choice", id: `t:${action}:${original?.appointment_id ?? ""}` };
 }
 
 async function handleMessage(db: Db, event: Event, message: Inbound) {
@@ -126,7 +148,7 @@ async function handleMessage(db: Db, event: Event, message: Inbound) {
       },
       messageId: message.id,
     },
-    input,
+    (await tapped(db, conversation.id, message)) ?? input,
   );
 
   const hourAgo = new Date(Date.now() - 3_600_000).toISOString();
@@ -183,6 +205,7 @@ async function flagAccount(db: Db, clinicId: string, code: string) {
     .from("whatsapp_accounts")
     .update({ status: "problem", status_note: `Meta error ${code}` })
     .eq("clinic_id", clinicId);
+  Sentry.captureMessage(`WhatsApp account problem ${code}`, { level: "error", tags: { clinicId } });
 }
 
 type TemplateUpdate = {
@@ -242,12 +265,17 @@ async function deliver(db: Db, message: Message): Promise<Change> {
   const conversation = must(
     await db
       .from("conversations")
-      .select("last_inbound_at, contacts(phone, wa_user_id, opted_out_at)")
+      .select("contact_id, last_inbound_at, contacts(phone, wa_user_id, opted_out_at)")
       .eq("id", message.conversation_id)
       .single(),
   );
   const payload = message.payload as Payload;
-  if (message.business_initiated && conversation.contacts.opted_out_at) return { status: "cancelled" };
+  if (message.business_initiated) {
+    // Agreement may have been withdrawn while the message waited.
+    const purpose = message.kind === "broadcast" ? "marketing" : "utility";
+    const allowed = await consented(db, conversation.contact_id, purpose);
+    if (conversation.contacts.opted_out_at || !allowed) return { status: "cancelled" };
+  }
   // Outside 24 hours of their last message only approved templates may be sent.
   const open = Date.now() - Date.parse(conversation.last_inbound_at ?? "1970-01-01") < 86_400_000;
   if (!open && payload.type !== "template") return { status: "failed", error_code: "131047" };
@@ -292,5 +320,7 @@ export async function sendDue(db: Db, deadline = Date.now() + 15_000) {
 
 export async function drain(db: Db) {
   await processEvents(db);
+  // After events, so a STOP is seen before anything new is queued.
+  await processNotices(db);
   await sendDue(db);
 }

@@ -27,14 +27,14 @@ isOneToOne: false
                   ]
                 },"appointments": {
                   Row: {
-                    "block_end_at": string,"branch_id": string,"clinic_id": string,"created_at": string,"delay_min": number,"doctor_id": string,"end_at": string,"fee_paise": number,"hold_expires_at": string | null,"id": string,"mode": Database["public"]['Enums']["schedule_mode"],"patient_id": string,"queue_session_id": string | null,"rescheduled_from": string | null,"seat": number | null,"service_id": string,"source": Database["public"]['Enums']["appointment_source"],"start_at": string,"status": Database["public"]['Enums']["appointment_status"],"token_no": number | null
+                    "block_end_at": string,"branch_id": string,"clinic_id": string,"confirmed_at": string | null,"created_at": string,"delay_min": number,"doctor_id": string,"end_at": string,"fee_paise": number,"hold_expires_at": string | null,"id": string,"mode": Database["public"]['Enums']["schedule_mode"],"patient_id": string,"queue_session_id": string | null,"rescheduled_from": string | null,"seat": number | null,"service_id": string,"source": Database["public"]['Enums']["appointment_source"],"start_at": string,"status": Database["public"]['Enums']["appointment_status"],"token_no": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "block_end_at": string,"branch_id": string,"clinic_id": string,"created_at"?: string,"delay_min"?: number,"doctor_id": string,"end_at": string,"fee_paise": number,"hold_expires_at"?: string | null,"id"?: string,"mode": Database["public"]['Enums']["schedule_mode"],"patient_id": string,"queue_session_id"?: string | null,"rescheduled_from"?: string | null,"seat"?: number | null,"service_id": string,"source": Database["public"]['Enums']["appointment_source"],"start_at": string,"status": Database["public"]['Enums']["appointment_status"],"token_no"?: number | null
+                    "block_end_at": string,"branch_id": string,"clinic_id": string,"confirmed_at"?: string | null,"created_at"?: string,"delay_min"?: number,"doctor_id": string,"end_at": string,"fee_paise": number,"hold_expires_at"?: string | null,"id"?: string,"mode": Database["public"]['Enums']["schedule_mode"],"patient_id": string,"queue_session_id"?: string | null,"rescheduled_from"?: string | null,"seat"?: number | null,"service_id": string,"source": Database["public"]['Enums']["appointment_source"],"start_at": string,"status": Database["public"]['Enums']["appointment_status"],"token_no"?: number | null
                   }
                   Update: {
-                    "block_end_at"?: string,"branch_id"?: string,"clinic_id"?: string,"created_at"?: string,"delay_min"?: number,"doctor_id"?: string,"end_at"?: string,"fee_paise"?: number,"hold_expires_at"?: string | null,"id"?: string,"mode"?: Database["public"]['Enums']["schedule_mode"],"patient_id"?: string,"queue_session_id"?: string | null,"rescheduled_from"?: string | null,"seat"?: number | null,"service_id"?: string,"source"?: Database["public"]['Enums']["appointment_source"],"start_at"?: string,"status"?: Database["public"]['Enums']["appointment_status"],"token_no"?: number | null
+                    "block_end_at"?: string,"branch_id"?: string,"clinic_id"?: string,"confirmed_at"?: string | null,"created_at"?: string,"delay_min"?: number,"doctor_id"?: string,"end_at"?: string,"fee_paise"?: number,"hold_expires_at"?: string | null,"id"?: string,"mode"?: Database["public"]['Enums']["schedule_mode"],"patient_id"?: string,"queue_session_id"?: string | null,"rescheduled_from"?: string | null,"seat"?: number | null,"service_id"?: string,"source"?: Database["public"]['Enums']["appointment_source"],"start_at"?: string,"status"?: Database["public"]['Enums']["appointment_status"],"token_no"?: number | null
                   }
                   Relationships: [
                     {
@@ -115,16 +115,36 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"clinics": {
+                },"broadcasts": {
                   Row: {
-                    "cancel_cutoff_min": number,"created_at": string,"hold_minutes": number,"id": string,"name": string,"slug": string,"status": Database["public"]['Enums']["clinic_status"],"timezone": string,"updated_at": string
+                    "body": string,"clinic_id": string,"created_at": string,"created_by": string,"id": string,"recipients": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "cancel_cutoff_min"?: number,"created_at"?: string,"hold_minutes"?: number,"id"?: string,"name": string,"slug": string,"status"?: Database["public"]['Enums']["clinic_status"],"timezone"?: string,"updated_at"?: string
+                    "body": string,"clinic_id": string,"created_at"?: string,"created_by": string,"id"?: string,"recipients"?: number
                   }
                   Update: {
-                    "cancel_cutoff_min"?: number,"created_at"?: string,"hold_minutes"?: number,"id"?: string,"name"?: string,"slug"?: string,"status"?: Database["public"]['Enums']["clinic_status"],"timezone"?: string,"updated_at"?: string
+                    "body"?: string,"clinic_id"?: string,"created_at"?: string,"created_by"?: string,"id"?: string,"recipients"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "broadcasts_clinic_id_fkey"
+      columns: ["clinic_id"]
+isOneToOne: false
+      referencedRelation: "clinics"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"clinics": {
+                  Row: {
+                    "cancel_cutoff_min": number,"created_at": string,"hold_minutes": number,"id": string,"name": string,"remind_24h": boolean,"remind_2h": boolean,"slug": string,"status": Database["public"]['Enums']["clinic_status"],"timezone": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cancel_cutoff_min"?: number,"created_at"?: string,"hold_minutes"?: number,"id"?: string,"name": string,"remind_24h"?: boolean,"remind_2h"?: boolean,"slug": string,"status"?: Database["public"]['Enums']["clinic_status"],"timezone"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "cancel_cutoff_min"?: number,"created_at"?: string,"hold_minutes"?: number,"id"?: string,"name"?: string,"remind_24h"?: boolean,"remind_2h"?: boolean,"slug"?: string,"status"?: Database["public"]['Enums']["clinic_status"],"timezone"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -177,14 +197,14 @@ isOneToOne: false
                   ]
                 },"conversations": {
                   Row: {
-                    "clinic_id": string,"contact_id": string,"id": string,"last_inbound_at": string | null,"mode": string,"state": NonNullable<Json>,"updated_at": string
+                    "clinic_id": string,"contact_id": string,"id": string,"last_inbound_at": string | null,"mode": string,"state": NonNullable<Json>,"unread": boolean,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "clinic_id": string,"contact_id": string,"id"?: string,"last_inbound_at"?: string | null,"mode"?: string,"state"?: NonNullable<Json>,"updated_at"?: string
+                    "clinic_id": string,"contact_id": string,"id"?: string,"last_inbound_at"?: string | null,"mode"?: string,"state"?: NonNullable<Json>,"unread"?: boolean,"updated_at"?: string
                   }
                   Update: {
-                    "clinic_id"?: string,"contact_id"?: string,"id"?: string,"last_inbound_at"?: string | null,"mode"?: string,"state"?: NonNullable<Json>,"updated_at"?: string
+                    "clinic_id"?: string,"contact_id"?: string,"id"?: string,"last_inbound_at"?: string | null,"mode"?: string,"state"?: NonNullable<Json>,"unread"?: boolean,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -273,6 +293,32 @@ isOneToOne: true
       referencedColumns: ["clinic_id","user_id"]
     }
                   ]
+                },"follow_ups": {
+                  Row: {
+                    "clinic_id": string,"created_at": string,"created_by": string,"doctor_id": string,"due_on": string,"id": string,"patient_id": string,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "clinic_id": string,"created_at"?: string,"created_by": string,"doctor_id": string,"due_on": string,"id"?: string,"patient_id": string,"status"?: string
+                  }
+                  Update: {
+                    "clinic_id"?: string,"created_at"?: string,"created_by"?: string,"doctor_id"?: string,"due_on"?: string,"id"?: string,"patient_id"?: string,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "follow_ups_doctor_id_clinic_id_fkey"
+      columns: ["doctor_id","clinic_id"]
+isOneToOne: false
+      referencedRelation: "doctors"
+      referencedColumns: ["id","clinic_id"]
+    },{
+      foreignKeyName: "follow_ups_patient_id_clinic_id_fkey"
+      columns: ["patient_id","clinic_id"]
+isOneToOne: false
+      referencedRelation: "patients"
+      referencedColumns: ["id","clinic_id"]
+    }
+                  ]
                 },"memberships": {
                   Row: {
                     "active": boolean,"branch_ids": (string)[] | null,"can_export": boolean,"can_refund": boolean,"clinic_id": string,"created_at": string,"id": string,"role": Database["public"]['Enums']["member_role"],"updated_at": string,"user_id": string
@@ -301,22 +347,72 @@ isOneToOne: false
                   ]
                 },"messages": {
                   Row: {
-                    "attempts": number,"body": string,"business_initiated": boolean,"clinic_id": string,"conversation_id": string,"created_at": string,"dedupe_key": string | null,"direction": string,"error_code": string | null,"id": number,"locked_until": string | null,"next_attempt_at": string,"payload": NonNullable<Json>,"send_before": string | null,"status": Database["public"]['Enums']["message_status"],"wa_message_id": string | null
+                    "appointment_id": string | null,"attempts": number,"body": string,"broadcast_id": string | null,"business_initiated": boolean,"clinic_id": string,"conversation_id": string,"created_at": string,"dedupe_key": string | null,"direction": string,"error_code": string | null,"handled_at": string | null,"id": number,"kind": string | null,"locked_until": string | null,"next_attempt_at": string,"payload": NonNullable<Json>,"send_before": string | null,"status": Database["public"]['Enums']["message_status"],"wa_message_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "attempts"?: number,"body"?: string,"business_initiated"?: boolean,"clinic_id": string,"conversation_id": string,"created_at"?: string,"dedupe_key"?: string | null,"direction": string,"error_code"?: string | null,"id"?: never,"locked_until"?: string | null,"next_attempt_at"?: string,"payload": NonNullable<Json>,"send_before"?: string | null,"status": Database["public"]['Enums']["message_status"],"wa_message_id"?: string | null
+                    "appointment_id"?: string | null,"attempts"?: number,"body"?: string,"broadcast_id"?: string | null,"business_initiated"?: boolean,"clinic_id": string,"conversation_id": string,"created_at"?: string,"dedupe_key"?: string | null,"direction": string,"error_code"?: string | null,"handled_at"?: string | null,"id"?: never,"kind"?: string | null,"locked_until"?: string | null,"next_attempt_at"?: string,"payload": NonNullable<Json>,"send_before"?: string | null,"status": Database["public"]['Enums']["message_status"],"wa_message_id"?: string | null
                   }
                   Update: {
-                    "attempts"?: number,"body"?: string,"business_initiated"?: boolean,"clinic_id"?: string,"conversation_id"?: string,"created_at"?: string,"dedupe_key"?: string | null,"direction"?: string,"error_code"?: string | null,"id"?: never,"locked_until"?: string | null,"next_attempt_at"?: string,"payload"?: NonNullable<Json>,"send_before"?: string | null,"status"?: Database["public"]['Enums']["message_status"],"wa_message_id"?: string | null
+                    "appointment_id"?: string | null,"attempts"?: number,"body"?: string,"broadcast_id"?: string | null,"business_initiated"?: boolean,"clinic_id"?: string,"conversation_id"?: string,"created_at"?: string,"dedupe_key"?: string | null,"direction"?: string,"error_code"?: string | null,"handled_at"?: string | null,"id"?: never,"kind"?: string | null,"locked_until"?: string | null,"next_attempt_at"?: string,"payload"?: NonNullable<Json>,"send_before"?: string | null,"status"?: Database["public"]['Enums']["message_status"],"wa_message_id"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "messages_appointment_id_fkey"
+      columns: ["appointment_id"]
+isOneToOne: false
+      referencedRelation: "appointments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "messages_broadcast_id_fkey"
+      columns: ["broadcast_id"]
+isOneToOne: false
+      referencedRelation: "broadcasts"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "messages_conversation_id_clinic_id_fkey"
       columns: ["conversation_id","clinic_id"]
 isOneToOne: false
       referencedRelation: "conversations"
       referencedColumns: ["id","clinic_id"]
+    }
+                  ]
+                },"notices": {
+                  Row: {
+                    "appointment_id": string | null,"attempts": number,"broadcast_id": string | null,"clinic_id": string,"contact_id": string,"created_at": string,"dedupe_key": string,"done_at": string | null,"follow_up_id": string | null,"handled_at": string | null,"id": number,"kind": string,"locked_until": string,"problem": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "appointment_id"?: string | null,"attempts"?: number,"broadcast_id"?: string | null,"clinic_id": string,"contact_id": string,"created_at"?: string,"dedupe_key": string,"done_at"?: string | null,"follow_up_id"?: string | null,"handled_at"?: string | null,"id"?: never,"kind": string,"locked_until"?: string,"problem"?: string | null
+                  }
+                  Update: {
+                    "appointment_id"?: string | null,"attempts"?: number,"broadcast_id"?: string | null,"clinic_id"?: string,"contact_id"?: string,"created_at"?: string,"dedupe_key"?: string,"done_at"?: string | null,"follow_up_id"?: string | null,"handled_at"?: string | null,"id"?: never,"kind"?: string,"locked_until"?: string,"problem"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notices_appointment_id_fkey"
+      columns: ["appointment_id"]
+isOneToOne: false
+      referencedRelation: "appointments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notices_broadcast_id_fkey"
+      columns: ["broadcast_id"]
+isOneToOne: false
+      referencedRelation: "broadcasts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notices_contact_id_clinic_id_fkey"
+      columns: ["contact_id","clinic_id"]
+isOneToOne: false
+      referencedRelation: "contacts"
+      referencedColumns: ["id","clinic_id"]
+    },{
+      foreignKeyName: "notices_follow_up_id_fkey"
+      columns: ["follow_up_id"]
+isOneToOne: false
+      referencedRelation: "follow_ups"
+      referencedColumns: ["id"]
     }
                   ]
                 },"patients": {
@@ -583,8 +679,14 @@ isOneToOne: true
               "end_at": string,"free": number,"mode": Database["public"]['Enums']["schedule_mode"],"start_at": string
             }[]
                            },
+"broadcast_audience":
+{ Args: { "p_clinic": string }; Returns: number
+                           },
 "cancel_by_patient":
 { Args: { "p_appointment": string,"p_contact": string }; Returns: undefined
+                           },
+"cancel_follow_up":
+{ Args: { "p_id": string }; Returns: undefined
                            },
 "claim_events":
 { Args: { "p_limit": number }; Returns: {
@@ -608,8 +710,10 @@ isOneToOne: true
       } },
 "claim_messages":
 { Args: { "p_limit": number }; Returns: {
-              "attempts": number,
+              "appointment_id": string | null,
+"attempts": number,
 "body": string,
+"broadcast_id": string | null,
 "business_initiated": boolean,
 "clinic_id": string,
 "conversation_id": string,
@@ -617,7 +721,9 @@ isOneToOne: true
 "dedupe_key": string | null,
 "direction": string,
 "error_code": string | null,
+"handled_at": string | null,
 "id": number,
+"kind": string | null,
 "locked_until": string | null,
 "next_attempt_at": string,
 "payload": NonNullable<Json>,
@@ -628,6 +734,29 @@ isOneToOne: true
                           SetofOptions: {
         from: "*"
         to: "messages"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"claim_notices":
+{ Args: { "p_limit": number }; Returns: {
+              "appointment_id": string | null,
+"attempts": number,
+"broadcast_id": string | null,
+"clinic_id": string,
+"contact_id": string,
+"created_at": string,
+"dedupe_key": string,
+"done_at": string | null,
+"follow_up_id": string | null,
+"handled_at": string | null,
+"id": number,
+"kind": string,
+"locked_until": string,
+"problem": string | null
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "notices"
         isOneToOne: false
         isSetofReturn: true
       } },
@@ -649,6 +778,12 @@ isOneToOne: true
 "log_admin_sign_in":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
+"mark_handled":
+{ Args: { "p_message"?: number,"p_notice"?: number }; Returns: undefined
+                           },
+"mark_read":
+{ Args: { "p_conversation": string }; Returns: undefined
+                           },
 "merge_patients":
 { Args: { "p_drop": string,"p_keep": string }; Returns: undefined
                            },
@@ -657,14 +792,43 @@ isOneToOne: true
               "name": string,"phone": string
             }[]
                            },
+"queue_health":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "failed": number,"oldest_seconds": number,"problem_accounts": number,"sent": number
+            }[]
+                           },
+"queue_reminders":
+{ Args: { "p_now"?: string }; Returns: undefined
+                           },
 "record_consent":
 { Args: { "p_granted": boolean,"p_patient": string,"p_purpose": Database["public"]['Enums']["consent_purpose"] }; Returns: undefined
                            },
 "reschedule_appointment":
 { Args: { "p_branch": string,"p_doctor": string,"p_id": string,"p_start": string }; Returns: string
                            },
+"resume_sending":
+{ Args: { "p_clinic": string }; Returns: undefined
+                           },
+"retry_message":
+{ Args: { "p_message": number }; Returns: undefined
+                           },
+"save_notification_settings":
+{ Args: { "p_cancel_cutoff_min": number,"p_clinic": string,"p_remind_24h": boolean,"p_remind_2h": boolean }; Returns: undefined
+                           },
 "save_patient":
 { Args: { "p_birth_year"?: number,"p_clinic": string,"p_guardian"?: boolean,"p_is_minor"?: boolean,"p_name": string,"p_patient"?: string,"p_phone": string,"p_relation"?: string }; Returns: string
+                           },
+"schedule_follow_up":
+{ Args: { "p_doctor": string,"p_due": string,"p_patient": string }; Returns: string
+                           },
+"send_broadcast":
+{ Args: { "p_body": string,"p_clinic": string }; Returns: number
+                           },
+"send_details":
+{ Args: { "p_appointment": string }; Returns: undefined
+                           },
+"send_reply":
+{ Args: { "p_body": string,"p_conversation": string }; Returns: undefined
                            },
 "set_appointment_status":
 { Args: { "p_id": string,"p_status": Database["public"]['Enums']["appointment_status"] }; Returns: undefined
@@ -677,6 +841,9 @@ isOneToOne: true
                            },
 "set_member_branches":
 { Args: { "p_branches": (string)[],"p_membership": string }; Returns: undefined
+                           },
+"take_over":
+{ Args: { "p_conversation": string }; Returns: undefined
                            },
 "update_membership":
 { Args: { "p_active": boolean,"p_can_export": boolean,"p_can_refund": boolean,"p_membership": string,"p_role": Database["public"]['Enums']["member_role"] }; Returns: undefined
