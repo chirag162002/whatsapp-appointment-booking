@@ -1,31 +1,36 @@
 # Progress
 
-**Next step:** you verify Phase 3. Then Phase 4 (WhatsApp).
+**Next step:** you verify Phase 4. Then Phase 5 (reminders and inbox).
 
 ## Phases
 - [x] **0 Docs** (approved 2026-12-16)
 - [x] **1 Setup, login, clinics, roles** (built 2026-12-16): scaffold, lint and tests, local Supabase, tenancy tables and RLS, sign-in, invite and reset links, role guards, clinic create/suspend, staff, audit log, Sentry wiring
 - [x] **3 Dashboard booking and queue** (built 2026-12-16): patients and consent, phone and walk-in booking, reschedule, cancel, calendar, live queue, delay, merge, CSV export
-- [ ] **4 WhatsApp**
+- [x] **4 WhatsApp** (built 2026-12-16, tested with the simulator only): signed webhook, saved events, job runner and outbox, bot in English and Hindi, booking form, Embedded Signup and manual connect, utility templates, simulator, privacy page
 - [ ] **5 Reminders and inbox**
 - [ ] **6 Payments**
 - [ ] **7 Reports and platform admin**
 - [ ] **8 Launch**
 
-## Verify Phase 3
-1. With Docker Desktop open: `npx supabase start`, `npx supabase migration up`, `npm test`, `npm run test:e2e` (stop `npm run dev` first; both use port 3000).
-2. `npm run dev`; sign in as an owner or receptionist of a clinic that has finished **Setup**.
-3. Open **Queue** in one window. In another, **Book**: add a patient, tick **Walk-in**, pick a time (needs hours today).
-4. The first window shows them under **Checked in** within 5 seconds. Call in, then complete.
-5. Book a later day, then open the appointment and **Reschedule** it, then cancel it.
-6. In **Patients**: search, add the same person twice and merge them, download the CSV.
+## Verify Phase 4
+1. `npx supabase start`, `npx supabase migration up`, `npm run env:local`, then restart `npm run dev` so it reads the new settings.
+2. `npm test`, then `npm run test:e2e` (stop `npm run dev` first; both use port 3000).
+3. Sign in as an owner or receptionist of a clinic that has finished **Setup**, and open `/dev/simulator`.
+4. Say `Hi`, choose a language, agree, and book. The appointment appears in **Calendar**.
+5. In the chat: **My appointments**, reschedule, then cancel. Try `menu`, `भाषा`, `STOP`, `START`.
+6. Say `human`. **Today** shows the patient under **Patients asking for staff**; press **Hand back**.
+7. **WhatsApp** in the menu shows the connected (simulator) number.
 
 ## Left open
+- **Nothing has run against real Meta.** Sending, Embedded Signup, template approval and the booking form are built to Meta's docs and tested only in the simulator or with our own test messages.
+- The simulator does not show the booking form; the form's steps are tested directly.
+- Templates are submitted but not sent. Reminders, delay and cancel messages, and their buttons, are Phase 5.
+- Staff see only a waiting list for handovers. The inbox, replies and retry of failed sends are Phase 5.
+- A number with an account problem is flagged on its WhatsApp page; pausing its sends and alerting the owner are Phase 5.
+- Saved webhooks and messages are not trimmed yet (retention, Phase 8).
+- The privacy notice is placeholder text until the lawyer reviews it.
+- The cancel cutoff is 120 minutes for every clinic; there is no screen to change it.
 - Hours are changed by removing and adding them again.
-- Announced delays are saved and shown; patients are told in Phase 5.
-- The clinic's cancel and reschedule cutoff applies to patients only, so it is built with the bot in Phase 4.
-- Follow-ups and data requests on the patient page come with Phases 5 and 8.
-
 
 ## Decisions
 | Date | Decision | Why |
@@ -63,6 +68,13 @@
 | 2026-12-16 | Reschedule makes a new appointment and marks the old one, in one transaction | History is kept; the old place is never lost on failure |
 | 2026-12-16 | Consent is one row per grant or withdrawal; changing a phone number withdraws opt-ins | Permission was given for the old number |
 | 2026-12-16 | An appointment is its own page, not a drawer | Works on phones and can be linked |
+| 2026-12-16 | Database tables are the queues; pgmq is not used | Events and messages are saved anyway; one place to look and to test |
+| 2026-12-16 | One `messages` table for both directions, also the outbox | A chat is one query; no copying after sending |
+| 2026-12-16 | A number is linked only by the server, after Meta confirms the token controls it | Nobody can claim another clinic's number |
+| 2026-12-16 | The booking form uses Flow data API 3.0, Graph API v27.0 | Meta's docs disagree about 4.0; recheck with a real account |
+| 2026-12-16 | Lists offer up to 21 free days, nine to a page with **More** | No separate "Later date" step |
+| 2026-12-16 | Patients asking for staff are listed on **Today** until the inbox exists | Nobody is left waiting unseen |
+| 2026-12-16 | Unprocessed events are retried 6 times, then kept with their error | A bad event cannot block a chat for good |
 
 ## To confirm with you
 1. **Razorpay:** Razorpay says Technology Partners must use OAuth rather than collect merchants' keys. Plan: pasted keys (encrypted) for the pilot, apply for partner OAuth before wider rollout.
@@ -82,13 +94,14 @@
 ## Not verified yet
 | Item | Check by |
 |---|---|
-| Meta India rate card (estimates use third-party figures) | Phase 4 |
+| Meta India rate card (estimates use third-party figures) | Before Phase 5 broadcasts |
 | DPDP Rules text: children, retention, exemptions; CERT-In 6 hours | Before Phase 8, with lawyer |
-| Whether WhatsApp's healthcare restriction affects booking messages | Phase 4, first template approval |
-| Flow size limits and response-time limit; whether a newer Embedded Signup than v4 should be used | Phase 4 |
+| Whether WhatsApp's healthcare restriction affects booking messages | First real template approval |
+| Booking form accepted and published by Meta (layout version 7.3, data API 3.0, size limits) | First real connection |
+| Embedded Signup end to end, including number registration | First real connection |
 | Supabase restore-to-new-project steps | Phase 8 drill |
 | Razorpay Payment Link field names | Phase 6 |
-| WhatsApp usernames status in India | Phase 4 |
+| WhatsApp usernames status in India (messages without a phone number are handled) | First real connection |
 
 ## Blockers
 None. Sentry has no project yet, so it sends nothing until a DSN is set; its alerts are set up in Phase 5.

@@ -9,6 +9,8 @@ The dashboard uses **server actions**, not a public REST API. HTTP routes exist 
 | `/api/webhooks/whatsapp` | POST | Meta | `X-Hub-Signature-256`, HMAC-SHA256 of raw body with app secret |
 | `/api/whatsapp/flow` | POST | Meta Flows | Same signature, plus payload encryption |
 | `/api/webhooks/razorpay/{publicId}` | POST | Razorpay | `X-Razorpay-Signature` with that clinic's webhook secret |
+| `/api/whatsapp/signup` | POST | Embedded Signup result, or manual connect | Session: owner (signup) or platform admin (manual); same origin |
+| `/api/dev/simulator` | GET, POST | Simulator page | Session: owner or receptionist; off unless `WHATSAPP_MODE=simulator` |
 | `/api/jobs/drain` | POST | Supabase Cron | `Authorization: Bearer <JOBS_SECRET>` |
 | `/api/exports/{type}` | GET | Staff browser | Session, `can_export`; audited |
 | `/api/receipts/{paymentId}` | GET | Staff browser | Session |
@@ -20,7 +22,7 @@ Every action: check session, check role, validate with Zod, call the database, a
 | Area | Actions |
 |---|---|
 | Auth | signIn, signOut, acceptInvite, setPassword |
-| Onboarding | createBranch, saveDoctor, saveService, completeEmbeddedSignup, saveRazorpayKeys |
+| Onboarding | createBranch, saveDoctor, saveService, saveRazorpayKeys |
 | Schedule | addSitting, removeSitting, addTimeOff, removeTimeOff |
 | Booking | bookAppointment (walk-ins too), rescheduleAppointment, setStatus (cancel too), announceDelay |
 | Patients | savePatient, mergePatients, recordConsent; later handleDataRequest |
@@ -28,7 +30,7 @@ Every action: check session, check role, validate with Zod, call the database, a
 | Payments | recordDeskPayment, sendPaymentLink, refund |
 | Messaging | scheduleFollowUp, createBroadcast, estimateBroadcast, sendBroadcast |
 | Staff | inviteStaff, updateMembership, deactivate, saveNotificationSettings |
-| Platform | createClinic, suspend, reactivate, savePlan, createInvoice, markPaid, connectWhatsappManually |
+| Platform | createClinic, suspend, reactivate, savePlan, createInvoice, markPaid |
 
 ## Webhooks
 **WhatsApp.** One callback for the app. The clinic is found from `metadata.phone_number_id`. Handled: `messages` (inbound and statuses), template status, account and quality updates. Unknown numbers and types are saved and ignored. Meta retries failures for up to 7 days and may send duplicates. Status order is not guaranteed: a status only moves forward.

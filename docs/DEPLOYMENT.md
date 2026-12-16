@@ -38,6 +38,20 @@ Variables for WhatsApp, jobs and encryption are added in the phase that uses the
 
 Razorpay keys are per clinic, stored encrypted in the database. `.env.example` lists names only.
 
+## WhatsApp setup (each cloud project)
+1. Set the variables above. Locally `npm run env:local` makes the secrets; in the cloud make new ones.
+2. So Cron can call the job runner, run once in the SQL editor:
+   ```sql
+   select vault.create_secret('https://your-app.example', 'app_url');
+   select vault.create_secret('the same value as JOBS_SECRET', 'jobs_secret');
+   ```
+   Without these, messages are only handled right after a webhook and retries never run.
+3. In the Meta app, set the webhook to `<APP_URL>/api/webhooks/whatsapp` with `META_VERIFY_TOKEN`, and subscribe to `messages` and `message_template_status_update`.
+4. Optional booking form: create a 2048-bit key and set it as `FLOW_PRIVATE_KEY`, then connect (or reconnect) the number.
+   ```powershell
+   openssl genrsa -aes256 -out flow.pem 2048
+   ```
+
 ## Release
 1. Merge to `main`: checks run, test migration is applied with `supabase db push`, preview deploys.
 2. Verify on test.

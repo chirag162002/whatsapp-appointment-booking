@@ -20,6 +20,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
     links.push({ href: "/settings/doctors", label: "Doctors" });
     links.push({ href: "/settings/schedules", label: "Schedules" });
     links.push({ href: "/settings/staff", label: "Staff" });
+    links.push({ href: "/settings/whatsapp", label: "WhatsApp" });
     links.push({ href: "/settings/audit", label: "Audit log" });
   }
   if (viewer.isPlatformAdmin) links.push({ href: "/platform", label: "Platform" });

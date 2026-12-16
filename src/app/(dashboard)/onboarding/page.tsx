@@ -16,6 +16,13 @@ export default async function OnboardingPage() {
   ]);
   for (const r of [branches, services, doctors, links, hours]) if (r.error) throw r.error;
 
+  const whatsapp = await supabase
+    .from("whatsapp_accounts")
+    .select("clinic_id")
+    .eq("clinic_id", clinic)
+    .maybeSingle();
+  if (whatsapp.error) throw whatsapp.error;
+
   const active = new Set(doctors.data!.map((d) => d.id));
   const linked = new Set(links.data!.map((l) => l.doctor_id));
   const steps = [
@@ -49,9 +56,11 @@ export default async function OnboardingPage() {
             <span>{step.done ? "Done" : "To do"}</span>
           </li>
         ))}
-        <li className="flex justify-between gap-2 py-3 text-muted-foreground">
-          <span>Connect WhatsApp</span>
-          <span>Coming later</span>
+        <li className="flex justify-between gap-2 py-3">
+          <Link href="/settings/whatsapp" className="underline">
+            Connect WhatsApp
+          </Link>
+          <span>{whatsapp.data ? "Done" : "Needed for chat booking"}</span>
         </li>
       </ol>
     </>

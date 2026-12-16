@@ -52,7 +52,7 @@ flowchart TD
   P -->|required| PL[Pay link, hold 15 min] -->|paid| OK
 ```
 - Skip "For whom" when the contact has no other member and picks "me" on first booking.
-- Dates: next 7 bookable days plus "Later date".
+- Dates: up to 21 free days, nine to a list page with "More".
 - Token mode shows sessions, not times: "Morning (9–1), token about 12".
 - Flow screens: `BRANCH_DOCTOR` → `DATE` → `SLOT` → `CONFIRM`, using data_exchange.
 - If payment arrives after the hold expired, book the slot if still free. Otherwise flag it to staff, who refund or rebook. Refunds are never automatic.
@@ -61,7 +61,7 @@ flowchart TD
 My appointments → pick one → Reschedule / Cancel. Reschedule reuses the date and slot steps; the old booking stays until the new one is confirmed. Cancel asks once. Past the cutoff: show clinic phone and "Talk to staff".
 
 ## Human handover
-Bot sets the conversation to `human`, says staff will reply and gives the clinic phone, and goes silent. Staff hand back from the inbox; it also returns to the bot after 24 hours of silence. WhatsApp policy requires this escalation path.
+Bot sets the conversation to `human`, says staff will reply and gives the clinic phone, and goes silent. Staff hand back from **Today** (from the inbox in Phase 5); it also returns to the bot after 24 hours of silence. WhatsApp policy requires this escalation path.
 
 ## STOP
 Sets `opted_out_at`, withdraws consents, cancels queued messages, sends one confirmation. The patient can still message and book; we only reply. Staff see "Opted out – phone them" for delays and cancellations.

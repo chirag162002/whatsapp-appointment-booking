@@ -4,7 +4,7 @@
 - `id uuid` primary key, `created_at`/`updated_at timestamptz`. All instants are UTC. Weekly hours are local `time` values read in the clinic's timezone.
 - Tenant tables carry `clinic_id`. Child tables reference parents with composite keys `(parent_id, clinic_id)`, so a row can never point into another clinic.
 - Money is integer paise. Status columns are Postgres enums.
-- Extensions: `btree_gist`, `pgmq`, `pg_cron`, `pg_net`.
+- Extensions: `btree_gist`, `pg_cron`, `pg_net`.
 
 ## Tables
 
@@ -46,14 +46,15 @@
 ### Messaging
 | Table | Key columns |
 |---|---|
-| `whatsapp_accounts` | clinic_id (unique), waba_id, phone_number_id (unique), display_phone, quality, limit_tier, status, flow_id |
-| `whatsapp_secrets` | account_id, token_ciphertext, key_version. No client access |
-| `templates` | account_id, name, language, category, status, rejection_reason |
-| `conversations` | contact_id, mode(bot/human), state jsonb, window_expires_at, locked_until, unread, assigned_to |
-| `messages` | conversation_id, direction, type, body, wa_message_id (unique), status, sent_by |
-| `outbound_messages` | dedupe_key (unique), conversation_id, kind, category, template, payload, status(queued/sending/sent/delivered/read/failed/unknown/cancelled), attempts, next_attempt_at, send_before, error_code |
-| `webhook_events` | provider, event_key, clinic_id, payload, received_at, processed_at, attempts, error. Unique (provider, event_key) |
-| `broadcasts`, `broadcast_recipients` | template, status, counts; unique (broadcast_id, contact_id) |
+| `whatsapp_accounts` | clinic_id (unique), waba_id, phone_number_id (unique), display_phone, status, status_note, flow_id |
+| `whatsapp_secrets` | clinic_id, token_ciphertext (carries the key version). No client access |
+| `templates` | clinic_id, name, language, category, status, rejection_reason |
+| `conversations` | clinic_id, contact_id (unique), mode(bot/human), state jsonb, last_inbound_at |
+| `messages` | conversation_id, direction(in/out), payload, body, dedupe_key (unique), wa_message_id (unique), status(received/queued/sending/sent/delivered/read/failed/unknown/cancelled), business_initiated, attempts, next_attempt_at, send_before, error_code |
+| `webhook_events` | provider, event_key, clinic_id, sender, payload, received_at, processed_at, locked_until, attempts, error. Unique (provider, event_key) |
+| `broadcasts`, `broadcast_recipients` (Phase 5) | template, status, counts; unique (broadcast_id, contact_id) |
+
+Owners read the WhatsApp account and templates; owners and receptionists read chats. All writes are by the server, except `hand_back`.
 
 ### Payments
 | Table | Key columns |
@@ -81,7 +82,7 @@ exclude using gist (
 
 Token mode: `take_token()` locks the `queue_sessions` row, checks active bookings `< max_tokens`, increments `last_token`. Unique `(queue_session_id, token_no)`. Numbers are not reused.
 
-SQL functions: `available_slots`, `create_booking` (hold or book, slot or token), `confirm_appointment`, `reschedule_appointment`, `set_appointment_status`, `set_delay`, `save_patient`, `record_consent`, `merge_patients`, `authorize_export`. Later: `ingest_webhook`.
+SQL functions: `available_slots`, `create_booking` (hold or book, slot or token), `confirm_appointment`, `reschedule_appointment`, `set_appointment_status`, `set_delay`, `save_patient`, `record_consent`, `merge_patients`, `authorize_export`. For messaging: `claim_events`, `finish_event`, `claim_messages`, `cancel_by_patient`, `hand_back`, `public_clinic`.
 
 Live queue: a trigger on `appointments` sends an empty message on the private Realtime channel `queue:{clinic_id}`; a policy on `realtime.messages` lets only that clinic's active members receive it.
 
@@ -104,8 +105,7 @@ Live queue: a trigger on `appointments` sends an empty message on the private Re
 | `contacts unique (clinic_id, wa_user_id)`, `unique (clinic_id, phone)` (partial, non-null) | Matching |
 | `patients` trigram on name | Search |
 | `messages (conversation_id, created_at)` | Inbox |
-| `conversations (clinic_id, unread, updated_at)` | Inbox list |
-| `outbound_messages (clinic_id, status)` | Failures |
+| `messages (next_attempt_at) where status='queued'` | Sending |
 | `webhook_events (received_at) where processed_at is null` | Stall monitor |
 | Every foreign key and every `clinic_id` | Joins and RLS |
 
@@ -130,7 +130,6 @@ erDiagram
   contacts ||--o{ consents : gives
   contacts ||--o| conversations : chats
   conversations ||--o{ messages : contains
-  conversations ||--o{ outbound_messages : queues
   patients ||--o{ appointments : has
   doctors ||--o{ appointments : sees
   branches ||--o{ appointments : hosts
@@ -139,7 +138,7 @@ erDiagram
   appointments ||--o{ appointment_events : logs
   appointments ||--o{ payments : paid_by
   payments ||--o{ refunds : has
-  whatsapp_accounts ||--o{ templates : owns
+  clinics ||--o{ templates : owns
 ```
 
 ## Size

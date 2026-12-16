@@ -84,6 +84,14 @@ export async function setStatus(_: ActionState, form: FormData): Promise<ActionS
   return error ? fromDbError(error) : done("Done.");
 }
 
+export async function handBack(_: ActionState, form: FormData): Promise<ActionState> {
+  const id = z.uuid().safeParse(form.get("id"));
+  if (!id.success) return failure("Invalid request.");
+  const supabase = await session();
+  const { error } = await supabase.rpc("hand_back", { p_conversation: id.data });
+  return error ? fromDbError(error) : done("Handed back.");
+}
+
 const delay = z.object({
   doctorId: z.uuid(),
   branchId: z.uuid(),

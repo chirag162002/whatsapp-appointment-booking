@@ -11,3 +11,9 @@ export const supabasePublishableKey = () =>
 export const supabaseSecretKey = () =>
   required("SUPABASE_SECRET_KEY", process.env.SUPABASE_SECRET_KEY);
 export const appUrl = () => required("APP_URL", process.env.APP_URL);
+
+/** Server-only settings, read when first needed so a build does not require them. */
+export const serverEnv = (name: string) => required(name, process.env[name]);
+
+/** "meta" sends real messages; anything else keeps them in the simulator. */
+export const whatsappMode = () => (process.env.WHATSAPP_MODE === "meta" ? "meta" : "simulator");

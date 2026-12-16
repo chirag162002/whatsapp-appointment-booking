@@ -1,44 +1,6 @@
-import { createClient } from "@supabase/supabase-js";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
-import { createClinicOwner, options, PASSWORD } from "./helpers";
-
-const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
-
-/** A clinic with one doctor sitting all of today, so the test works at any hour. */
-async function readyClinic() {
-  const owner = await createClinicOwner();
-  const db = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-    options,
-  );
-  await db.auth.signInWithPassword({ email: owner.email, password: PASSWORD });
-  const clinic_id = owner.clinicId;
-  const add = async (table: string, row: object) =>
-    (await db.from(table).insert({ clinic_id, ...row }).select().single().throwOnError()).data;
-  const branch = await add("branches", { name: "MG Road" });
-  const service = await add("services", { name_en: "Consultation", fee_paise: 50000 });
-  const doctor = await add("doctors", { display_name: "Dr Meera Rao" });
-  await add("doctor_branches", { doctor_id: doctor.id, branch_id: branch.id });
-  await add("doctor_services", { doctor_id: doctor.id, service_id: service.id });
-  await add("schedules", {
-    doctor_id: doctor.id,
-    branch_id: branch.id,
-    weekday: new Date(`${today}T00:00:00Z`).getUTCDay(),
-    start_time: "00:00",
-    end_time: "23:59",
-    slot_min: 5,
-  });
-  return owner.email;
-}
-
-const fitsTheScreen = async (page: Page) => {
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - window.innerWidth,
-  );
-  expect(overflow, page.url()).toBeLessThanOrEqual(0);
-};
+import { fitsTheScreen, PASSWORD, readyClinic } from "./helpers";
 
 test("desk books a walk-in, runs the queue on two screens and exports", async ({ page }) => {
   await page.goto("/login");

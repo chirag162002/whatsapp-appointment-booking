@@ -18,17 +18,23 @@ const TABLES = [
   "clinics",
   "consents",
   "contacts",
+  "conversations",
   "doctor_branches",
   "doctor_services",
   "doctors",
   "memberships",
+  "messages",
   "patients",
   "platform_admins",
   "profiles",
   "queue_sessions",
   "schedules",
   "services",
+  "templates",
   "time_off",
+  "webhook_events",
+  "whatsapp_accounts",
+  "whatsapp_secrets",
 ] as const;
 
 // Owners edit setup tables directly (RLS decides); everything else is read-only.

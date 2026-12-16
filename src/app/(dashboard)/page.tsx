@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { WaitingForStaff } from "@/features/desk/waiting";
 import { LiveRefresh } from "@/features/desk/live-refresh";
 import { listAppointments, STATUS_LABELS } from "@/features/desk/queries";
 import { requireMember } from "@/lib/auth";
@@ -15,6 +16,7 @@ export default async function TodayPage() {
     <div className="flex flex-col gap-4">
       <h1 className="text-xl font-semibold">Today</h1>
       <LiveRefresh clinicId={membership.clinic_id} />
+      {membership.role !== "doctor" && <WaitingForStaff clinicId={membership.clinic_id} />}
       {rows.length === 0 ? (
         <p className="text-sm">
           No bookings today.{" "}

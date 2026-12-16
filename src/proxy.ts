@@ -25,7 +25,10 @@ export async function proxy(request: NextRequest) {
   });
 
   const { data } = await supabase.auth.getClaims();
-  if (!data?.claims && !PUBLIC_PATHS.includes(request.nextUrl.pathname)) {
+  const path = request.nextUrl.pathname;
+  // A clinic's privacy notice is read by patients, who have no account.
+  const open = PUBLIC_PATHS.includes(path) || path.startsWith("/c/");
+  if (!data?.claims && !open) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
   return response;

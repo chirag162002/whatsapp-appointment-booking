@@ -13,14 +13,12 @@ flowchart LR
   end
   subgraph DB[Supabase Mumbai]
     PG[(Postgres + RLS)]
-    Q[[Queues]]
     CR[Cron]
     AU[Auth]
   end
   M -- webhooks --> H
-  H -- save event + enqueue --> PG --- Q
+  H -- save event --> PG
   CR -- pg_net, only if work is due --> J
-  J <--> Q
   J <--> PG
   J -- send --> M
   W --> PG
@@ -33,34 +31,35 @@ flowchart LR
 
 ## Request paths
 - **Dashboard:** server components and server actions use the signed-in user's client, so RLS applies.
-- **Webhooks:** verify signature on the raw body, call `ingest_webhook` (one transaction: insert event, enqueue), return 200. Then `after()` runs the job runner at once for low latency. `after()` is best effort, so Cron is the guarantee.
+- **Webhooks:** verify signature on the raw body, save one `webhook_events` row per message or status, return 200. Then `after()` runs the job runner at once for low latency. `after()` is best effort, so Cron is the guarantee.
 - **Flow endpoint:** synchronous; decrypts, reads or holds slots, encrypts the reply.
-- **Jobs:** Cron runs every 10 seconds and calls the runner only when a queue has visible messages. The runner reads a batch with a visibility timeout and archives each message after success.
+- **Jobs:** Cron runs every 10 seconds and calls the runner only when work is due. The runner claims rows with a short lease (`claim_events`, `claim_messages`) and marks each done after success.
 
 ## Queues and crons
-| Queue | Work |
-|---|---|
-| `inbound` | Process webhook events (bot, statuses, payments) |
-| `outbound` | Send WhatsApp messages |
-| `tasks` | Provision templates and Flow, broadcasts, exports |
+The tables are the queues.
+
+| Work | Table | Claimed by |
+|---|---|---|
+| Bot replies, delivery and template statuses | `webhook_events` | `claim_events` |
+| Sending | `messages` (status `queued`) | `claim_messages` |
 
 | Cron | Every | Does |
 |---|---|---|
 | drain | 10 s | Call the job runner if work is due |
-| reminders | 1 min | Insert due reminders into outbox |
 | holds | 1 min | Expire unpaid or unconfirmed holds |
-| monitor | 5 min | Check stalls and failure rate, report to Sentry |
-| retention | daily | Apply retention rules, trim cron history |
+| reminders (Phase 5) | 1 min | Insert due reminders into the outbox |
+| monitor (Phase 5) | 5 min | Check stalls and failure rate, report to Sentry |
+| retention (Phase 8) | daily | Apply retention rules, trim cron history |
 
 ## Exactly-once behaviour
 - **Inbound:** `webhook_events` is unique on `(provider, event_key)`. One Meta POST can hold many messages and statuses, so each becomes its own row.
-- **Ordering:** a conversation is leased (`locked_until`) while one of its events is processed; others are retried shortly after.
-- **Outbound:** every message is an `outbound_messages` row with a unique `dedupe_key`, for example `reminder24:{appointment}:{start_at}`.
-- **Retries:** after 1 min, 5 min, 15 min, 1 h, 4 h; then `failed` and shown in the dashboard. Permanent errors (not on WhatsApp, template rejected, opted out) fail at once. A retry is dropped if the message is no longer useful (reminder after the appointment).
-- **Unknown outcome:** if a send times out or the runner dies mid-send, Meta may already have it. The row becomes `unknown` and is **not** resent automatically. A missed message is better than a duplicate charge and a confused patient. Staff can resend.
+- **Ordering:** only the oldest unprocessed event of each sender is claimed, under a one-minute lease.
+- **Outbound:** every message is a `messages` row with a unique `dedupe_key`, for example `reply:{event}:{n}`. The bot's new state and its replies are saved in one transaction (`finish_event`).
+- **Retries:** after 1 min, 5 min, 15 min, 1 h, 4 h; then `failed`. Permanent errors fail at once. A message past `send_before` is cancelled.
+- **Unknown outcome:** if a send times out or the runner dies mid-send, Meta may already have it. The row becomes `unknown` and is **not** resent automatically. A missed message is better than a duplicate charge and a confused patient.
 
 ## Failure behaviour
-If Meta is down, messages wait and retry; booking, calendar and queue keep working because they need only the database. After repeated failures the runner pauses sends for that number for a few minutes.
+If Meta is down, messages wait and retry; booking, calendar and queue keep working because they need only the database.
 
 ## Booking sequence
 ```mermaid
@@ -71,7 +70,7 @@ sequenceDiagram
   participant D as Postgres
   P->>M: "Hi"
   M->>A: webhook (signed)
-  A->>D: save event + enqueue
+  A->>D: save event
   A-->>M: 200
   A->>D: process: contact, conversation, language
   A->>M: menu
@@ -81,7 +80,7 @@ sequenceDiagram
   M->>A: data_exchange
   A->>D: free slots
   P->>M: slot
-  A->>D: hold_slot() - constraint checked, 5 min expiry
+  A->>D: create_booking (hold) - constraint checked, 5 min expiry
   alt taken
     A->>M: "Just taken", fresh slots
   else held
@@ -120,4 +119,4 @@ Transitions are enforced by a database trigger. Every change writes an `appointm
 ## Slot engine
 One SQL function, `app.sittings`, turns weekly hours into the slots or queues of a date, minus holidays and leave. `available_slots` uses it to show free places and `create_booking` uses it to accept a time, so they cannot disagree. The database constraint is the final guard against double booking.
 ## Simulator
-`/dev/simulator` shows a phone-like chat. It builds Meta-shaped payloads, signs them with the test app secret and posts them to the real webhook. In simulator mode the WhatsApp client writes to the screen instead of calling Meta, including templates, Flows, statuses and forced errors. It is disabled in production by environment check.
+`/dev/simulator` shows a phone-like chat for the signed-in clinic. It builds Meta-shaped payloads and runs them through the same storing, bot and sending code as real webhooks; only the final call to Meta is skipped. It does not draw Flows. It works only with `WHATSAPP_MODE=simulator`, and production refuses to build in that mode.

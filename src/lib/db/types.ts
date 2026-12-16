@@ -117,14 +117,14 @@ isOneToOne: false
                   ]
                 },"clinics": {
                   Row: {
-                    "created_at": string,"hold_minutes": number,"id": string,"name": string,"slug": string,"status": Database["public"]['Enums']["clinic_status"],"timezone": string,"updated_at": string
+                    "cancel_cutoff_min": number,"created_at": string,"hold_minutes": number,"id": string,"name": string,"slug": string,"status": Database["public"]['Enums']["clinic_status"],"timezone": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"hold_minutes"?: number,"id"?: string,"name": string,"slug": string,"status"?: Database["public"]['Enums']["clinic_status"],"timezone"?: string,"updated_at"?: string
+                    "cancel_cutoff_min"?: number,"created_at"?: string,"hold_minutes"?: number,"id"?: string,"name": string,"slug": string,"status"?: Database["public"]['Enums']["clinic_status"],"timezone"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"hold_minutes"?: number,"id"?: string,"name"?: string,"slug"?: string,"status"?: Database["public"]['Enums']["clinic_status"],"timezone"?: string,"updated_at"?: string
+                    "cancel_cutoff_min"?: number,"created_at"?: string,"hold_minutes"?: number,"id"?: string,"name"?: string,"slug"?: string,"status"?: Database["public"]['Enums']["clinic_status"],"timezone"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -173,6 +173,26 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "clinics"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"conversations": {
+                  Row: {
+                    "clinic_id": string,"contact_id": string,"id": string,"last_inbound_at": string | null,"mode": string,"state": NonNullable<Json>,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "clinic_id": string,"contact_id": string,"id"?: string,"last_inbound_at"?: string | null,"mode"?: string,"state"?: NonNullable<Json>,"updated_at"?: string
+                  }
+                  Update: {
+                    "clinic_id"?: string,"contact_id"?: string,"id"?: string,"last_inbound_at"?: string | null,"mode"?: string,"state"?: NonNullable<Json>,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "conversations_contact_id_clinic_id_fkey"
+      columns: ["contact_id","clinic_id"]
+isOneToOne: false
+      referencedRelation: "contacts"
+      referencedColumns: ["id","clinic_id"]
     }
                   ]
                 },"doctor_branches": {
@@ -277,6 +297,26 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"messages": {
+                  Row: {
+                    "attempts": number,"body": string,"business_initiated": boolean,"clinic_id": string,"conversation_id": string,"created_at": string,"dedupe_key": string | null,"direction": string,"error_code": string | null,"id": number,"locked_until": string | null,"next_attempt_at": string,"payload": NonNullable<Json>,"send_before": string | null,"status": Database["public"]['Enums']["message_status"],"wa_message_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempts"?: number,"body"?: string,"business_initiated"?: boolean,"clinic_id": string,"conversation_id": string,"created_at"?: string,"dedupe_key"?: string | null,"direction": string,"error_code"?: string | null,"id"?: never,"locked_until"?: string | null,"next_attempt_at"?: string,"payload": NonNullable<Json>,"send_before"?: string | null,"status": Database["public"]['Enums']["message_status"],"wa_message_id"?: string | null
+                  }
+                  Update: {
+                    "attempts"?: number,"body"?: string,"business_initiated"?: boolean,"clinic_id"?: string,"conversation_id"?: string,"created_at"?: string,"dedupe_key"?: string | null,"direction"?: string,"error_code"?: string | null,"id"?: never,"locked_until"?: string | null,"next_attempt_at"?: string,"payload"?: NonNullable<Json>,"send_before"?: string | null,"status"?: Database["public"]['Enums']["message_status"],"wa_message_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "messages_conversation_id_clinic_id_fkey"
+      columns: ["conversation_id","clinic_id"]
+isOneToOne: false
+      referencedRelation: "conversations"
+      referencedColumns: ["id","clinic_id"]
     }
                   ]
                 },"patients": {
@@ -411,6 +451,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"templates": {
+                  Row: {
+                    "category": string,"clinic_id": string,"language": string,"name": string,"rejection_reason": string,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category": string,"clinic_id": string,"language": string,"name": string,"rejection_reason"?: string,"status"?: string
+                  }
+                  Update: {
+                    "category"?: string,"clinic_id"?: string,"language"?: string,"name"?: string,"rejection_reason"?: string,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "templates_clinic_id_fkey"
+      columns: ["clinic_id"]
+isOneToOne: false
+      referencedRelation: "clinics"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"time_off": {
                   Row: {
                     "branch_id": string | null,"clinic_id": string,"doctor_id": string | null,"ends_at": string,"id": string,"note": string,"reason": Database["public"]['Enums']["time_off_reason"],"starts_at": string
@@ -443,6 +503,66 @@ isOneToOne: false
       referencedColumns: ["id","clinic_id"]
     }
                   ]
+                },"webhook_events": {
+                  Row: {
+                    "attempts": number,"clinic_id": string | null,"error": string | null,"event_key": string,"id": number,"locked_until": string,"payload": NonNullable<Json>,"processed_at": string | null,"provider": string,"received_at": string,"sender": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempts"?: number,"clinic_id"?: string | null,"error"?: string | null,"event_key": string,"id"?: never,"locked_until"?: string,"payload": NonNullable<Json>,"processed_at"?: string | null,"provider"?: string,"received_at"?: string,"sender"?: string
+                  }
+                  Update: {
+                    "attempts"?: number,"clinic_id"?: string | null,"error"?: string | null,"event_key"?: string,"id"?: never,"locked_until"?: string,"payload"?: NonNullable<Json>,"processed_at"?: string | null,"provider"?: string,"received_at"?: string,"sender"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "webhook_events_clinic_id_fkey"
+      columns: ["clinic_id"]
+isOneToOne: false
+      referencedRelation: "clinics"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"whatsapp_accounts": {
+                  Row: {
+                    "clinic_id": string,"connected_at": string,"display_phone": string,"flow_id": string | null,"phone_number_id": string,"status": string,"status_note": string,"waba_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "clinic_id": string,"connected_at"?: string,"display_phone"?: string,"flow_id"?: string | null,"phone_number_id": string,"status"?: string,"status_note"?: string,"waba_id": string
+                  }
+                  Update: {
+                    "clinic_id"?: string,"connected_at"?: string,"display_phone"?: string,"flow_id"?: string | null,"phone_number_id"?: string,"status"?: string,"status_note"?: string,"waba_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "whatsapp_accounts_clinic_id_fkey"
+      columns: ["clinic_id"]
+isOneToOne: true
+      referencedRelation: "clinics"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"whatsapp_secrets": {
+                  Row: {
+                    "clinic_id": string,"token_ciphertext": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "clinic_id": string,"token_ciphertext": string
+                  }
+                  Update: {
+                    "clinic_id"?: string,"token_ciphertext"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "whatsapp_secrets_clinic_id_fkey"
+      columns: ["clinic_id"]
+isOneToOne: true
+      referencedRelation: "whatsapp_accounts"
+      referencedColumns: ["clinic_id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -463,6 +583,54 @@ isOneToOne: false
               "end_at": string,"free": number,"mode": Database["public"]['Enums']["schedule_mode"],"start_at": string
             }[]
                            },
+"cancel_by_patient":
+{ Args: { "p_appointment": string,"p_contact": string }; Returns: undefined
+                           },
+"claim_events":
+{ Args: { "p_limit": number }; Returns: {
+              "attempts": number,
+"clinic_id": string | null,
+"error": string | null,
+"event_key": string,
+"id": number,
+"locked_until": string,
+"payload": NonNullable<Json>,
+"processed_at": string | null,
+"provider": string,
+"received_at": string,
+"sender": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "webhook_events"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"claim_messages":
+{ Args: { "p_limit": number }; Returns: {
+              "attempts": number,
+"body": string,
+"business_initiated": boolean,
+"clinic_id": string,
+"conversation_id": string,
+"created_at": string,
+"dedupe_key": string | null,
+"direction": string,
+"error_code": string | null,
+"id": number,
+"locked_until": string | null,
+"next_attempt_at": string,
+"payload": NonNullable<Json>,
+"send_before": string | null,
+"status": Database["public"]['Enums']["message_status"],
+"wa_message_id": string | null
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "messages"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
 "confirm_appointment":
 { Args: { "p_id": string }; Returns: undefined
                            },
@@ -472,11 +640,22 @@ isOneToOne: false
 "create_clinic":
 { Args: { "p_name": string,"p_slug": string }; Returns: string
                            },
+"finish_event":
+{ Args: { "p_conversation": string,"p_event": number,"p_mode": string,"p_replies": Json,"p_state": Json }; Returns: undefined
+                           },
+"hand_back":
+{ Args: { "p_conversation": string }; Returns: undefined
+                           },
 "log_admin_sign_in":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "merge_patients":
 { Args: { "p_drop": string,"p_keep": string }; Returns: undefined
+                           },
+"public_clinic":
+{ Args: { "p_slug": string }; Returns: {
+              "name": string,"phone": string
+            }[]
                            },
 "record_consent":
 { Args: { "p_granted": boolean,"p_patient": string,"p_purpose": Database["public"]['Enums']["consent_purpose"] }; Returns: undefined
@@ -504,7 +683,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "appointment_source": "whatsapp"|"walk_in"|"phone","appointment_status": "held"|"booked"|"checked_in"|"with_doctor"|"completed"|"cancelled"|"no_show"|"expired"|"rescheduled","clinic_status": "active"|"suspended","consent_purpose": "utility"|"marketing"|"guardian","member_role": "owner"|"receptionist"|"doctor","schedule_mode": "slot"|"token","time_off_reason": "leave"|"holiday"
+            "appointment_source": "whatsapp"|"walk_in"|"phone","appointment_status": "held"|"booked"|"checked_in"|"with_doctor"|"completed"|"cancelled"|"no_show"|"expired"|"rescheduled","clinic_status": "active"|"suspended","consent_purpose": "utility"|"marketing"|"guardian","member_role": "owner"|"receptionist"|"doctor","message_status": "received"|"queued"|"sending"|"sent"|"delivered"|"read"|"failed"|"unknown"|"cancelled","schedule_mode": "slot"|"token","time_off_reason": "leave"|"holiday"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -620,7 +799,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "appointment_source": ["whatsapp", "walk_in", "phone"],"appointment_status": ["held", "booked", "checked_in", "with_doctor", "completed", "cancelled", "no_show", "expired", "rescheduled"],"clinic_status": ["active", "suspended"],"consent_purpose": ["utility", "marketing", "guardian"],"member_role": ["owner", "receptionist", "doctor"],"schedule_mode": ["slot", "token"],"time_off_reason": ["leave", "holiday"]
+            "appointment_source": ["whatsapp", "walk_in", "phone"],"appointment_status": ["held", "booked", "checked_in", "with_doctor", "completed", "cancelled", "no_show", "expired", "rescheduled"],"clinic_status": ["active", "suspended"],"consent_purpose": ["utility", "marketing", "guardian"],"member_role": ["owner", "receptionist", "doctor"],"message_status": ["received", "queued", "sending", "sent", "delivered", "read", "failed", "unknown", "cancelled"],"schedule_mode": ["slot", "token"],"time_off_reason": ["leave", "holiday"]
           }
         }
 } as const
