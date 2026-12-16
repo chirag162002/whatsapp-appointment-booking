@@ -2,17 +2,8 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* Dark when chosen, or when the system asks and light was not chosen. */
-@custom-variant dark {
-  &:where(.dark, .dark *) {
-    @slot;
-  }
-  @media (prefers-color-scheme: dark) {
-    &:where(:root:not(.light) *) {
-      @slot;
-    }
-  }
-}
+/* Light unless dark is chosen with the theme button. */
+@custom-variant dark (&:where(.dark, .dark *));
 
 /* 1200px, in rem so Tailwind orders it after md and lg. */
 @theme {
@@ -59,7 +50,7 @@
 }
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --background: light-dark(#f5f7fa, #0d121c);
   --foreground: light-dark(#14233f, #e6eaf2);
   --card: light-dark(#ffffff, #151c2a);
@@ -86,9 +77,6 @@
   --amber-soft: light-dark(#fdf0cc, #43340a);
 }
 
-:root.light {
-  color-scheme: light;
-}
 :root.dark {
   color-scheme: dark;
 }

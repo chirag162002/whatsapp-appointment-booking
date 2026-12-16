@@ -7,7 +7,7 @@ The public website has its own rules (the design-taste-frontend skill). Nothing 
 **For:** a receptionist on an ordinary laptop all day, often interrupted, and a doctor checking the queue on a phone. Speed and clarity come before decoration.
 
 ## Look: solid and quiet
-- Flat light grey page, white panels with a 1px border. No blur, gradients or decorative shapes. A dark version follows the system or the theme button.
+- Flat light grey page, white panels with a 1px border. No blur, gradients or decorative shapes. Light by default, whatever the system says; the theme button switches to dark and remembers it.
 - Solid navy sidebar. Shadows only on overlays.
 - No decorative banner or photo boxes: a page starts with its title.
 

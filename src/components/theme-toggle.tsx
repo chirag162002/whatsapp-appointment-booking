@@ -5,11 +5,7 @@ import { Button } from "@/components/ui/button";
 
 function toggle() {
   const root = document.documentElement;
-  const system = window.matchMedia("(prefers-color-scheme: dark)").matches;
-  const dark = root.classList.contains("dark") || (system && !root.classList.contains("light"));
-  const next = dark ? "light" : "dark";
-  root.classList.remove("light", "dark");
-  root.classList.add(next);
+  const next = root.classList.toggle("dark") ? "dark" : "light";
   document.cookie = `theme=${next}; path=/; max-age=31536000; samesite=lax`;
 }
 
