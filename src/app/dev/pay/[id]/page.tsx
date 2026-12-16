@@ -18,7 +18,7 @@ export default async function SimulatedPayPage({ params }: PageProps<"/dev/pay/[
 
   return (
     <main className="mx-auto flex max-w-sm flex-col gap-3 p-4">
-      <h1 className="text-xl font-semibold">Simulated payment</h1>
+      <h1 className="text-2xl font-bold tracking-tight">Simulated payment</h1>
       <p className="text-sm text-muted-foreground">No money moves.</p>
       <p>{formatRupees(data.amount_paise)}</p>
       {data.status === "created" ? (

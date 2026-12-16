@@ -42,7 +42,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold">Calendar</h1>
+      <h1 className="text-2xl font-bold tracking-tight">Calendar</h1>
       <Filters
         doctors={doctors.map((d) => ({ id: d.id, name: d.display_name }))}
         branches={branches}
@@ -71,7 +71,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
         const closed = away.filter((t) => Date.parse(t.starts_at) < to && Date.parse(t.ends_at) > from);
         return (
           <section key={day}>
-            <h2 className="mb-1 font-medium">
+            <h2 className="mb-2 text-base font-bold">
               {WEEKDAYS[new Date(`${day}T00:00:00Z`).getUTCDay()]} {day}
             </h2>
             {closed.map((t) => (

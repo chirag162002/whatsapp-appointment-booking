@@ -28,8 +28,8 @@ export default async function InboxPage({ searchParams }: PageProps<"/inbox">) {
   if (error) throw error;
 
   return (
-    <div className="flex max-w-2xl flex-col gap-3">
-      <h1 className="text-xl font-semibold">Inbox</h1>
+    <div className="flex max-w-3xl flex-col gap-3">
+      <h1 className="text-2xl font-bold tracking-tight">Inbox</h1>
       <LiveRefresh clinicId={membership.clinic_id} />
       <nav aria-label="Filter" className="flex gap-3 text-sm">
         {FILTERS.map(([value, label]) => (
@@ -43,7 +43,7 @@ export default async function InboxPage({ searchParams }: PageProps<"/inbox">) {
           </Link>
         ))}
       </nav>
-      {data.length === 0 && <p className="text-sm">No chats here.</p>}
+      {data.length === 0 && <p className="glass p-4 text-sm">No chats here.</p>}
       <ul className="divide-y">
         {data.map((c) => (
           <li key={c.id}>

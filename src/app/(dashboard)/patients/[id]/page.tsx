@@ -70,9 +70,9 @@ export default async function PatientPage({ params }: PageProps<"/patients/[id]"
   const desk = membership.role !== "doctor";
 
   return (
-    <div className="flex max-w-xl flex-col gap-6">
+    <div className="flex max-w-3xl flex-col gap-6">
       <div>
-        <h1 className="text-xl font-semibold">{patient.name}</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{patient.name}</h1>
         <p className="text-sm text-muted-foreground">
           {patient.contacts.phone}
           {patient.birth_year && ` · born ${patient.birth_year}`}
@@ -87,8 +87,8 @@ export default async function PatientPage({ params }: PageProps<"/patients/[id]"
       </div>
 
       {family.data.length > 0 && (
-        <section>
-          <h2 className="mb-1 font-medium">On the same number</h2>
+        <section className="glass p-4">
+          <h2 className="mb-2 text-base font-bold">On the same number</h2>
           <ul className="text-sm">
             {family.data.map((f) => (
               <li key={f.id}>
@@ -102,8 +102,8 @@ export default async function PatientPage({ params }: PageProps<"/patients/[id]"
         </section>
       )}
 
-      <section>
-        <h2 className="mb-1 font-medium">Visits</h2>
+      <section className="glass p-4">
+        <h2 className="mb-2 text-base font-bold">Visits</h2>
         {visits.data.length === 0 && <p className="text-sm">No visits yet.</p>}
         <ul className="divide-y text-sm">
           {visits.data.map((v) => (
@@ -117,8 +117,8 @@ export default async function PatientPage({ params }: PageProps<"/patients/[id]"
         </ul>
       </section>
 
-      <section>
-        <h2 className="mb-2 font-medium">WhatsApp consent</h2>
+      <section className="glass p-4">
+        <h2 className="mb-2 text-base font-bold">WhatsApp consent</h2>
         {PURPOSES.map(([purpose, label]) => {
           const granted = consents.data.find((c) => c.purpose === purpose)?.granted ?? false;
           return (
@@ -152,13 +152,13 @@ export default async function PatientPage({ params }: PageProps<"/patients/[id]"
       </section>
 
       {doctors.data.length > 0 && (
-        <section>
-          <h2 className="mb-2 font-medium">Follow-up reminder</h2>
+        <section className="glass p-4">
+          <h2 className="mb-2 text-base font-bold">Follow-up reminder</h2>
           <ActionForm action={scheduleFollowUp} submit="Schedule reminder" reset>
             <input type="hidden" name="patientId" value={id} />
             <label className="flex flex-col gap-1 text-sm">
               Doctor
-              <select name="doctorId" className="h-9 rounded-md border bg-background px-2">
+              <select name="doctorId" className="h-9 rounded-md border bg-field px-2">
                 {doctors.data.map((d) => (
                   <option key={d.id} value={d.id}>
                     {d.display_name}
@@ -172,7 +172,7 @@ export default async function PatientPage({ params }: PageProps<"/patients/[id]"
       )}
 
       {desk && (
-        <details className="rounded-lg border p-4">
+        <details className="glass p-4">
           <summary className="cursor-pointer font-medium">Edit details</summary>
           <p className="my-2 text-sm text-muted-foreground">
             A new number applies to everyone on the old one, and message consent must be asked again.

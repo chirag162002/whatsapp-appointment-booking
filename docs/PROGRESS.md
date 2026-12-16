@@ -120,30 +120,21 @@ Needs the cloud projects first (I can do these with you):
 | 2026-12-16 | Sending is paused with `SENDING_PAUSED=true` | Simple switch for after a restore |
 | 2026-12-16 | Referrer policy changed from `no-referrer` to `same-origin` | The old one broke our own form posts, including the Phase 4 manual WhatsApp connect |
 
-## Redesign (step 1 of the UI brief, awaiting approval)
-Done: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md), style page `/dev/design`, sidebar shell, Ctrl/Cmd+K patient search, light and dark, Today screen with one-click moves and undo. Every other screen has the new shell and colours but not its new layout. The public website is not started.
-
-To see it: `npm run demo:data`, `npm run dev`, then sign in as `owner@demo.example.test` (password in `scripts/demo-data.mjs`).
+## Redesign: reference layout on every screen (approved)
+The approved dashboard is now the home screen, on real data, and every dashboard and platform screen uses its shell, colours and surfaces, light and dark. The former home screen is at `/today`. The `/dev/dashboard` preview and its sample data are removed.
 
 Decisions:
-- **Glass theme** at the owner's request, although the brief listed glass under "avoid". Limited to large surfaces, mostly opaque, solid with "reduce transparency".
-- **Accent stays teal `#0F766E`** from the brief; the reference picture's blue was not used.
-- **Left out of the reference picture:** photo banner, big stat tiles, charts on the home screen, room availability (not in scope), "reason for visit" and clinical notes (never stored).
-- **Undo** needs a database function: own last change, within one minute, never a cancellation.
-- **Theme choice** is a cookie, so the server renders the right one; with no cookie it follows the system.
+- Live screens show only stored data. The preview's room cards are replaced by no-shows and "Doctors today"; reason, notes and room are absent from the appointment panel.
+- Calendar colour follows the service, since there is no visit type.
+- Weekly figures compare whole weeks, so early in a week they read low.
+- Product name "Clinic bookings" and a calendar mark until a name is chosen. Photos are labelled placeholders.
+- Older screens took the look through shared styles; their layouts are unchanged.
 
-## Reference dashboard (second UI brief, awaiting approval)
-At `/dev/dashboard` (sign in first; not in production), demo data only, nothing read from or written to the database. `?state=loading|empty|error|noaccess`, `?role=doctor|receptionist`. The live Today screen is unchanged.
+Still your call:
+- **Reason and notes:** CLAUDE.md says never to ask for or store symptoms or diagnosis, and free-text fields invite both.
+- **Rooms:** the PRD lists them as out of scope; they need new tables.
 
-Decisions:
-- Built as a preview so the working app never shows made-up numbers.
-- Product name "Clinic bookings" and a simple calendar mark until a name is chosen. Photos are labelled placeholders.
-- Receptionists see the booking reason but not notes; doctors see no revenue.
-- The taste skill targets public websites, so only its general rules were applied, not its page checker.
-
-Before wiring to real data, the owner must decide:
-- **Reason and notes:** CLAUDE.md says never to ask for or store symptoms or diagnosis. Free-text fields invite both. The samples are administrative only.
-- **Rooms** (utilisation, availability): the PRD lists rooms as out of scope; they need new tables.
+To check: `npm run demo:data`, `npm run dev`, sign in as `owner@demo.example.test` (password in `scripts/demo-data.mjs`).
 
 ## To confirm with you
 1. **Razorpay:** Razorpay says Technology Partners must use OAuth rather than collect merchants' keys. Plan: pasted keys (encrypted) for the pilot, apply for partner OAuth before wider rollout.

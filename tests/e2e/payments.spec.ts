@@ -7,7 +7,7 @@ test("a patient pays by link, and staff see it, print a receipt and refund", asy
   await page.getByLabel("Email").fill(await readyClinic());
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Welcome/ })).toBeVisible();
 
   await page.goto("/settings/payments");
   await page.getByRole("button", { name: "Use simulated payments" }).click();

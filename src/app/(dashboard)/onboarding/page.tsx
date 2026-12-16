@@ -43,7 +43,7 @@ export default async function OnboardingPage() {
 
   return (
     <>
-      <h1 className="mb-1 text-xl font-semibold">Clinic setup</h1>
+      <h1 className="mb-1 text-2xl font-bold tracking-tight">Clinic setup</h1>
       <p className="mb-4 text-sm text-muted-foreground">
         {ready ? "Ready to take bookings." : "Finish these steps before booking."}
       </p>

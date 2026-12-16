@@ -18,7 +18,7 @@ export function RoleSelect({ defaultValue }: { defaultValue?: string }) {
       name="role"
       aria-label="Role"
       defaultValue={defaultValue ?? "receptionist"}
-      className="h-9 rounded-md border bg-background px-2 text-sm"
+      className="h-9 rounded-md border bg-field px-2 text-sm"
     >
       <option value="owner">Owner</option>
       <option value="receptionist">Receptionist</option>

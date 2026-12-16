@@ -17,8 +17,8 @@ export default function InvitePage() {
   const token = params.get("token_hash");
 
   return (
-    <main className="mx-auto flex max-w-sm flex-col gap-4 p-6">
-      <h1 className="text-xl font-semibold">Set your password</h1>
+    <main className="glass mx-auto mt-[12vh] flex w-[min(24rem,calc(100%-2rem))] flex-col gap-4 p-6">
+      <h1 className="text-2xl font-bold tracking-tight">Set your password</h1>
       {token ? (
         <ActionForm action={acceptInvite} submit="Save and continue">
           <input type="hidden" name="token_hash" value={token} />

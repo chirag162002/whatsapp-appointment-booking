@@ -37,10 +37,10 @@ export default async function BranchesPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold">Branches</h1>
+      <h1 className="text-2xl font-bold tracking-tight">Branches</h1>
       {branches.length === 0 && <p>No branches yet.</p>}
       {branches.map((branch) => (
-        <details key={branch.id} className="rounded-lg border p-4">
+        <details key={branch.id} className="glass p-4">
           <summary className="cursor-pointer font-medium">
             {branch.name} {!branch.active && "(inactive)"}
           </summary>
@@ -49,8 +49,8 @@ export default async function BranchesPage() {
           </div>
         </details>
       ))}
-      <section className="rounded-lg border p-4">
-        <h2 className="mb-3 font-medium">Add a branch</h2>
+      <section className="glass p-4">
+        <h2 className="mb-3 text-base font-bold">Add a branch</h2>
         <BranchForm />
       </section>
     </div>

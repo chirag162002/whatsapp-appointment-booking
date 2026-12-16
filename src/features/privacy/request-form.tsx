@@ -10,7 +10,7 @@ export function RequestForm({ contactId }: { contactId: string }) {
       </p>
       <ActionForm action={addDataRequest} submit="Record request">
         <input type="hidden" name="id" value={contactId} />
-        <select name="type" aria-label="Kind of request" className="h-9 rounded-md border bg-background px-2 text-sm">
+        <select name="type" aria-label="Kind of request" className="h-9 rounded-md border bg-field px-2 text-sm">
           <option value="access">See their data</option>
           <option value="correction">Correct their data</option>
           <option value="deletion">Delete their data</option>

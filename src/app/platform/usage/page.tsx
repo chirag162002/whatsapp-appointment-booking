@@ -16,11 +16,11 @@ export default async function UsagePage({ searchParams }: PageProps<"/platform/u
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold">Usage</h1>
+      <h1 className="text-2xl font-bold tracking-tight">Usage</h1>
       <form className="flex flex-wrap items-end gap-2">
         <label className="flex flex-col gap-1 text-sm">
           Month
-          <input type="month" name="month" defaultValue={month} className="h-9 rounded-md border bg-background px-2" />
+          <input type="month" name="month" defaultValue={month} className="h-9 rounded-md border bg-field px-2" />
         </label>
         <Button type="submit" variant="outline">
           Show

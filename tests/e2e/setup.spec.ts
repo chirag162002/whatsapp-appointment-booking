@@ -15,7 +15,7 @@ test("owner sets up a clinic and sees the right slots", async ({ page }) => {
   await page.getByLabel("Email").fill((await createClinicOwner()).email);
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Welcome/ })).toBeVisible();
 
   await page.goto("/onboarding");
   await expect(page.getByText("To do")).toHaveCount(4);

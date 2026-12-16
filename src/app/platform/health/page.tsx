@@ -23,14 +23,14 @@ export default async function HealthPage() {
 
   return (
     <div className="flex flex-col gap-5 text-sm">
-      <h1 className="text-xl font-semibold">Health</h1>
+      <h1 className="text-2xl font-bold tracking-tight">Health</h1>
       <p role="status" className={h.oldest_seconds > 300 ? "text-destructive" : ""}>
         {h.oldest_seconds > 300
           ? `Jobs are stalled: the oldest has waited ${Math.round(h.oldest_seconds / 60)} minutes.`
           : "Jobs are keeping up."}
       </p>
       <section>
-        <h2 className="mb-1 font-medium">Waiting</h2>
+        <h2 className="mb-2 text-base font-bold">Waiting</h2>
         <ul>
           {Object.entries(h.waiting).map(([label, count]) => (
             <li key={label}>
@@ -43,7 +43,7 @@ export default async function HealthPage() {
         Last 24 hours: {h.sent_day} messages, {h.failed_day} failed ({rate}%).
       </p>
       <section>
-        <h2 className="mb-1 font-medium">Numbers with a problem</h2>
+        <h2 className="mb-2 text-base font-bold">Numbers with a problem</h2>
         {h.problem_accounts.length === 0 && <p>None.</p>}
         <ul>
           {h.problem_accounts.map((a) => (
@@ -57,7 +57,7 @@ export default async function HealthPage() {
         </ul>
       </section>
       <section>
-        <h2 className="mb-1 font-medium">Scheduled jobs, last run</h2>
+        <h2 className="mb-2 text-base font-bold">Scheduled jobs, last run</h2>
         <ul>
           {h.jobs.map((j) => (
             <li key={j.name}>

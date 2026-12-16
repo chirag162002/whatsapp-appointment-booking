@@ -28,8 +28,8 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/payment
   if (error) throw error;
 
   return (
-    <div className="flex max-w-2xl flex-col gap-3">
-      <h1 className="text-xl font-semibold">Payments</h1>
+    <div className="flex max-w-3xl flex-col gap-3">
+      <h1 className="text-2xl font-bold tracking-tight">Payments</h1>
       <LiveRefresh clinicId={membership.clinic_id} />
       <nav aria-label="Filter" className="flex flex-wrap gap-3 text-sm">
         {FILTERS.map(([value, label]) => (
@@ -43,7 +43,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/payment
           </Link>
         ))}
       </nav>
-      {data.length === 0 && <p className="text-sm">No payments here.</p>}
+      {data.length === 0 && <p className="glass p-4 text-sm">No payments here.</p>}
       <PaymentList payments={data as unknown as PaymentRow[]} canRefund={canRefund(membership)} />
     </div>
   );

@@ -76,7 +76,7 @@ export function PaymentList({ payments, canRefund }: { payments: PaymentRow[]; c
                     inputMode="decimal"
                     required
                     defaultValue={(netPaid(p) / 100).toFixed(2)}
-                    className="h-9 rounded-md border bg-background px-2"
+                    className="h-9 rounded-md border bg-field px-2"
                   />
                 </label>
                 {p.method !== "online" && <p>Give the money back yourself; this only records it.</p>}

@@ -8,7 +8,7 @@ import { requireMember } from "@/lib/auth";
 import { createClient } from "@/lib/db/server";
 import { formatDateTime, todayIst, WEEKDAYS } from "@/lib/time";
 
-const selectClass = "h-9 rounded-md border bg-background px-2 text-sm";
+const selectClass = "h-9 rounded-md border bg-field px-2 text-sm";
 
 export default async function SchedulesPage({
   searchParams,
@@ -56,7 +56,7 @@ export default async function SchedulesPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-xl font-semibold">Schedules</h1>
+      <h1 className="text-2xl font-bold tracking-tight">Schedules</h1>
       <form className="flex gap-2">
         <select
           key={doctor.id}
@@ -77,7 +77,7 @@ export default async function SchedulesPage({
       </form>
 
       <section>
-        <h2 className="mb-2 font-medium">Weekly hours</h2>
+        <h2 className="mb-2 text-base font-bold">Weekly hours</h2>
         {hours.data.length === 0 && <p className="text-sm">No hours yet.</p>}
         <ul className="divide-y text-sm">
           {hours.data.map((h) => (
@@ -102,8 +102,8 @@ export default async function SchedulesPage({
         </ul>
       </section>
 
-      <section className="rounded-lg border p-4">
-        <h2 className="mb-1 font-medium">Add hours</h2>
+      <section className="glass p-4">
+        <h2 className="mb-2 text-base font-bold">Add hours</h2>
         <p className="mb-3 text-sm text-muted-foreground">
           For a lunch break, add the morning and the afternoon separately.
         </p>
@@ -148,8 +148,8 @@ export default async function SchedulesPage({
         </ActionForm>
       </section>
 
-      <section className="rounded-lg border p-4">
-        <h2 className="mb-2 font-medium">Leave and holidays</h2>
+      <section className="glass p-4">
+        <h2 className="mb-2 text-base font-bold">Leave and holidays</h2>
         {off.data.length === 0 && <p className="mb-3 text-sm">None coming up.</p>}
         <ul className="mb-3 divide-y text-sm">
           {off.data.map((t) => (

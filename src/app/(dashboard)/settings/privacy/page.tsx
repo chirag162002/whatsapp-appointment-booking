@@ -26,10 +26,10 @@ export default async function PrivacyRequestsPage() {
   if (error) throw error;
 
   return (
-    <div className="flex max-w-xl flex-col gap-3">
-      <h1 className="text-xl font-semibold">Privacy requests</h1>
+    <div className="flex max-w-3xl flex-col gap-3">
+      <h1 className="text-2xl font-bold tracking-tight">Privacy requests</h1>
       <p className="text-sm text-muted-foreground">Record a new one from the patient&apos;s page.</p>
-      {data.length === 0 && <p className="text-sm">No requests.</p>}
+      {data.length === 0 && <p className="glass p-4 text-sm">No requests.</p>}
       <ul className="divide-y text-sm">
         {data.map((r) => (
           <li key={r.id} className="flex flex-col items-start gap-2 py-3">
@@ -63,7 +63,7 @@ export default async function PrivacyRequestsPage() {
             {r.status === "open" && (
               <ActionForm action={closeDataRequest} submit="Close request" variant="outline">
                 <input type="hidden" name="id" value={r.id} />
-                <select name="status" aria-label="Outcome" className="h-9 rounded-md border bg-background px-2">
+                <select name="status" aria-label="Outcome" className="h-9 rounded-md border bg-field px-2">
                   <option value="done">Done</option>
                   <option value="refused">Refused</option>
                 </select>

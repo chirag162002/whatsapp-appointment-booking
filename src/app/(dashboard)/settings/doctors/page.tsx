@@ -49,7 +49,7 @@ export default async function DoctorsPage() {
         <select
           name="userId"
           defaultValue={doctor?.user_id ?? ""}
-          className="h-9 rounded-md border bg-background px-2"
+          className="h-9 rounded-md border bg-field px-2"
         >
           <option value="">No login</option>
           {logins.data.map((login) => (
@@ -115,18 +115,18 @@ export default async function DoctorsPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold">Doctors</h1>
+      <h1 className="text-2xl font-bold tracking-tight">Doctors</h1>
       {doctors.data.length === 0 && <p>No doctors yet.</p>}
       {doctors.data.map((doctor) => (
-        <details key={doctor.id} className="rounded-lg border p-4">
+        <details key={doctor.id} className="glass p-4">
           <summary className="cursor-pointer font-medium">
             {doctor.display_name} {!doctor.active && "(inactive)"}
           </summary>
           <div className="mt-3">{form(doctor)}</div>
         </details>
       ))}
-      <section className="rounded-lg border p-4">
-        <h2 className="mb-3 font-medium">Add a doctor</h2>
+      <section className="glass p-4">
+        <h2 className="mb-3 text-base font-bold">Add a doctor</h2>
         {form()}
       </section>
     </div>

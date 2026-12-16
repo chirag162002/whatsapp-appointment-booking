@@ -1,68 +1,88 @@
 import type { ReactNode } from "react";
-import { AppShell } from "@/components/app-shell";
 import { OfflineBanner } from "@/components/offline-banner";
 import { PatientSearch } from "@/components/patient-search";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { Button } from "@/components/ui/button";
+import { Shell, type NavItem } from "@/components/shell";
 import { signOut } from "@/features/auth/actions";
 import { switchClinic } from "@/features/clinics/actions";
 import { MessageAlerts } from "@/features/inbox/alerts";
+import { listNotices } from "@/features/inbox/notices";
 import { requireMember } from "@/lib/auth";
+import { createClient } from "@/lib/db/server";
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
   const { viewer, membership } = await requireMember();
   const desk = membership.role !== "doctor";
   const owner = membership.role === "owner";
-  const to = (href: string, label: string) => ({ href, label });
-  const groups = [
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+
+  const items: NavItem[] = [
+    { label: "Dashboard", href: "/" },
     {
-      links: [
-        to("/", "Today"),
-        ...(desk ? [to("/book", "Book")] : []),
-        to("/queue", "Queue"),
-        to("/calendar", "Calendar"),
-        to("/patients", "Patients"),
-        ...(desk ? [to("/inbox", "Inbox"), to("/payments", "Payments")] : []),
-        to("/follow-ups", "Follow-ups"),
-        ...(owner ? [to("/broadcasts", "Broadcasts"), to("/reports", "Reports")] : []),
+      label: "Appointments",
+      href: "/today",
+      more: [
+        ["Today", "/today"],
+        ["Calendar", "/calendar"],
+        ...(desk ? ([["Book", "/book"]] as [string, string][]) : []),
+        ["Queue", "/queue"],
       ],
     },
+    { label: "Patients", href: "/patients" },
+    {
+      label: "CRM",
+      href: desk ? "/inbox" : "/follow-ups",
+      more: [
+        ...(desk ? ([["Inbox", "/inbox"]] as [string, string][]) : []),
+        ["Follow-ups", "/follow-ups"],
+        ...(owner ? ([["Broadcasts", "/broadcasts"]] as [string, string][]) : []),
+      ],
+    },
+    ...(desk ? [{ label: "Billing", href: "/payments" }] : []),
     ...(owner
       ? [
           {
-            label: "Clinic setup",
-            links: [
-              to("/onboarding", "Setup"),
-              to("/settings/branches", "Branches"),
-              to("/settings/services", "Services"),
-              to("/settings/doctors", "Doctors"),
-              to("/settings/schedules", "Schedules"),
-              to("/settings/staff", "Staff"),
-              to("/settings/whatsapp", "WhatsApp"),
-              to("/settings/notifications", "Reminders"),
-              to("/settings/payments", "Payment setup"),
-              to("/settings/privacy", "Privacy"),
-              to("/settings/audit", "Audit log"),
-              to("/mfa", "Two-step sign-in"),
-            ],
+            label: "Clinical",
+            href: "/settings/doctors",
+            more: [
+              ["Doctors", "/settings/doctors"],
+              ["Services", "/settings/services"],
+              ["Schedules", "/settings/schedules"],
+            ] as [string, string][],
+          },
+          { label: "Reports", href: "/reports" },
+          {
+            label: "Settings",
+            href: "/onboarding",
+            more: [
+              ["Setup", "/onboarding"],
+              ["Branches", "/settings/branches"],
+              ["Staff", "/settings/staff"],
+              ["WhatsApp", "/settings/whatsapp"],
+              ["Reminders", "/settings/notifications"],
+              ["Payment setup", "/settings/payments"],
+              ["Privacy", "/settings/privacy"],
+              ["Audit log", "/settings/audit"],
+              ["Two-step sign-in", "/mfa"],
+            ] as [string, string][],
           },
         ]
       : []),
-    ...(viewer.isPlatformAdmin ? [{ label: "Platform", links: [to("/platform", "Platform")] }] : []),
+    ...(viewer.isPlatformAdmin ? [{ label: "Clinics", href: "/platform" }] : []),
   ];
 
   return (
-    <AppShell
-      clinic={membership.clinics.name}
-      groups={groups}
+    <Shell
+      items={items}
+      search={<PatientSearch />}
+      account={data?.claims.email ?? "account"}
       signOut={signOut}
-      tools={
-        <>
-          <PatientSearch />
-          <span className="ml-auto" />
-          <ThemeToggle />
-        </>
-      }
+      clinic={{
+        current: { id: membership.clinic_id, name: membership.clinics.name },
+        all: viewer.memberships.map((m) => ({ id: m.clinic_id, name: m.clinics.name })),
+        switchTo: switchClinic,
+      }}
+      notices={desk ? await listNotices(membership.clinic_id) : []}
     >
       <OfflineBanner />
       {membership.clinics.status === "suspended" && (
@@ -71,27 +91,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
         </p>
       )}
       {desk && <MessageAlerts clinicId={membership.clinic_id} />}
-      {viewer.memberships.length > 1 && (
-        <form action={switchClinic} className="flex gap-2 px-4 pt-3">
-          <select
-            key={membership.clinic_id}
-            name="clinicId"
-            aria-label="Clinic"
-            defaultValue={membership.clinic_id}
-            className="h-9 rounded-md border bg-background px-2 text-sm"
-          >
-            {viewer.memberships.map((m) => (
-              <option key={m.clinic_id} value={m.clinic_id}>
-                {m.clinics.name}
-              </option>
-            ))}
-          </select>
-          <Button type="submit" variant="outline">
-            Switch clinic
-          </Button>
-        </form>
-      )}
-      <main className="mx-auto flex max-w-6xl flex-col gap-4 p-4 lg:p-5">{children}</main>
-    </AppShell>
+      <main className="screen mx-auto flex max-w-[1500px] flex-col gap-3 p-3 wide:gap-4 wide:p-5">{children}</main>
+    </Shell>
   );
 }

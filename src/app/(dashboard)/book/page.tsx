@@ -51,8 +51,8 @@ export default async function BookPage({ searchParams }: PageProps<"/book">) {
     const q = String(params.q ?? "");
     const matches = q ? await searchPatients(clinicId, q, 10) : [];
     return (
-      <div className="flex max-w-xl flex-col gap-4">
-        <h1 className="text-xl font-semibold">New booking</h1>
+      <div className="flex max-w-3xl flex-col gap-4">
+        <h1 className="text-2xl font-bold tracking-tight">New booking</h1>
         <form className="flex gap-2">
           <Input name="q" aria-label="Find patient" placeholder="Name or phone" defaultValue={q} />
           <Button type="submit" variant="outline">
@@ -70,8 +70,8 @@ export default async function BookPage({ searchParams }: PageProps<"/book">) {
             </li>
           ))}
         </ul>
-        <section className="rounded-lg border p-4">
-          <h2 className="mb-3 font-medium">New patient</h2>
+        <section className="glass p-4">
+          <h2 className="mb-3 text-base font-bold">New patient</h2>
           <PatientForm next="book" />
         </section>
       </div>
@@ -107,7 +107,7 @@ export default async function BookPage({ searchParams }: PageProps<"/book">) {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold">{old ? "Reschedule" : "New booking"}</h1>
+      <h1 className="text-2xl font-bold tracking-tight">{old ? "Reschedule" : "New booking"}</h1>
       <p className="text-sm">
         {patient.name} · {patient.contacts.phone}{" "}
         {!old && (

@@ -4,7 +4,7 @@ import { requireMember } from "@/lib/auth";
 import { createClient } from "@/lib/db/server";
 import { formatRupees } from "@/lib/money";
 
-const field = "h-9 rounded-md border bg-background px-2 text-sm";
+const field = "h-9 rounded-md border bg-field px-2 text-sm";
 
 export default async function ReportsPage({ searchParams }: PageProps<"/reports">) {
   const { membership } = await requireMember(["owner"]);
@@ -26,8 +26,8 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
   ).toString();
 
   return (
-    <div className="flex max-w-xl flex-col gap-5">
-      <h1 className="text-xl font-semibold">Reports</h1>
+    <div className="flex max-w-3xl flex-col gap-5">
+      <h1 className="text-2xl font-bold tracking-tight">Reports</h1>
       <form className="flex flex-wrap items-end gap-2">
         <label className="flex flex-col gap-1 text-sm">
           From
@@ -65,7 +65,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
         const sorted = section === "hour" ? [...found].sort((a, b) => a.label.localeCompare(b.label)) : found;
         return (
           <section key={section} aria-label={title}>
-            <h2 className="mb-1 font-medium">{title}</h2>
+            <h2 className="mb-2 text-base font-bold">{title}</h2>
             <dl className="grid grid-cols-[1fr_auto] gap-x-4 text-sm">
               {sorted.map((r) => (
                 <div key={r.label} className="contents">

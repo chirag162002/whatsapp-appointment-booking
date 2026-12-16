@@ -31,7 +31,7 @@ export default async function ClinicPage({
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-xl font-semibold">{clinic.name}</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{clinic.name}</h1>
         <p className="text-sm text-muted-foreground">Status: {clinic.status}</p>
       </div>
       <ActionForm
@@ -50,7 +50,7 @@ export default async function ClinicPage({
           WhatsApp connected. The clinic owner can see the number and templates under WhatsApp.
         </p>
       )}
-      <details className="rounded-lg border p-4">
+      <details className="glass p-4">
         <summary className="cursor-pointer font-medium">Connect WhatsApp by hand</summary>
         <p className="my-2 text-sm text-muted-foreground">
           For testing on our own Meta account, before app review. The token is encrypted and never

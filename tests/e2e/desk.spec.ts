@@ -7,7 +7,7 @@ test("desk books a walk-in, runs the queue on two screens and exports", async ({
   await page.getByLabel("Email").fill(await readyClinic());
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Welcome/ })).toBeVisible();
 
   // A second screen, left open on the queue.
   const board = await page.context().newPage();

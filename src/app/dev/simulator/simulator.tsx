@@ -61,7 +61,7 @@ export function Simulator({ clinic }: { clinic: string }) {
 
   return (
     <main className="mx-auto flex max-w-md flex-col gap-3 p-4">
-      <h1 className="text-xl font-semibold">WhatsApp simulator</h1>
+      <h1 className="text-2xl font-bold tracking-tight">WhatsApp simulator</h1>
       <p className="text-sm text-muted-foreground">Chatting with {clinic}. Nothing is sent to anyone.</p>
       <div className="flex gap-2">
         <Input
@@ -76,7 +76,7 @@ export function Simulator({ clinic }: { clinic: string }) {
           Load chat
         </Button>
       </div>
-      <ol aria-label="Chat" className="flex flex-col gap-2 rounded-lg border p-3 text-sm">
+      <ol aria-label="Chat" className="flex flex-col gap-2 glass p-3 text-sm">
         {messages.length === 0 && <li className="text-muted-foreground">Say hi to begin.</li>}
         {messages.map((m) => (
           <li key={m.id} className={m.direction === "in" ? "self-end" : "self-start"}>

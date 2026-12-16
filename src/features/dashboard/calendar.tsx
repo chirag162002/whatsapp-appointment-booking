@@ -2,21 +2,13 @@
 
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import Link from "next/link";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { dayParts, hourLabel } from "./format";
-import { HOURS, LUNCH, TODAY, VISITS, type Visit, type VisitType } from "./sample";
-
-export type View = "Day" | "Week" | "Month";
-/** Days from the sample week's Monday. */
-export type Cursor = number;
-
-const TONE: Record<VisitType, string> = {
-  Consultation: "bg-[#def5e7] text-[#0f4f2b]",
-  "Follow-up": "bg-[#ece7fd] text-[#3b2a85]",
-  "Check-up": "bg-[#dceafd] text-[#0b3f94]",
-};
+import { buttonVariants } from "@/components/ui/button";
+import { addDays, formatTime } from "@/lib/time";
+import { dayParts, hourLabel, istHour, toneOf } from "./format";
+import { istDate, mondayOf, type View, type Visit } from "./queries-shared";
 
 type Pick = { selected: string | null; onPick: (visit: Visit) => void };
+type Data = { visits: Visit[]; today: string };
 
 function Block({ visit, selected, onPick }: Pick & { visit: Visit }) {
   const on = visit.id === selected;
@@ -25,21 +17,24 @@ function Block({ visit, selected, onPick }: Pick & { visit: Visit }) {
       type="button"
       onClick={() => onPick(visit)}
       aria-pressed={on}
-      aria-label={`${visit.name}, ${visit.type}, ${dayParts(visit.day).dayMonth} ${hourLabel(visit.hour)}`}
-      className={`block min-h-11 w-full rounded-[8px] px-1.5 py-1 text-left text-xs wide:px-2 wide:text-[13px] leading-tight transition hover:-translate-y-px hover:shadow-md ${
-        on ? "bg-[#0b5cd5] text-white shadow-md" : TONE[visit.type]
+      aria-label={`${visit.patients.name}, ${visit.services.name_en}, ${formatTime(visit.start_at)}`}
+      className={`block min-h-11 w-full rounded-[8px] px-1.5 py-1 text-left text-xs leading-tight transition hover:-translate-y-px hover:shadow-md wide:px-2 wide:text-[13px] ${
+        on ? "bg-primary text-primary-foreground shadow-md" : toneOf(visit.services.name_en)
       }`}
     >
-      <span className="block truncate font-semibold">{visit.short}</span>
-      <span className="block truncate">{visit.type === "Consultation" ? "Consult" : visit.type}</span>
+      <span className="block truncate font-semibold">{visit.patients.name}</span>
+      <span className="block truncate">{visit.services.name_en}</span>
     </button>
   );
 }
 
-/** One column for a day, seven for a week. */
-function TimeGrid({ days, ...pick }: Pick & { days: number[] }) {
+/** One column for a day, seven for a week. Hours stretch to fit what is booked. */
+function TimeGrid({ days, visits, today, ...pick }: Pick & Data & { days: string[] }) {
+  const hours = visits.map((v) => istHour(v.start_at));
+  const first = Math.min(9, ...hours);
+  const last = Math.max(17, ...hours);
   return (
-    <div className="overflow-x-auto">
+    <div className="max-h-[36rem] overflow-auto">
       <table className={`w-full table-fixed border-collapse ${days.length > 1 ? "min-w-[700px]" : ""}`}>
         <caption className="sr-only">Appointments by time and day</caption>
         <thead>
@@ -49,7 +44,7 @@ function TimeGrid({ days, ...pick }: Pick & { days: number[] }) {
               <th
                 key={d}
                 scope="col"
-                className={`border border-border py-1.5 text-xs font-semibold ${d === TODAY ? "bg-[#d5e5fd] text-[#0b3f94]" : ""}`}
+                className={`border border-border py-1.5 text-xs font-semibold ${d === today ? "bg-blue-soft text-booked" : ""}`}
               >
                 {dayParts(d).weekday}
                 <span className="block font-normal">{dayParts(d).dayMonth}</span>
@@ -58,18 +53,18 @@ function TimeGrid({ days, ...pick }: Pick & { days: number[] }) {
           </tr>
         </thead>
         <tbody>
-          {HOURS.map((hour) => (
+          {Array.from({ length: last - first + 1 }, (_, i) => first + i).map((hour) => (
             <tr key={hour} className="h-[56px]">
               <th scope="row" className="border border-border px-1.5 text-right text-xs font-medium whitespace-nowrap text-muted-foreground">
                 {hourLabel(hour)}
               </th>
               {days.map((d) => (
-                <td key={d} className={`border border-border p-1 align-middle ${d === TODAY ? "bg-[#eef5ff]" : ""}`}>
-                  {hour === LUNCH && d < 5 ? (
-                    <span className="block rounded-[8px] bg-[#e9edf4] py-1.5 text-center text-xs text-muted-foreground">Lunch</span>
-                  ) : (
-                    VISITS.filter((v) => v.day === d && v.hour === hour).map((v) => <Block key={v.id} visit={v} {...pick} />)
-                  )}
+                <td key={d} className={`space-y-1 border border-border p-1 align-top ${d === today ? "bg-muted" : ""}`}>
+                  {visits
+                    .filter((v) => istDate(v.start_at) === d && istHour(v.start_at) === hour)
+                    .map((v) => (
+                      <Block key={v.id} visit={v} {...pick} />
+                    ))}
                 </td>
               ))}
             </tr>
@@ -80,105 +75,98 @@ function TimeGrid({ days, ...pick }: Pick & { days: number[] }) {
   );
 }
 
-function Month({ cursor, onDay }: { cursor: Cursor; onDay: (day: number) => void }) {
-  const { month, date } = dayParts(cursor);
-  const first = cursor - (date - 1);
-  const lead = ((first % 7) + 7) % 7;
-  const days = Array.from({ length: 42 }, (_, i) => first - lead + i);
+function Month({ days, visits, today, month }: Data & { days: string[]; month: string }) {
   return (
     <div className="grid grid-cols-7 border-t border-l border-border">
-      {[0, 1, 2, 3, 4, 5, 6].map((d) => (
+      {days.slice(0, 7).map((d) => (
         <p key={d} className="border-r border-b border-border py-1.5 text-center text-xs font-semibold">
           {dayParts(d).weekday}
         </p>
       ))}
       {days.map((d) => {
-        const count = VISITS.filter((v) => v.day === d).length;
+        const count = visits.filter((v) => istDate(v.start_at) === d).length;
         return (
-          <button
+          <Link
             key={d}
-            type="button"
-            onClick={() => onDay(d)}
+            href={`/?view=day&date=${d}`}
+            scroll={false}
             aria-label={`${dayParts(d).full}, ${count} appointments`}
-            className={`h-[74px] border-r border-b border-border p-1.5 text-left text-xs hover:bg-muted ${
-              dayParts(d).month === month ? "" : "text-muted-foreground"
-            } ${d === TODAY ? "bg-[#d5e5fd] font-bold" : ""}`}
+            className={`h-[74px] min-w-0 border-r border-b border-border p-1.5 text-xs hover:bg-muted ${
+              d.startsWith(month) ? "" : "text-muted-foreground"
+            } ${d === today ? "bg-blue-soft font-bold" : ""}`}
           >
             {dayParts(d).date}
-            {count > 0 && <span className="mt-1 block truncate rounded-[6px] bg-[#dceafd] px-1.5 py-0.5 text-[#0b3f94]">{count} visits</span>}
-          </button>
+            {count > 0 && <span className="mt-1 block truncate rounded-[6px] bg-blue-soft px-1.5 py-0.5 text-booked">{count}</span>}
+          </Link>
         );
       })}
     </div>
   );
 }
 
-type Props = Pick & {
-  view: View;
-  setView: (view: View) => void;
-  cursor: Cursor;
-  setCursor: (cursor: Cursor) => void;
-  empty?: boolean;
-};
+const TITLE: Record<View, string> = { day: "Daily", week: "Weekly", month: "Monthly" };
 
-export function Calendar({ view, setView, cursor, setCursor, empty, ...pick }: Props) {
-  const monday = cursor - (((cursor % 7) + 7) % 7);
-  const days = view === "Day" ? [cursor] : [0, 1, 2, 3, 4, 5, 6].map((i) => monday + i);
+type Props = Pick & Data & { view: View; date: string; days: string[]; canBook: boolean };
+
+export function Calendar({ view, date, days, visits, today, canBook, ...pick }: Props) {
+  const href = (v: View, d: string) => `/?view=${v}&date=${d}`;
+  const step = (by: 1 | -1) => {
+    if (view === "day") return addDays(date, by);
+    if (view === "week") return addDays(date, 7 * by);
+    const first = `${date.slice(0, 8)}01`;
+    return `${addDays(first, by < 0 ? -1 : 32).slice(0, 8)}01`;
+  };
   const range =
-    view === "Month"
-      ? new Date(Date.UTC(2026, dayParts(cursor).month, 1)).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" })
-      : view === "Day"
-        ? dayParts(cursor).full
-        : `${dayParts(monday).dayMonth} to ${dayParts(monday + 6).dayMonth} 2026`;
-  const step = view === "Day" ? 1 : view === "Week" ? 7 : 30;
-  const none = empty || !VISITS.some((v) => days.includes(v.day));
+    view === "day"
+      ? dayParts(date).full
+      : view === "week"
+        ? `${dayParts(mondayOf(date)).dayMonth} to ${dayParts(addDays(mondayOf(date), 6)).dayMonth}`
+        : dayParts(date).monthYear;
+  const arrow = buttonVariants({ variant: "outline", size: "icon" });
+  const shown = visits.filter((v) => days.includes(istDate(v.start_at)));
 
   return (
     <section aria-label="Appointments calendar" className="glass min-w-0 p-4">
-      <h2 className="text-xl font-bold">{view === "Week" ? "Weekly" : view === "Day" ? "Daily" : "Monthly"} appointments</h2>
-      <div className="mt-3 mb-3 flex flex-wrap items-center gap-2">
-        <Button variant="outline" size="icon" aria-label="Previous" onClick={() => setCursor(cursor - step)}>
+      <h2 className="text-xl font-bold">{TITLE[view]} appointments</h2>
+      <div className="my-3 flex flex-wrap items-center gap-2">
+        <Link href={href(view, step(-1))} scroll={false} className={arrow} aria-label="Previous">
           <ChevronLeft aria-hidden />
-        </Button>
+        </Link>
         <p aria-live="polite" className="min-w-40 text-center text-sm font-semibold">
           {range}
         </p>
-        <Button variant="outline" size="icon" aria-label="Next" onClick={() => setCursor(cursor + step)}>
+        <Link href={href(view, step(1))} scroll={false} className={arrow} aria-label="Next">
           <ChevronRight aria-hidden />
-        </Button>
+        </Link>
         <div role="group" aria-label="View" className="flex rounded-[10px] border border-border bg-field p-0.5 min-[900px]:ml-auto">
-          {(["Day", "Week", "Month"] as const).map((v) => (
-            <button
+          {(["day", "week", "month"] as const).map((v) => (
+            <Link
               key={v}
-              type="button"
-              aria-pressed={view === v}
-              onClick={() => setView(v)}
-              className="min-h-8 rounded-[8px] px-3 text-[13px] font-medium aria-pressed:bg-[#0b5cd5] aria-pressed:text-white max-md:min-h-10"
+              href={href(v, date)}
+              scroll={false}
+              aria-current={view === v ? "true" : undefined}
+              className="flex min-h-8 items-center rounded-[8px] px-3 text-[13px] font-medium capitalize aria-[current]:bg-primary aria-[current]:text-primary-foreground max-md:min-h-10"
             >
               {v}
-            </button>
+            </Link>
           ))}
         </div>
-        <Link href="/book" className={buttonVariants()}>
-          <Plus aria-hidden />
-          Add appointment
-        </Link>
+        {canBook && (
+          <Link href="/book" className={buttonVariants()}>
+            <Plus aria-hidden />
+            Add appointment
+          </Link>
+        )}
       </div>
-      <div className="overflow-hidden rounded-[10px] bg-white">
-        {none && view !== "Month" ? (
+      <div className="overflow-hidden rounded-[10px] bg-field">
+        {view === "month" ? (
+          <Month days={days} visits={visits} today={today} month={date.slice(0, 7)} />
+        ) : shown.length === 0 ? (
           <p className="px-4 py-16 text-center text-sm text-muted-foreground">
-            No appointments in this period. Use Add appointment to book one.
+            No appointments in this period.{canBook && " Use Add appointment to book one."}
           </p>
-        ) : view === "Month" ? (
-          <Month
-            cursor={cursor}
-            onDay={(d) => {
-              setCursor(d);
-              setView("Day");
-            }}
-          />
         ) : (
-          <TimeGrid days={days} {...pick} />
+          <TimeGrid days={days} visits={shown} today={today} {...pick} />
         )}
       </div>
     </section>

@@ -33,7 +33,7 @@ export function InvoiceList({ invoices }: { invoices: Invoice[] }) {
               <summary className="cursor-pointer">Close invoice</summary>
               <ActionForm action={closeInvoice} submit="Save invoice">
                 <input type="hidden" name="id" value={i.id} />
-                <select name="status" aria-label="Outcome" className="h-9 rounded-md border bg-background px-2">
+                <select name="status" aria-label="Outcome" className="h-9 rounded-md border bg-field px-2">
                   <option value="paid">Paid</option>
                   <option value="void">Withdrawn</option>
                 </select>

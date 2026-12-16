@@ -35,8 +35,8 @@ export default async function PrivacyPage({ params, searchParams }: PageProps<"/
   if (!clinic) notFound();
 
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-3 p-4">
-      <h1 className="text-xl font-semibold">
+    <main className="mx-auto flex max-w-3xl flex-col gap-3 p-4">
+      <h1 className="text-2xl font-bold tracking-tight">
         {notice.title}: {clinic.name}
       </h1>
       {notice.lines.map((line) => (

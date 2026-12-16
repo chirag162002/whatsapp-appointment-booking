@@ -40,8 +40,8 @@ export default async function MergePage({ searchParams }: PageProps<"/patients/m
   const matches = found.filter((m) => m.id !== keep.id);
 
   return (
-    <div className="flex max-w-xl flex-col gap-4">
-      <h1 className="text-xl font-semibold">Merge duplicate records</h1>
+    <div className="flex max-w-3xl flex-col gap-4">
+      <h1 className="text-2xl font-bold tracking-tight">Merge duplicate records</h1>
       {!drop && (
         <>
           <p className="text-sm">Find the duplicate of {keep.name}.</p>
@@ -71,8 +71,8 @@ export default async function MergePage({ searchParams }: PageProps<"/patients/m
               { title: "Keep", p: keep },
               { title: "Remove", p: drop },
             ].map(({ title, p }) => (
-              <div key={p.id} className="rounded-lg border p-3 text-sm">
-                <h2 className="font-medium">{title}</h2>
+              <div key={p.id} className="glass p-3 text-sm">
+                <h2 className="text-base font-bold">{title}</h2>
                 <p>{p.name}</p>
                 <p>{p.contacts.phone}</p>
                 <p>

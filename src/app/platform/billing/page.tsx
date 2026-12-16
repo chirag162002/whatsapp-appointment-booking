@@ -20,9 +20,9 @@ export default async function BillingPage({ searchParams }: PageProps<"/platform
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-xl font-semibold">Plans and invoices</h1>
+      <h1 className="text-2xl font-bold tracking-tight">Plans and invoices</h1>
       <section className="flex flex-col gap-3">
-        <h2 className="font-medium">Plans</h2>
+        <h2 className="text-base font-bold">Plans</h2>
         {plans.data.length === 0 && <p className="text-sm">No plans yet.</p>}
         <ul className="text-sm">
           {plans.data.map((p) => (
@@ -36,7 +36,7 @@ export default async function BillingPage({ searchParams }: PageProps<"/platform
           <Field label="Price in rupees" name="price" inputMode="decimal" required />
           <label className="flex flex-col gap-1 text-sm">
             Charged
-            <select name="period" className="h-9 rounded-md border bg-background px-2">
+            <select name="period" className="h-9 rounded-md border bg-field px-2">
               <option value="monthly">Monthly</option>
               <option value="yearly">Yearly</option>
             </select>
@@ -45,7 +45,7 @@ export default async function BillingPage({ searchParams }: PageProps<"/platform
         <p className="text-sm text-muted-foreground">Saving an existing name changes its price.</p>
       </section>
       <section className="flex flex-col gap-2">
-        <h2 className="font-medium">Invoices</h2>
+        <h2 className="text-base font-bold">Invoices</h2>
         <nav className="flex gap-3 text-sm">
           <Link href="/platform/billing" className={overdueOnly ? "underline" : "font-semibold"}>
             All

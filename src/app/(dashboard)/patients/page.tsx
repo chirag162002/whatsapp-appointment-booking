@@ -13,8 +13,8 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
   const canExport = membership.role === "owner" || (desk && membership.can_export);
 
   return (
-    <div className="flex max-w-xl flex-col gap-4">
-      <h1 className="text-xl font-semibold">Patients</h1>
+    <div className="flex max-w-3xl flex-col gap-4">
+      <h1 className="text-2xl font-bold tracking-tight">Patients</h1>
       <form className="flex gap-2">
         <Input name="q" aria-label="Search patients" placeholder="Name or phone" defaultValue={q} />
         <Button type="submit" variant="outline">
@@ -39,7 +39,7 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
       </ul>
       {patients.length === 50 && <p className="text-sm">Showing 50. Search to narrow down.</p>}
       {desk && (
-        <details className="rounded-lg border p-4">
+        <details className="glass p-4">
           <summary className="cursor-pointer font-medium">Add a patient</summary>
           <div className="mt-3">
             <PatientForm next="profile" />

@@ -24,7 +24,7 @@ export async function PaymentPanel({ appointmentId, feePaise, status, membership
 
   return (
     <section aria-label="Payment" className="flex max-w-md flex-col gap-2">
-      <h2 className="font-medium">Payment</h2>
+      <h2 className="text-base font-bold">Payment</h2>
       <p className="text-sm">
         Fee {formatRupees(feePaise)} · paid {formatRupees(paid)}
         {open && due > 0 && ` · due ${formatRupees(due)}`}
@@ -41,12 +41,12 @@ export async function PaymentPanel({ appointmentId, feePaise, status, membership
                 inputMode="decimal"
                 required
                 defaultValue={(due / 100).toFixed(2)}
-                className="h-9 rounded-md border bg-background px-2"
+                className="h-9 rounded-md border bg-field px-2"
               />
             </label>
             <label className="flex flex-col gap-1 text-sm">
               Paid by
-              <select name="method" className="h-9 rounded-md border bg-background px-2">
+              <select name="method" className="h-9 rounded-md border bg-field px-2">
                 <option value="cash">Cash</option>
                 <option value="upi">UPI</option>
                 <option value="card">Card</option>

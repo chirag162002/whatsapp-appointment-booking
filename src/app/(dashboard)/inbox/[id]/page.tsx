@@ -64,8 +64,8 @@ export default async function ChatPage({ params }: PageProps<"/inbox/[id]">) {
   const names = chat.contacts.patients.map((p) => p.name).join(", ");
 
   return (
-    <div className="flex max-w-2xl flex-col gap-3">
-      <h1 className="text-xl font-semibold">{names || "New contact"}</h1>
+    <div className="flex max-w-3xl flex-col gap-3">
+      <h1 className="text-2xl font-bold tracking-tight">{names || "New contact"}</h1>
       <p className="text-sm text-muted-foreground">{chat.contacts.phone ?? "No phone number shared"}</p>
       <LiveRefresh clinicId={membership.clinic_id} />
       <MarkRead id={id} unread={chat.unread} />
@@ -87,7 +87,7 @@ export default async function ChatPage({ params }: PageProps<"/inbox/[id]">) {
         </ActionForm>
       </div>
 
-      <ol aria-label="Messages" className="flex flex-col gap-2 rounded-lg border p-3 text-sm">
+      <ol aria-label="Messages" className="flex flex-col gap-2 glass p-3 text-sm">
         {messages.data.toReversed().map((m) => (
           <li key={m.id} className={m.direction === "out" ? "self-end" : "self-start"}>
             <div
@@ -115,7 +115,7 @@ export default async function ChatPage({ params }: PageProps<"/inbox/[id]">) {
               required
               maxLength={1000}
               rows={3}
-              className="rounded-md border bg-background px-3 py-2 text-sm"
+              className="rounded-md border bg-field px-3 py-2 text-sm"
             />
           </ActionForm>
         </>

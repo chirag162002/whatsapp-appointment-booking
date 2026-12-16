@@ -14,8 +14,8 @@ export default async function ClinicsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-xl font-semibold">Clinics</h1>
-      <section className="rounded-lg border p-4">
+      <h1 className="text-2xl font-bold tracking-tight">Clinics</h1>
+      <section className="glass p-4">
         <ActionForm action={createClinic} submit="Create clinic">
           <Field label="Clinic name" name="name" required minLength={2} />
         </ActionForm>

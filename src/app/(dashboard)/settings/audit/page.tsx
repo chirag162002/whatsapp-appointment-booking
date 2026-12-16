@@ -20,7 +20,7 @@ export default async function AuditPage() {
 
   return (
     <>
-      <h1 className="mb-4 text-xl font-semibold">Audit log</h1>
+      <h1 className="mb-4 text-2xl font-bold tracking-tight">Audit log</h1>
       {rows.length === 0 && <p>Nothing recorded yet.</p>}
       <ul className="divide-y text-sm">
         {rows.map((row) => (

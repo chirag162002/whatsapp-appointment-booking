@@ -28,7 +28,7 @@ export default function DesignPage() {
   return (
     <main className="mx-auto flex max-w-3xl flex-col gap-4 p-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold">Design system</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Design system</h1>
         <ThemeToggle />
       </div>
 
@@ -45,7 +45,7 @@ export default function DesignPage() {
 
       <Panel title="Type">
         <div className="flex flex-col gap-2 p-4">
-          <p className="text-xl font-semibold">Page title, 20px</p>
+          <p className="text-2xl font-bold tracking-tight">Page title, 20px</p>
           <p className="text-sm font-semibold">Section title, 14px</p>
           <p className="text-sm">Body 14px: Priya Sharma, 10:30 am, token 12, ₹500.00</p>
           <p className="text-[13px] text-muted-foreground">Secondary 13px: Dr Meera Iyer · Consultation</p>

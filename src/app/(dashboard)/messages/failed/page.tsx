@@ -52,12 +52,12 @@ export default async function FailedPage() {
   if (notices.error) throw notices.error;
 
   return (
-    <div className="flex max-w-2xl flex-col gap-6">
-      <h1 className="text-xl font-semibold">Messages that did not arrive</h1>
+    <div className="flex max-w-3xl flex-col gap-6">
+      <h1 className="text-2xl font-bold tracking-tight">Messages that did not arrive</h1>
       <LiveRefresh clinicId={clinic} />
 
-      <section aria-label="Phone these patients">
-        <h2 className="font-medium">Phone these patients</h2>
+      <section aria-label="Phone these patients" className="glass p-4">
+        <h2 className="text-base font-bold">Phone these patients</h2>
         {notices.data.length === 0 && <p className="text-sm">No one.</p>}
         <ul className="divide-y text-sm">
           {notices.data.map((n) => (
@@ -77,8 +77,8 @@ export default async function FailedPage() {
         </ul>
       </section>
 
-      <section aria-label="Failed sends">
-        <h2 className="font-medium">Failed sends</h2>
+      <section aria-label="Failed sends" className="glass p-4">
+        <h2 className="text-base font-bold">Failed sends</h2>
         {messages.data.length === 0 && <p className="text-sm">None.</p>}
         <ul className="divide-y text-sm">
           {messages.data.map((m) => (

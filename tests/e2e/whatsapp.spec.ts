@@ -7,7 +7,7 @@ test("a patient books in the simulator and asks for staff", async ({ page, brows
   await page.getByLabel("Email").fill(await readyClinic());
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Welcome/ })).toBeVisible();
 
   await page.goto("/dev/simulator");
   const phone = `919${randomInt(10 ** 8, 10 ** 9)}`;

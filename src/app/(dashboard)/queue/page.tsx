@@ -28,7 +28,7 @@ export default async function QueuePage({ searchParams }: PageProps<"/queue">) {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold">Queue</h1>
+      <h1 className="text-2xl font-bold tracking-tight">Queue</h1>
       <LiveRefresh clinicId={clinicId} />
       <Filters
         doctors={doctors.map((d) => ({ id: d.id, name: d.display_name }))}
@@ -61,12 +61,12 @@ export default async function QueuePage({ searchParams }: PageProps<"/queue">) {
           const column = rows.filter((r) => r.status === status);
           return (
             <section key={status} aria-label={STATUS_LABELS[status]}>
-              <h2 className="mb-2 font-medium">
+              <h2 className="mb-2 text-base font-bold">
                 {STATUS_LABELS[status]} ({column.length})
               </h2>
               <ul className="flex flex-col gap-2">
                 {column.map((r) => (
-                  <li key={r.id} className="flex flex-col gap-2 rounded-lg border p-3 text-sm">
+                  <li key={r.id} className="glass flex flex-col gap-2 p-3 text-sm">
                     <div>
                       <Link href={`/appointments/${r.id}`} className="font-medium underline">
                         {r.patients.name}

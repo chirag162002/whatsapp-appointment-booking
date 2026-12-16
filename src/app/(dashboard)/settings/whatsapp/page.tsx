@@ -20,8 +20,8 @@ export default async function WhatsAppPage() {
   const configId = process.env.NEXT_PUBLIC_META_CONFIG_ID;
 
   return (
-    <div className="flex max-w-xl flex-col gap-5">
-      <h1 className="text-xl font-semibold">WhatsApp</h1>
+    <div className="flex max-w-3xl flex-col gap-5">
+      <h1 className="text-2xl font-bold tracking-tight">WhatsApp</h1>
       {a ? (
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
           <dt className="text-muted-foreground">Number</dt>
@@ -61,7 +61,7 @@ export default async function WhatsAppPage() {
       </p>
       {templates.data.length > 0 && (
         <section>
-          <h2 className="mb-1 font-medium">Message templates</h2>
+          <h2 className="mb-2 text-base font-bold">Message templates</h2>
           <ul className="divide-y text-sm">
             {templates.data.map((t) => (
               <li key={`${t.name}${t.language}`} className="flex flex-wrap justify-between gap-2 py-1">

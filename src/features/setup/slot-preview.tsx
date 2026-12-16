@@ -33,15 +33,15 @@ export async function SlotPreview({ doctorId, branches, branchId, date }: Props)
   if (error) throw error;
 
   return (
-    <section className="rounded-lg border p-4">
-      <h2 className="mb-3 font-medium">Check a date</h2>
+    <section className="glass p-4">
+      <h2 className="mb-3 text-base font-bold">Check a date</h2>
       <form key={`${doctorId}${branch.id}${day}`} className="mb-3 flex flex-wrap items-end gap-2">
         <input type="hidden" name="doctor" value={doctorId} />
         <select
           name="branch"
           aria-label="Branch to check"
           defaultValue={branch.id}
-          className="h-9 rounded-md border bg-background px-2 text-sm"
+          className="h-9 rounded-md border bg-field px-2 text-sm"
         >
           {branches.map((b) => (
             <option key={b.id} value={b.id}>

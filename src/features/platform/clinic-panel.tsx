@@ -47,11 +47,11 @@ export async function ClinicPanel({ clinicId }: { clinicId: string }) {
         </ul>
       </section>
       <section className="flex flex-col gap-2">
-        <h2 className="font-medium">Messages this month</h2>
+        <h2 className="text-base font-bold">Messages this month</h2>
         <UsageTable rows={usage.data!.filter((r) => r.clinic_id === clinicId)} />
       </section>
       <section aria-label="Billing" className="flex flex-col gap-3">
-        <h2 className="font-medium">Billing</h2>
+        <h2 className="text-base font-bold">Billing</h2>
         <p className="text-sm">{plan ? `Plan: ${plan.name}` : "No plan."}</p>
         {plans.data!.length > 0 && (
           <ActionForm key={plan?.id} action={setSubscription} submit="Set plan">
@@ -60,7 +60,7 @@ export async function ClinicPanel({ clinicId }: { clinicId: string }) {
               name="planId"
               aria-label="Plan"
               defaultValue={plan?.id}
-              className="h-9 rounded-md border bg-background px-2 text-sm"
+              className="h-9 rounded-md border bg-field px-2 text-sm"
             >
               {plans.data!.map((p) => (
                 <option key={p.id} value={p.id}>

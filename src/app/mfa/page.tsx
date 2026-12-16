@@ -17,8 +17,8 @@ export default async function SecondStepPage() {
   const passed = data.claims.aal === "aal2";
 
   return (
-    <main className="mx-auto flex max-w-sm flex-col gap-4 p-4">
-      <h1 className="text-xl font-semibold">Two-step sign-in</h1>
+    <main className="glass mx-auto my-[8vh] flex w-[min(24rem,calc(100%-2rem))] flex-col gap-4 p-6">
+      <h1 className="text-2xl font-bold tracking-tight">Two-step sign-in</h1>
       {!factor && <SetUpSecondStep />}
       {factor && !passed && <CodeForm factorId={factor.id} />}
       {factor && passed && (

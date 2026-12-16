@@ -36,7 +36,7 @@ export default async function AppointmentPage({
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold">Appointment</h1>
+      <h1 className="text-2xl font-bold tracking-tight">Appointment</h1>
       {justBooked && (
         <p role="alert" className="rounded-md bg-muted px-3 py-2 text-sm">
           Booked.
@@ -82,7 +82,7 @@ export default async function AppointmentPage({
         <PaymentPanel appointmentId={a.id} feePaise={a.fee_paise} status={a.status} membership={membership} />
       )}
       <section>
-        <h2 className="mb-1 font-medium">History</h2>
+        <h2 className="mb-2 text-base font-bold">History</h2>
         <ul className="text-sm text-muted-foreground">
           {events.data.map((e) => (
             <li key={e.id}>

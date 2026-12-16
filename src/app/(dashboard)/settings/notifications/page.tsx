@@ -16,11 +16,11 @@ export default async function NotificationsPage() {
 
   return (
     <div className="flex max-w-md flex-col gap-3">
-      <h1 className="text-xl font-semibold">Reminders</h1>
+      <h1 className="text-2xl font-bold tracking-tight">Reminders</h1>
       <p className="text-sm text-muted-foreground">
         Reminders are not sent between 9 pm and 8 am. Each one is a paid WhatsApp message.
       </p>
-      <ActionForm action={saveNotifications} submit="Save">
+      <ActionForm action={saveNotifications} submit="Save" className="glass flex flex-col gap-3 p-4">
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" name="remind24" defaultChecked={data.remind_24h} /> Remind a day before
         </label>

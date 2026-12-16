@@ -6,7 +6,7 @@ export default async function StaffPage() {
 
   return (
     <>
-      <h1 className="mb-4 text-xl font-semibold">Staff</h1>
+      <h1 className="mb-4 text-2xl font-bold tracking-tight">Staff</h1>
       <StaffPanel clinicId={membership.clinic_id} />
     </>
   );
