@@ -1,0 +1,143 @@
+# Database
+
+## Conventions
+- `id uuid` primary key, `created_at`/`updated_at timestamptz`. All instants are UTC. Weekly hours are local `time` values read in the clinic's timezone.
+- Tenant tables carry `clinic_id`. Child tables reference parents with composite keys `(parent_id, clinic_id)`, so a row can never point into another clinic.
+- Money is integer paise. Status columns are Postgres enums.
+- Extensions: `btree_gist`, `pgmq`, `pg_cron`, `pg_net`.
+
+## Tables
+
+### Platform and access
+| Table | Key columns |
+|---|---|
+| `clinics` | name, slug, status(active/suspended), timezone, booking settings (hold minutes, cancel cutoff, reminder switches, pay mode) |
+| `branches` | clinic_id, name, address, map_url, phone, active |
+| `profiles` | id = auth user, name |
+| `memberships` | clinic_id, user_id, role(owner/receptionist/doctor), can_refund, can_export, branch_ids, active |
+| `platform_admins` | user_id |
+| `plans`, `subscriptions`, `invoices` | price, period, status, paid_at |
+| `audit_log` | clinic_id, actor, action, entity, entity_id, diff, at. Append only |
+
+### Setup and schedule
+| Table | Key columns |
+|---|---|
+| `doctors` | clinic_id, user_id (optional), display_name, speciality, active |
+| `services` | clinic_id, name_en, name_hi, duration_min, fee_paise |
+| `doctor_services` | doctor_id, service_id, fee override |
+| `doctor_branches` | doctor_id, branch_id |
+| `schedules` | doctor_id, branch_id, weekday, start_time, end_time, mode(slot/token), slot_min, buffer_min, capacity, max_tokens, valid_from, valid_to. A break is a gap between two rows |
+| `time_off` | doctor_id (null = whole branch), branch_id, starts_at, ends_at, reason(leave/holiday) |
+| `queue_sessions` | doctor_id, branch_id, date, starts_at, ends_at, max_tokens, last_token, delay_min |
+
+### Patients and appointments
+| Table | Key columns |
+|---|---|
+| `contacts` | clinic_id, wa_user_id (BSUID), phone, language, opted_out_at. At least one of wa_user_id or phone |
+| `patients` | clinic_id, contact_id, name, birth_year (optional), is_minor, relation, merged_into |
+| `consents` | clinic_id, contact_id, patient_id, purpose(utility/marketing/guardian), granted_at, withdrawn_at, source, notice_version, evidence (message id or staff id). Append only |
+| `appointments` | clinic_id, branch_id, doctor_id, service_id, patient_id, mode, start_at, end_at, block_end_at, seat, queue_session_id, token_no, status, source(whatsapp/walk_in/phone), hold_expires_at, fee_paise, rescheduled_from, delay_min |
+| `appointment_events` | appointment_id, from_status, to_status, actor, at |
+| `follow_ups` | patient_id, due_on, template, status |
+| `data_requests` | contact_id, type(access/correction/deletion/grievance), status, due_at, handled_by |
+
+`wa_user_id` matters: WhatsApp users with usernames can appear **without a phone number**. Patients are matched by `wa_user_id` first, then phone.
+
+### Messaging
+| Table | Key columns |
+|---|---|
+| `whatsapp_accounts` | clinic_id (unique), waba_id, phone_number_id (unique), display_phone, quality, limit_tier, status, flow_id |
+| `whatsapp_secrets` | account_id, token_ciphertext, key_version. No client access |
+| `templates` | account_id, name, language, category, status, rejection_reason |
+| `conversations` | contact_id, mode(bot/human), state jsonb, window_expires_at, locked_until, unread, assigned_to |
+| `messages` | conversation_id, direction, type, body, wa_message_id (unique), status, sent_by |
+| `outbound_messages` | dedupe_key (unique), conversation_id, kind, category, template, payload, status(queued/sending/sent/delivered/read/failed/unknown/cancelled), attempts, next_attempt_at, send_before, error_code |
+| `webhook_events` | provider, event_key, clinic_id, payload, received_at, processed_at, attempts, error. Unique (provider, event_key) |
+| `broadcasts`, `broadcast_recipients` | template, status, counts; unique (broadcast_id, contact_id) |
+
+### Payments
+| Table | Key columns |
+|---|---|
+| `razorpay_accounts` | clinic_id, public_id (used in webhook URL), key_id, mode |
+| `razorpay_secrets` | key_secret and webhook_secret ciphertext. No client access |
+| `payments` | appointment_id, method(online/cash/upi/card), amount_paise, status, razorpay_link_id, razorpay_payment_id, receipt_no |
+| `refunds` | payment_id, amount_paise, status, razorpay_refund_id, requested_by |
+
+## Double booking
+```sql
+alter table appointments add constraint no_double_booking
+exclude using gist (
+  doctor_id with =,
+  seat      with =,
+  tstzrange(start_at, block_end_at) with &&
+) where (mode = 'slot' and status in ('held','booked','checked_in','with_doctor','completed'));
+```
+- `seat` is 1..capacity, so capacity above 1 works under the same constraint.
+- The constraint is per doctor across branches: a doctor cannot be in two places.
+- `block_end_at` = end plus buffer.
+- A constraint cannot look at the clock, so `hold_slot()` first expires stale holds in the range, then inserts into the lowest free seat. The cron job cleans the rest.
+- `no_show` leaves the predicate, so a late arrival is re-checked on the way back.
+
+Token mode: `take_token()` locks the `queue_sessions` row, checks active bookings `< max_tokens`, increments `last_token`. Unique `(queue_session_id, token_no)`. Numbers are not reused.
+
+SQL functions: `hold_slot`, `confirm_appointment`, `book_direct`, `take_token`, `reschedule_appointment`, `ingest_webhook`, `merge_patients`.
+
+## Row-level security
+- RLS enabled on every table, with explicit `grant`s. No table is reachable without a policy.
+- Helpers `is_member(clinic_id, roles[])` and `is_platform_admin()` are `security definer` with a fixed `search_path`.
+- Doctors see appointments where `doctor_id` is their own, and patients who have one.
+- Secrets, `webhook_events` and queues: no client policies at all.
+- Platform admins read clinics, plans, usage counts and health views, not patients, chats or appointments.
+
+## Indexes
+| Index | For |
+|---|---|
+| GiST from the exclusion constraint | Overlap checks |
+| `appointments (clinic_id, branch_id, start_at)` | Calendar |
+| `appointments (doctor_id, start_at)` | Slots, queue |
+| `appointments (patient_id, start_at desc)` | History |
+| `appointments (start_at) where status='booked'` | Reminders |
+| `appointments (hold_expires_at) where status='held'` | Expiry |
+| `contacts unique (clinic_id, wa_user_id)`, `unique (clinic_id, phone)` (partial, non-null) | Matching |
+| `patients` trigram on name | Search |
+| `messages (conversation_id, created_at)` | Inbox |
+| `conversations (clinic_id, unread, updated_at)` | Inbox list |
+| `outbound_messages (clinic_id, status)` | Failures |
+| `webhook_events (received_at) where processed_at is null` | Stall monitor |
+| Every foreign key and every `clinic_id` | Joins and RLS |
+
+## ER diagram
+```mermaid
+erDiagram
+  clinics ||--o{ branches : has
+  clinics ||--o{ memberships : has
+  profiles ||--o{ memberships : holds
+  clinics ||--o{ doctors : has
+  clinics ||--o{ services : offers
+  clinics ||--o| whatsapp_accounts : connects
+  clinics ||--o| razorpay_accounts : connects
+  clinics ||--o{ subscriptions : pays
+  subscriptions ||--o{ invoices : bills
+  doctors ||--o{ schedules : works
+  branches ||--o{ schedules : at
+  doctors ||--o{ time_off : takes
+  doctors ||--o{ queue_sessions : runs
+  clinics ||--o{ contacts : has
+  contacts ||--o{ patients : "books for"
+  contacts ||--o{ consents : gives
+  contacts ||--o| conversations : chats
+  conversations ||--o{ messages : contains
+  conversations ||--o{ outbound_messages : queues
+  patients ||--o{ appointments : has
+  doctors ||--o{ appointments : sees
+  branches ||--o{ appointments : hosts
+  services ||--o{ appointments : for
+  queue_sessions ||--o{ appointments : tokens
+  appointments ||--o{ appointment_events : logs
+  appointments ||--o{ payments : paid_by
+  payments ||--o{ refunds : has
+  whatsapp_accounts ||--o{ templates : owns
+```
+
+## Size
+At full year-one load, status webhooks are most of the rows (up to a few million a month). Status payloads are trimmed to metadata after 30 days. See retention in SECURITY_COMPLIANCE.md.
