@@ -1,5 +1,22 @@
 # Design system (dashboard and platform admin)
 
+## New direction under review: reference layout
+The owner supplied a reference picture ([design-reference.webp](design-reference.webp)) and a second brief. The dashboard built from it is at `/dev/dashboard` with demo data. Once approved it replaces the look below on every screen.
+
+| Part | Value |
+|---|---|
+| Navy (text, sidebar) | `#0B2554` |
+| Primary (actions, selection) | `#0B5CD5` |
+| Page | very pale blue, soft blue shapes behind |
+| Glass | sidebar, top bar, stat cards, appointment panel, dialogs, menus; calendar, lists and charts solid |
+| Corners | 10 to 14px; soft blue shadows |
+| Visit types | Consultation green, Follow-up lavender, Check-up blue, always labelled |
+| Breakpoints | under 768px bottom navigation and day view; under 1200px icon sidebar and slide-over appointment panel |
+
+Light theme only for now.
+
+## Current look
+
 The public website has its own rules (the design-taste-frontend skill). Nothing here applies to it.
 
 **For:** a receptionist on an ordinary laptop all day, often interrupted, and a doctor checking the queue on a phone. Speed and clarity come before decoration.

@@ -21,7 +21,7 @@ export function PatientList({ empty }: { empty?: boolean }) {
     <section aria-label="Patient list" className="glass p-4">
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-bold">Patient list</h2>
-        <Link href="/patients" className="flex min-h-8 items-center gap-1 text-[13px] font-semibold text-primary hover:underline">
+        <Link href="/patients" className="flex min-h-8 items-center gap-1 text-[13px] max-md:min-h-11 font-semibold text-primary hover:underline">
           View all <ArrowRight aria-hidden className="size-4" />
         </Link>
       </div>

@@ -65,8 +65,12 @@ export function Stats({ money, empty }: { money: boolean; empty?: boolean }) {
               <p className="mt-1 text-[13px] text-muted-foreground">No permission. Ask your clinic owner.</p>
             ) : (
               <>
-                <p className="text-[26px] leading-tight font-bold wide:text-[34px] tracking-tight">{s.value}</p>
-                <Change value={s.change} unit={s.unit} />
+                <p className="text-[26px] leading-tight font-bold wide:text-[34px] tracking-tight">{empty ? "0" : s.value}</p>
+                {empty ? (
+                  <p className="text-[13px] text-muted-foreground">Nothing yet this week</p>
+                ) : (
+                  <Change value={s.change} unit={s.unit} />
+                )}
               </>
             )}
           </div>

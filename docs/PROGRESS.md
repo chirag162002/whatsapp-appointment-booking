@@ -132,6 +132,19 @@ Decisions:
 - **Undo** needs a database function: own last change, within one minute, never a cancellation.
 - **Theme choice** is a cookie, so the server renders the right one; with no cookie it follows the system.
 
+## Reference dashboard (second UI brief, awaiting approval)
+At `/dev/dashboard` (sign in first; not in production), demo data only, nothing read from or written to the database. `?state=loading|empty|error|noaccess`, `?role=doctor|receptionist`. The live Today screen is unchanged.
+
+Decisions:
+- Built as a preview so the working app never shows made-up numbers.
+- Product name "Clinic bookings" and a simple calendar mark until a name is chosen. Photos are labelled placeholders.
+- Receptionists see the booking reason but not notes; doctors see no revenue.
+- The taste skill targets public websites, so only its general rules were applied, not its page checker.
+
+Before wiring to real data, the owner must decide:
+- **Reason and notes:** CLAUDE.md says never to ask for or store symptoms or diagnosis. Free-text fields invite both. The samples are administrative only.
+- **Rooms** (utilisation, availability): the PRD lists rooms as out of scope; they need new tables.
+
 ## To confirm with you
 1. **Razorpay:** Razorpay says Technology Partners must use OAuth rather than collect merchants' keys. Plan: pasted keys (encrypted) for the pilot, apply for partner OAuth before wider rollout.
 2. **Marketing messages:** Meta says new accounts cannot send them through the Cloud API from 13 April 2027, and none can from 13 October 2027. Broadcasts must move to Meta's Marketing Messages API before then. Not built in Phase 7: it needs a real account to test. When?

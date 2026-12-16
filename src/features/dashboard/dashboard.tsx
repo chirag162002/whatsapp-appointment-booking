@@ -101,7 +101,7 @@ export function Dashboard({ state, role }: { state: State; role: Role }) {
         {(state === "ready" || empty) && (
           <>
             <Banner name={USER.name} />
-            <Stats money={money} />
+            <Stats money={money} empty={empty} />
             <div className={`grid gap-4 ${inline ? "grid-cols-[minmax(0,1fr)_340px]" : ""}`}>
               <Calendar
                 view={view}
