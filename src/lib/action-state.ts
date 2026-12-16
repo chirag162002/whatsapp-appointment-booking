@@ -33,6 +33,7 @@ const MESSAGES: Record<string, string> = {
   ALREADY_SENT: "That message was already sent in the last day.",
   ALREADY_INVOICED: "That period is already invoiced.",
   HAS_UPCOMING: "Cancel their upcoming appointments first.",
+  CANNOT_UNDO: "It is too late to undo, or someone else has changed it since.",
   BAD_AMOUNT: "Check the amount: it is more than what is due, or than what can be refunded.",
   NO_RAZORPAY: "Razorpay is not connected.",
   NOTHING_DUE: "Nothing is due.",

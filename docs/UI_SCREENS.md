@@ -1,5 +1,7 @@
 # Dashboard screens
 
+Look and component rules: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md). Style page: `/dev/design` (not in production).
+
 ## States every screen has
 - **Loading:** skeletons. **Empty:** one line and the next action. **Error:** what failed, Retry.
 - **No permission:** "Ask your clinic owner." **Suspended:** banner, actions disabled.
@@ -18,7 +20,7 @@ Roles: O owner, R receptionist, D doctor, A super admin. Mobile (M) screens work
 ## Clinic
 | Screen | Path | Roles | Contents and specific states |
 |---|---|---|---|
-| Today | `/` | O R D | Counts, next patients, alerts. Empty: no bookings today |
+| Today | `/` | O R D | Now serving, waiting, next up, done; counts; each doctor's delay; patients asking for staff; one-click moves with undo. Empty: nothing booked |
 | Live queue (M) | `/queue` | O R D | Columns: booked, checked in, with doctor, completed, no-show; one-tap moves; announce delay. Stale data warning if live updates drop |
 | Calendar (M day) | `/calendar` | O R D | Day/week, doctor and branch filters; leave and holidays shaded |
 | New booking (M) | `/book` | O R | Patient search or new, doctor, date, slot, walk-in toggle. "Slot just taken", session full |

@@ -19,8 +19,8 @@ export async function WaitingForStaff({ clinicId }: { clinicId: string }) {
   if (!data.length) return null;
 
   return (
-    <section aria-label="Waiting for staff" className="rounded-lg border border-destructive/40 p-3">
-      <h2 className="font-medium">Patients asking for staff ({data.length})</h2>
+    <section aria-label="Waiting for staff" className="glass rounded-lg p-4">
+      <h2 className="text-sm font-semibold">Patients asking for staff ({data.length})</h2>
       <p className="text-sm text-muted-foreground">Phone them, then hand the chat back to the bot.</p>
       <ul className="divide-y text-sm">
         {data.map((c) => (

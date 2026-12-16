@@ -15,14 +15,21 @@ test("an owner turns on two-step sign-in and handles a privacy request", async (
     await page.getByLabel("Password").fill(PASSWORD);
     await page.getByRole("button", { name: "Sign in" }).click();
   };
+  // On a phone the links are behind the menu button.
+  const openMenu = async () => {
+    const menu = page.getByRole("button", { name: "Menu" });
+    if (await menu.isVisible()) await menu.click();
+  };
   await signIn();
   await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
 
+  await openMenu();
   await page.getByRole("link", { name: "Two-step sign-in" }).click();
   const secret = await setUpSecondStep(page);
   await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
 
   // Next time, the password is not enough.
+  await openMenu();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/login$/);
   await signIn();

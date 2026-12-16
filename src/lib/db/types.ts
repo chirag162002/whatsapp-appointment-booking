@@ -1160,6 +1160,9 @@ isOneToOne: true
 "take_over":
 { Args: { "p_conversation": string }; Returns: undefined
                            },
+"undo_appointment_status":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
 "update_membership":
 { Args: { "p_active": boolean,"p_can_export": boolean,"p_can_refund": boolean,"p_membership": string,"p_role": Database["public"]['Enums']["member_role"] }; Returns: undefined
                            }

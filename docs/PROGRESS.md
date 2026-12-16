@@ -120,6 +120,18 @@ Needs the cloud projects first (I can do these with you):
 | 2026-12-16 | Sending is paused with `SENDING_PAUSED=true` | Simple switch for after a restore |
 | 2026-12-16 | Referrer policy changed from `no-referrer` to `same-origin` | The old one broke our own form posts, including the Phase 4 manual WhatsApp connect |
 
+## Redesign (step 1 of the UI brief, awaiting approval)
+Done: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md), style page `/dev/design`, sidebar shell, Ctrl/Cmd+K patient search, light and dark, Today screen with one-click moves and undo. Every other screen has the new shell and colours but not its new layout. The public website is not started.
+
+To see it: `npm run demo:data`, `npm run dev`, then sign in as `owner@demo.example.test` (password in `scripts/demo-data.mjs`).
+
+Decisions:
+- **Glass theme** at the owner's request, although the brief listed glass under "avoid". Limited to large surfaces, mostly opaque, solid with "reduce transparency".
+- **Accent stays teal `#0F766E`** from the brief; the reference picture's blue was not used.
+- **Left out of the reference picture:** photo banner, big stat tiles, charts on the home screen, room availability (not in scope), "reason for visit" and clinical notes (never stored).
+- **Undo** needs a database function: own last change, within one minute, never a cancellation.
+- **Theme choice** is a cookie, so the server renders the right one; with no cookie it follows the system.
+
 ## To confirm with you
 1. **Razorpay:** Razorpay says Technology Partners must use OAuth rather than collect merchants' keys. Plan: pasted keys (encrypted) for the pilot, apply for partner OAuth before wider rollout.
 2. **Marketing messages:** Meta says new accounts cannot send them through the Cloud API from 13 April 2027, and none can from 13 October 2027. Broadcasts must move to Meta's Marketing Messages API before then. Not built in Phase 7: it needs a real account to test. When?

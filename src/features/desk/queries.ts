@@ -1,19 +1,7 @@
 import { createClient } from "@/lib/db/server";
-import type { Database } from "@/lib/db/types";
+import { STATUS_LABELS, type Status } from "./status";
 
-export type Status = Database["public"]["Enums"]["appointment_status"];
-
-export const STATUS_LABELS: Record<Status, string> = {
-  held: "Being booked",
-  booked: "Booked",
-  checked_in: "Checked in",
-  with_doctor: "With doctor",
-  completed: "Completed",
-  no_show: "No-show",
-  cancelled: "Cancelled",
-  expired: "Expired",
-  rescheduled: "Rescheduled",
-};
+export { STATUS_LABELS, type Status };
 
 /** Appointments that still occupy their place. */
 const LIVE: Status[] = ["booked", "checked_in", "with_doctor", "completed", "no_show"];
