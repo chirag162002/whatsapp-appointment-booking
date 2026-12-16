@@ -14,6 +14,11 @@
   }
 }
 
+/* 1200px, in rem so Tailwind orders it after md and lg. */
+@theme {
+  --breakpoint-wide: 75rem;
+}
+
 @theme inline {
   --font-sans: var(--font-inter), var(--font-devanagari), system-ui, sans-serif;
   --font-heading: var(--font-sans);
@@ -157,5 +162,60 @@
   .glass-nav {
     background-color: #0d202c;
     backdrop-filter: none;
+  }
+}
+
+/* The dashboard design being reviewed. Light only; the whole document, so dialogs match. */
+:root:has([data-theme="clinic"]) {
+  color-scheme: light;
+  --background: #eef4fd;
+  --foreground: #0b2554;
+  --card: rgb(255 255 255 / 0.72);
+  --popover: rgb(255 255 255 / 0.8);
+  --field: #ffffff;
+  --muted: rgb(11 92 213 / 0.07);
+  --muted-foreground: #475a7c;
+  --primary: #0b5cd5;
+  --primary-foreground: #ffffff;
+  --destructive: #b42318;
+  --border: rgb(11 37 84 / 0.11);
+  --input: #7d8db0;
+  --ring: #0b5cd5;
+  --glass-edge: rgb(255 255 255 / 0.85);
+}
+:root:has([data-theme="clinic"]) body::before {
+  background:
+    radial-gradient(36rem 28rem at 24% 6%, rgb(11 92 213 / 0.22), transparent 70%),
+    radial-gradient(40rem 32rem at 96% 30%, rgb(56 189 248 / 0.26), transparent 70%),
+    radial-gradient(34rem 30rem at 4% 62%, rgb(125 120 255 / 0.14), transparent 70%),
+    radial-gradient(46rem 30rem at 56% 102%, rgb(11 92 213 / 0.18), transparent 70%);
+}
+:root:has([data-theme="clinic"]) .glass {
+  outline: 0;
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgb(11 61 140 / 0.09);
+}
+:root:has([data-theme="clinic"]) .glass-overlay {
+  box-shadow: 0 16px 48px rgb(11 37 84 / 0.22);
+}
+
+@utility glass-navy {
+  color: #ffffff;
+  background-color: rgb(11 37 84 / 0.94);
+  backdrop-filter: blur(16px);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass-navy {
+    background-color: #0b2554;
+    backdrop-filter: none;
+  }
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .glass,
+  .glass-overlay {
+    background-color: #ffffff;
+  }
+  .glass-navy {
+    background-color: #0b2554;
   }
 }

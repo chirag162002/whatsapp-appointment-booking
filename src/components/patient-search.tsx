@@ -9,7 +9,13 @@ import { findPatients } from "@/features/patients/find";
 type Hit = Awaited<ReturnType<typeof findPatients>>[number];
 
 /** Ctrl/Cmd+K from anywhere. Arrows choose, Enter opens. */
-export function PatientSearch() {
+type Props = {
+  find?: (text: string) => Promise<Hit[]>;
+  onPick?: (hit: Hit) => void;
+  label?: string;
+};
+
+export function PatientSearch({ find = findPatients, onPick, label = "Search patient by name or phone" }: Props) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
@@ -32,29 +38,30 @@ export function PatientSearch() {
     latest.current = text;
     if (text.trim().length < 2) return;
     const timer = setTimeout(async () => {
-      const hits = await findPatients(text).catch(() => null);
+      const hits = await find(text).catch(() => null);
       if (latest.current === text) {
         setResult({ for: text, hits });
         setAt(0);
       }
     }, 200);
     return () => clearTimeout(timer);
-  }, [text]);
+  }, [text, find]);
 
   const short = text.trim().length < 2;
   const waiting = !short && result.for !== text;
   const hits = short || waiting ? [] : (result.hits ?? []);
 
-  function go(id: string) {
+  function go(hit: Hit) {
     setOpen(false);
     setText("");
-    router.push(`/patients/${id}`);
+    if (onPick) onPick(hit);
+    else router.push(`/patients/${hit.id}`);
   }
 
   function keys(event: KeyboardEvent) {
     if (event.key === "ArrowDown") setAt((i) => Math.min(i + 1, hits.length - 1));
     else if (event.key === "ArrowUp") setAt((i) => Math.max(i - 1, 0));
-    else if (event.key === "Enter" && hits[at]) go(hits[at].id);
+    else if (event.key === "Enter" && hits[at]) go(hits[at]);
     else return;
     event.preventDefault();
   }
@@ -63,7 +70,7 @@ export function PatientSearch() {
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger className="flex h-9 max-w-md min-w-0 flex-1 items-center gap-2 rounded-md border bg-field px-3 text-sm text-muted-foreground max-md:min-h-11">
         <Search aria-hidden className="size-4 shrink-0" />
-        <span className="truncate">Search patient by name or phone</span>
+        <span className="truncate">{label}</span>
         <kbd className="ml-auto rounded-sm border px-1.5 font-sans text-xs max-md:hidden">Ctrl K</kbd>
       </Dialog.Trigger>
       <Dialog.Portal>
@@ -90,7 +97,7 @@ export function PatientSearch() {
                 id={`hit-${p.id}`}
                 role="option"
                 aria-selected={i === at}
-                onClick={() => go(p.id)}
+                onClick={() => go(p)}
                 onMouseMove={() => setAt(i)}
                 className={`flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-md px-3 text-sm ${
                   i === at ? "bg-primary text-primary-foreground" : ""
