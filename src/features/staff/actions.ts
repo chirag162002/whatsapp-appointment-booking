@@ -1,4 +1,4 @@
-﻿"use server";
+"use server";
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -71,6 +71,21 @@ export async function updateStaff(_: ActionState, form: FormData): Promise<Actio
     p_can_refund: parsed.data.canRefund,
     p_can_export: parsed.data.canExport,
     p_active: parsed.data.active,
+  });
+  if (error) return fromDbError(error);
+  revalidatePath("/", "layout");
+  return success("Saved.");
+}
+
+export async function saveMemberBranches(_: ActionState, form: FormData): Promise<ActionState> {
+  const id = z.uuid().safeParse(form.get("membershipId"));
+  const branches = z.array(z.uuid()).safeParse(form.getAll("branch"));
+  if (!id.success || !branches.success) return failure("Invalid request.");
+  const supabase = await createClient();
+  // The database function checks the caller's permission.
+  const { error } = await supabase.rpc("set_member_branches", {
+    p_membership: id.data,
+    p_branches: branches.data,
   });
   if (error) return fromDbError(error);
   revalidatePath("/", "layout");

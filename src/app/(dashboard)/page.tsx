@@ -7,8 +7,8 @@ export default async function TodayPage() {
     <>
       <h1 className="text-xl font-semibold">Today</h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        Signed in as {viewer.email} ({membership.role}). No bookings yet: clinic setup and booking
-        arrive in the next phases.
+        Signed in as {viewer.email} ({membership.role}). No bookings yet: the booking screens
+        arrive in the next phase.
       </p>
     </>
   );

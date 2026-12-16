@@ -1,5 +1,11 @@
 /** What a form action returns to the form that called it. */
-export type ActionState = { ok: boolean; message?: string; link?: string } | null;
+export type ActionState = {
+  ok: boolean;
+  message?: string;
+  link?: string;
+  /** The form should offer "Save anyway". */
+  confirm?: boolean;
+} | null;
 
 const MESSAGES: Record<string, string> = {
   FORBIDDEN: "You do not have permission to do that.",
@@ -24,5 +30,7 @@ export function fromDbError(error: { message: string; code?: string }): ActionSt
   const known = MESSAGES[error.message];
   if (known) return failure(known);
   if (error.code === "23505") return failure("That already exists.");
+  if (error.code === "23P01") return failure("These hours overlap other hours for this doctor.");
+  if (error.code === "42501") return failure(MESSAGES.FORBIDDEN!);
   throw error;
 }

@@ -5,7 +5,77 @@ export type Database = {
   
   "public": {
           Tables: {
-            "audit_log": {
+            "appointment_events": {
+                  Row: {
+                    "actor_id": string | null,"appointment_id": string,"at": string,"clinic_id": string,"from_status": Database["public"]['Enums']["appointment_status"] | null,"id": number,"to_status": Database["public"]['Enums']["appointment_status"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_id"?: string | null,"appointment_id": string,"at"?: string,"clinic_id": string,"from_status"?: Database["public"]['Enums']["appointment_status"] | null,"id"?: never,"to_status": Database["public"]['Enums']["appointment_status"]
+                  }
+                  Update: {
+                    "actor_id"?: string | null,"appointment_id"?: string,"at"?: string,"clinic_id"?: string,"from_status"?: Database["public"]['Enums']["appointment_status"] | null,"id"?: never,"to_status"?: Database["public"]['Enums']["appointment_status"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "appointment_events_appointment_id_clinic_id_fkey"
+      columns: ["appointment_id","clinic_id"]
+isOneToOne: false
+      referencedRelation: "appointments"
+      referencedColumns: ["id","clinic_id"]
+    }
+                  ]
+                },"appointments": {
+                  Row: {
+                    "block_end_at": string,"branch_id": string,"clinic_id": string,"created_at": string,"delay_min": number,"doctor_id": string,"end_at": string,"fee_paise": number,"hold_expires_at": string | null,"id": string,"mode": Database["public"]['Enums']["schedule_mode"],"patient_id": string,"queue_session_id": string | null,"rescheduled_from": string | null,"seat": number | null,"service_id": string,"source": Database["public"]['Enums']["appointment_source"],"start_at": string,"status": Database["public"]['Enums']["appointment_status"],"token_no": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "block_end_at": string,"branch_id": string,"clinic_id": string,"created_at"?: string,"delay_min"?: number,"doctor_id": string,"end_at": string,"fee_paise": number,"hold_expires_at"?: string | null,"id"?: string,"mode": Database["public"]['Enums']["schedule_mode"],"patient_id": string,"queue_session_id"?: string | null,"rescheduled_from"?: string | null,"seat"?: number | null,"service_id": string,"source": Database["public"]['Enums']["appointment_source"],"start_at": string,"status": Database["public"]['Enums']["appointment_status"],"token_no"?: number | null
+                  }
+                  Update: {
+                    "block_end_at"?: string,"branch_id"?: string,"clinic_id"?: string,"created_at"?: string,"delay_min"?: number,"doctor_id"?: string,"end_at"?: string,"fee_paise"?: number,"hold_expires_at"?: string | null,"id"?: string,"mode"?: Database["public"]['Enums']["schedule_mode"],"patient_id"?: string,"queue_session_id"?: string | null,"rescheduled_from"?: string | null,"seat"?: number | null,"service_id"?: string,"source"?: Database["public"]['Enums']["appointment_source"],"start_at"?: string,"status"?: Database["public"]['Enums']["appointment_status"],"token_no"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "appointments_branch_id_clinic_id_fkey"
+      columns: ["branch_id","clinic_id"]
+isOneToOne: false
+      referencedRelation: "branches"
+      referencedColumns: ["id","clinic_id"]
+    },{
+      foreignKeyName: "appointments_doctor_id_clinic_id_fkey"
+      columns: ["doctor_id","clinic_id"]
+isOneToOne: false
+      referencedRelation: "doctors"
+      referencedColumns: ["id","clinic_id"]
+    },{
+      foreignKeyName: "appointments_patient_id_clinic_id_fkey"
+      columns: ["patient_id","clinic_id"]
+isOneToOne: false
+      referencedRelation: "patients"
+      referencedColumns: ["id","clinic_id"]
+    },{
+      foreignKeyName: "appointments_queue_session_id_clinic_id_fkey"
+      columns: ["queue_session_id","clinic_id"]
+isOneToOne: false
+      referencedRelation: "queue_sessions"
+      referencedColumns: ["id","clinic_id"]
+    },{
+      foreignKeyName: "appointments_rescheduled_from_fkey"
+      columns: ["rescheduled_from"]
+isOneToOne: false
+      referencedRelation: "appointments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "appointments_service_id_clinic_id_fkey"
+      columns: ["service_id","clinic_id"]
+isOneToOne: false
+      referencedRelation: "services"
+      referencedColumns: ["id","clinic_id"]
+    }
+                  ]
+                },"audit_log": {
                   Row: {
                     "action": string,"actor_id": string | null,"at": string,"clinic_id": string | null,"diff": Json | null,"entity": string,"entity_id": string | null,"id": number
                   }
@@ -25,30 +95,148 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"clinics": {
+                },"branches": {
                   Row: {
-                    "created_at": string,"id": string,"name": string,"slug": string,"status": Database["public"]['Enums']["clinic_status"],"timezone": string,"updated_at": string
+                    "active": boolean,"address": string,"clinic_id": string,"id": string,"map_url": string,"name": string,"phone": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"name": string,"slug": string,"status"?: Database["public"]['Enums']["clinic_status"],"timezone"?: string,"updated_at"?: string
+                    "active"?: boolean,"address"?: string,"clinic_id": string,"id"?: string,"map_url"?: string,"name": string,"phone"?: string
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"name"?: string,"slug"?: string,"status"?: Database["public"]['Enums']["clinic_status"],"timezone"?: string,"updated_at"?: string
+                    "active"?: boolean,"address"?: string,"clinic_id"?: string,"id"?: string,"map_url"?: string,"name"?: string,"phone"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "branches_clinic_id_fkey"
+      columns: ["clinic_id"]
+isOneToOne: false
+      referencedRelation: "clinics"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"clinics": {
+                  Row: {
+                    "created_at": string,"hold_minutes": number,"id": string,"name": string,"slug": string,"status": Database["public"]['Enums']["clinic_status"],"timezone": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"hold_minutes"?: number,"id"?: string,"name": string,"slug": string,"status"?: Database["public"]['Enums']["clinic_status"],"timezone"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"hold_minutes"?: number,"id"?: string,"name"?: string,"slug"?: string,"status"?: Database["public"]['Enums']["clinic_status"],"timezone"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
                   ]
-                },"memberships": {
+                },"contacts": {
                   Row: {
-                    "active": boolean,"can_export": boolean,"can_refund": boolean,"clinic_id": string,"created_at": string,"id": string,"role": Database["public"]['Enums']["member_role"],"updated_at": string,"user_id": string
+                    "clinic_id": string,"created_at": string,"id": string,"language": string,"opted_out_at": string | null,"phone": string | null,"wa_user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"can_export"?: boolean,"can_refund"?: boolean,"clinic_id": string,"created_at"?: string,"id"?: string,"role": Database["public"]['Enums']["member_role"],"updated_at"?: string,"user_id": string
+                    "clinic_id": string,"created_at"?: string,"id"?: string,"language"?: string,"opted_out_at"?: string | null,"phone"?: string | null,"wa_user_id"?: string | null
                   }
                   Update: {
-                    "active"?: boolean,"can_export"?: boolean,"can_refund"?: boolean,"clinic_id"?: string,"created_at"?: string,"id"?: string,"role"?: Database["public"]['Enums']["member_role"],"updated_at"?: string,"user_id"?: string
+                    "clinic_id"?: string,"created_at"?: string,"id"?: string,"language"?: string,"opted_out_at"?: string | null,"phone"?: string | null,"wa_user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "contacts_clinic_id_fkey"
+      columns: ["clinic_id"]
+isOneToOne: false
+      referencedRelation: "clinics"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"doctor_branches": {
+                  Row: {
+                    "branch_id": string,"clinic_id": string,"doctor_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "branch_id": string,"clinic_id": string,"doctor_id": string
+                  }
+                  Update: {
+                    "branch_id"?: string,"clinic_id"?: string,"doctor_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "doctor_branches_branch_id_clinic_id_fkey"
+      columns: ["branch_id","clinic_id"]
+isOneToOne: false
+      referencedRelation: "branches"
+      referencedColumns: ["id","clinic_id"]
+    },{
+      foreignKeyName: "doctor_branches_doctor_id_clinic_id_fkey"
+      columns: ["doctor_id","clinic_id"]
+isOneToOne: false
+      referencedRelation: "doctors"
+      referencedColumns: ["id","clinic_id"]
+    }
+                  ]
+                },"doctor_services": {
+                  Row: {
+                    "clinic_id": string,"doctor_id": string,"fee_paise": number | null,"service_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "clinic_id": string,"doctor_id": string,"fee_paise"?: number | null,"service_id": string
+                  }
+                  Update: {
+                    "clinic_id"?: string,"doctor_id"?: string,"fee_paise"?: number | null,"service_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "doctor_services_doctor_id_clinic_id_fkey"
+      columns: ["doctor_id","clinic_id"]
+isOneToOne: false
+      referencedRelation: "doctors"
+      referencedColumns: ["id","clinic_id"]
+    },{
+      foreignKeyName: "doctor_services_service_id_clinic_id_fkey"
+      columns: ["service_id","clinic_id"]
+isOneToOne: false
+      referencedRelation: "services"
+      referencedColumns: ["id","clinic_id"]
+    }
+                  ]
+                },"doctors": {
+                  Row: {
+                    "active": boolean,"clinic_id": string,"display_name": string,"id": string,"speciality": string,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"clinic_id": string,"display_name": string,"id"?: string,"speciality"?: string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "active"?: boolean,"clinic_id"?: string,"display_name"?: string,"id"?: string,"speciality"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "doctors_clinic_id_fkey"
+      columns: ["clinic_id"]
+isOneToOne: false
+      referencedRelation: "clinics"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "doctors_clinic_id_user_id_fkey"
+      columns: ["clinic_id","user_id"]
+isOneToOne: true
+      referencedRelation: "memberships"
+      referencedColumns: ["clinic_id","user_id"]
+    }
+                  ]
+                },"memberships": {
+                  Row: {
+                    "active": boolean,"branch_ids": (string)[] | null,"can_export": boolean,"can_refund": boolean,"clinic_id": string,"created_at": string,"id": string,"role": Database["public"]['Enums']["member_role"],"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"branch_ids"?: (string)[] | null,"can_export"?: boolean,"can_refund"?: boolean,"clinic_id": string,"created_at"?: string,"id"?: string,"role": Database["public"]['Enums']["member_role"],"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "active"?: boolean,"branch_ids"?: (string)[] | null,"can_export"?: boolean,"can_refund"?: boolean,"clinic_id"?: string,"created_at"?: string,"id"?: string,"role"?: Database["public"]['Enums']["member_role"],"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -63,6 +251,26 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"patients": {
+                  Row: {
+                    "birth_year": number | null,"clinic_id": string,"contact_id": string,"created_at": string,"id": string,"is_minor": boolean,"name": string,"relation": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "birth_year"?: number | null,"clinic_id": string,"contact_id": string,"created_at"?: string,"id"?: string,"is_minor"?: boolean,"name": string,"relation"?: string
+                  }
+                  Update: {
+                    "birth_year"?: number | null,"clinic_id"?: string,"contact_id"?: string,"created_at"?: string,"id"?: string,"is_minor"?: boolean,"name"?: string,"relation"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "patients_contact_id_clinic_id_fkey"
+      columns: ["contact_id","clinic_id"]
+isOneToOne: false
+      referencedRelation: "contacts"
+      referencedColumns: ["id","clinic_id"]
     }
                   ]
                 },"platform_admins": {
@@ -99,6 +307,110 @@ isOneToOne: true
                   Relationships: [
                     
                   ]
+                },"queue_sessions": {
+                  Row: {
+                    "branch_id": string,"clinic_id": string,"delay_min": number,"doctor_id": string,"ends_at": string,"id": string,"last_token": number,"max_tokens": number,"starts_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "branch_id": string,"clinic_id": string,"delay_min"?: number,"doctor_id": string,"ends_at": string,"id"?: string,"last_token"?: number,"max_tokens": number,"starts_at": string
+                  }
+                  Update: {
+                    "branch_id"?: string,"clinic_id"?: string,"delay_min"?: number,"doctor_id"?: string,"ends_at"?: string,"id"?: string,"last_token"?: number,"max_tokens"?: number,"starts_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "queue_sessions_branch_id_clinic_id_fkey"
+      columns: ["branch_id","clinic_id"]
+isOneToOne: false
+      referencedRelation: "branches"
+      referencedColumns: ["id","clinic_id"]
+    },{
+      foreignKeyName: "queue_sessions_doctor_id_clinic_id_fkey"
+      columns: ["doctor_id","clinic_id"]
+isOneToOne: false
+      referencedRelation: "doctors"
+      referencedColumns: ["id","clinic_id"]
+    }
+                  ]
+                },"schedules": {
+                  Row: {
+                    "branch_id": string,"buffer_min": number,"capacity": number,"clinic_id": string,"doctor_id": string,"end_time": string,"id": string,"max_tokens": number | null,"mode": Database["public"]['Enums']["schedule_mode"],"slot_min": number | null,"start_time": string,"weekday": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "branch_id": string,"buffer_min"?: number,"capacity"?: number,"clinic_id": string,"doctor_id": string,"end_time": string,"id"?: string,"max_tokens"?: number | null,"mode"?: Database["public"]['Enums']["schedule_mode"],"slot_min"?: number | null,"start_time": string,"weekday": number
+                  }
+                  Update: {
+                    "branch_id"?: string,"buffer_min"?: number,"capacity"?: number,"clinic_id"?: string,"doctor_id"?: string,"end_time"?: string,"id"?: string,"max_tokens"?: number | null,"mode"?: Database["public"]['Enums']["schedule_mode"],"slot_min"?: number | null,"start_time"?: string,"weekday"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "schedules_branch_id_clinic_id_fkey"
+      columns: ["branch_id","clinic_id"]
+isOneToOne: false
+      referencedRelation: "branches"
+      referencedColumns: ["id","clinic_id"]
+    },{
+      foreignKeyName: "schedules_doctor_id_clinic_id_fkey"
+      columns: ["doctor_id","clinic_id"]
+isOneToOne: false
+      referencedRelation: "doctors"
+      referencedColumns: ["id","clinic_id"]
+    }
+                  ]
+                },"services": {
+                  Row: {
+                    "active": boolean,"clinic_id": string,"fee_paise": number,"id": string,"name_en": string,"name_hi": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"clinic_id": string,"fee_paise"?: number,"id"?: string,"name_en": string,"name_hi"?: string
+                  }
+                  Update: {
+                    "active"?: boolean,"clinic_id"?: string,"fee_paise"?: number,"id"?: string,"name_en"?: string,"name_hi"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "services_clinic_id_fkey"
+      columns: ["clinic_id"]
+isOneToOne: false
+      referencedRelation: "clinics"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"time_off": {
+                  Row: {
+                    "branch_id": string | null,"clinic_id": string,"doctor_id": string | null,"ends_at": string,"id": string,"note": string,"reason": Database["public"]['Enums']["time_off_reason"],"starts_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "branch_id"?: string | null,"clinic_id": string,"doctor_id"?: string | null,"ends_at": string,"id"?: string,"note"?: string,"reason": Database["public"]['Enums']["time_off_reason"],"starts_at": string
+                  }
+                  Update: {
+                    "branch_id"?: string | null,"clinic_id"?: string,"doctor_id"?: string | null,"ends_at"?: string,"id"?: string,"note"?: string,"reason"?: Database["public"]['Enums']["time_off_reason"],"starts_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "time_off_branch_id_clinic_id_fkey"
+      columns: ["branch_id","clinic_id"]
+isOneToOne: false
+      referencedRelation: "branches"
+      referencedColumns: ["id","clinic_id"]
+    },{
+      foreignKeyName: "time_off_clinic_id_fkey"
+      columns: ["clinic_id"]
+isOneToOne: false
+      referencedRelation: "clinics"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "time_off_doctor_id_clinic_id_fkey"
+      columns: ["doctor_id","clinic_id"]
+isOneToOne: false
+      referencedRelation: "doctors"
+      referencedColumns: ["id","clinic_id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -111,6 +423,17 @@ isOneToOne: true
 "authorize_password_link":
 { Args: { "p_actor": string,"p_clinic": string,"p_user": string }; Returns: boolean
                            },
+"available_slots":
+{ Args: { "p_branch": string,"p_date": string,"p_doctor": string }; Returns: {
+              "end_at": string,"free": number,"mode": Database["public"]['Enums']["schedule_mode"],"start_at": string
+            }[]
+                           },
+"confirm_appointment":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"create_booking":
+{ Args: { "p_branch": string,"p_doctor": string,"p_hold"?: boolean,"p_patient": string,"p_service": string,"p_source": Database["public"]['Enums']["appointment_source"],"p_start": string }; Returns: string
+                           },
 "create_clinic":
 { Args: { "p_name": string,"p_slug": string }; Returns: string
                            },
@@ -120,12 +443,15 @@ isOneToOne: true
 "set_clinic_status":
 { Args: { "p_clinic": string,"p_status": Database["public"]['Enums']["clinic_status"] }; Returns: undefined
                            },
+"set_member_branches":
+{ Args: { "p_branches": (string)[],"p_membership": string }; Returns: undefined
+                           },
 "update_membership":
 { Args: { "p_active": boolean,"p_can_export": boolean,"p_can_refund": boolean,"p_membership": string,"p_role": Database["public"]['Enums']["member_role"] }; Returns: undefined
                            }
           }
           Enums: {
-            "clinic_status": "active"|"suspended","member_role": "owner"|"receptionist"|"doctor"
+            "appointment_source": "whatsapp"|"walk_in"|"phone","appointment_status": "held"|"booked"|"checked_in"|"with_doctor"|"completed"|"cancelled"|"no_show"|"expired"|"rescheduled","clinic_status": "active"|"suspended","member_role": "owner"|"receptionist"|"doctor","schedule_mode": "slot"|"token","time_off_reason": "leave"|"holiday"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -241,7 +567,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "clinic_status": ["active", "suspended"],"member_role": ["owner", "receptionist", "doctor"]
+            "appointment_source": ["whatsapp", "walk_in", "phone"],"appointment_status": ["held", "booked", "checked_in", "with_doctor", "completed", "cancelled", "no_show", "expired", "rescheduled"],"clinic_status": ["active", "suspended"],"member_role": ["owner", "receptionist", "doctor"],"schedule_mode": ["slot", "token"],"time_off_reason": ["leave", "holiday"]
           }
         }
 } as const

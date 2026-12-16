@@ -118,7 +118,6 @@ stateDiagram-v2
 Transitions are enforced by a database trigger. Every change writes an `appointment_events` row.
 
 ## Slot engine
-A pure function: weekly hours − breaks − holidays − leave − active bookings − past and notice period, for one doctor, branch and date. It decides what to **show**. The database constraint decides what is **accepted**.
-
+One SQL function, `app.sittings`, turns weekly hours into the slots or queues of a date, minus holidays and leave. `available_slots` uses it to show free places and `create_booking` uses it to accept a time, so they cannot disagree. The database constraint is the final guard against double booking.
 ## Simulator
 `/dev/simulator` shows a phone-like chat. It builds Meta-shaped payloads, signs them with the test app secret and posts them to the real webhook. In simulator mode the WhatsApp client writes to the screen instead of calling Meta, including templates, Flows, statuses and forced errors. It is disabled in production by environment check.

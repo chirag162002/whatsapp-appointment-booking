@@ -8,6 +8,11 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   const { viewer, membership } = await requireMember();
   const links = [{ href: "/", label: "Today" }];
   if (membership.role === "owner") {
+    links.push({ href: "/onboarding", label: "Setup" });
+    links.push({ href: "/settings/branches", label: "Branches" });
+    links.push({ href: "/settings/services", label: "Services" });
+    links.push({ href: "/settings/doctors", label: "Doctors" });
+    links.push({ href: "/settings/schedules", label: "Schedules" });
     links.push({ href: "/settings/staff", label: "Staff" });
     links.push({ href: "/settings/audit", label: "Audit log" });
   }

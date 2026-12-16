@@ -1,25 +1,22 @@
 # Progress
 
-**Next step:** you verify Phase 1. Then Phase 2 (clinic setup and slot engine).
+**Next step:** you verify Phase 2. Then Phase 3 (dashboard booking and queue).
 
 ## Phases
 - [x] **0 Docs** (approved 2026-12-16)
-- [x] **1 Setup, login, clinics, roles** (built 2026-12-16, awaiting your check): scaffold, lint and tests, local Supabase, tenancy tables and RLS, sign-in, invite and reset links, role guards, clinic create/suspend, staff, audit log, Sentry wiring
+- [x] **1 Setup, login, clinics, roles** (built 2026-12-16): scaffold, lint and tests, local Supabase, tenancy tables and RLS, sign-in, invite and reset links, role guards, clinic create/suspend, staff, audit log, Sentry wiring
 
-## Verify Phase 1
-1. Open Docker Desktop, then `npx supabase start` and `npm run env:local`.
-2. `npm test` (25 tests) and `npm run test:e2e` (4 tests).
-3. `npm run dev`, then in a second terminal `npm run admin:create -- you@example.com` and open the printed link.
-4. Create a clinic, add an owner, open the owner's link in a private window, add a receptionist.
-5. Check that the receptionist has no Staff page, and that suspending the clinic shows the banner.
-- [ ] **2 Clinic setup and slot engine:** branches, doctors, services, schedules, slot and token functions, concurrency tests
-- [ ] **3 Dashboard booking and queue:** patients, consent, booking, calendar, live queue, merge, export
-- [ ] **4 WhatsApp:** webhook, queues, outbox, simulator, bot (en/hi), Flow, Embedded Signup, templates
-- [ ] **5 Reminders and inbox:** reminders, delay and cancel alerts, inbox, handover, follow-ups, broadcasts, alerts
-- [ ] **6 Payments:** Razorpay keys, links, webhooks, desk payments, receipts, refunds
-- [ ] **7 Reports and platform admin:** reports, plans, invoices, usage, health, suspend
-- [ ] **8 Launch:** security review, load tests, restore drill, legal review, production setup
+## Verify Phase 2
+1. With Docker Desktop open: `npx supabase start`, `npm test` (70 tests), `npm run test:e2e` (6 tests).
+2. `npm run dev`; sign in as a clinic owner and open **Setup**.
+3. Add a branch, a service, a doctor, then weekly hours under **Schedules**.
+4. Use **Check a date** to see the slots. Add leave for that day and see them disappear.
+5. Add token-mode hours on another day and check that day shows one queue.
 
+## Left open for Phase 3
+- Turning off a doctor or branch does not yet list the bookings it affects (removing hours and adding leave do). Test these warnings with real bookings.
+- Hours are changed by removing and adding them again.
+- Reschedule and cancel functions, and patient consent, come with the booking screens.
 ## Decisions
 | Date | Decision | Why |
 |---|---|---|
@@ -44,6 +41,12 @@
 | 2026-12-16 | Branch limits for receptionists move to Phase 2 | Branches do not exist yet |
 | 2026-12-16 | Realtime, storage and other unused local services are off | Saves memory; Realtime returns in Phase 3 |
 | 2026-12-16 | ESLint 9 although it is no longer supported | Next.js's lint plugins do not support 10 yet |
+
+| 2026-12-16 | Slots are computed once, in the database | What is shown and what is accepted cannot differ |
+| 2026-12-16 | Slot length comes from the schedule; services differ only by fee | Simplest; a per-service length can be added later |
+| 2026-12-16 | One booking at a time per doctor (advisory lock) on top of the constraint | Racing requests queue instead of deadlocking |
+| 2026-12-16 | Leave during part of a token sitting does not close the queue | A token has no fixed time |
+| 2026-12-16 | Setup tables are edited directly under row-level security, with audit triggers | Plain forms; replaces "all writes through functions" for setup only |
 
 ## To confirm with you
 1. **Razorpay:** Razorpay says Technology Partners must use OAuth rather than collect merchants' keys. Plan: pasted keys (encrypted) for the pilot, apply for partner OAuth before wider rollout.

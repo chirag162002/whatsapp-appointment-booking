@@ -23,10 +23,10 @@
 | Table | Key columns |
 |---|---|
 | `doctors` | clinic_id, user_id (optional), display_name, speciality, active |
-| `services` | clinic_id, name_en, name_hi, duration_min, fee_paise |
+| `services` | clinic_id, name_en, name_hi, fee_paise, active |
 | `doctor_services` | doctor_id, service_id, fee override |
 | `doctor_branches` | doctor_id, branch_id |
-| `schedules` | doctor_id, branch_id, weekday, start_time, end_time, mode(slot/token), slot_min, buffer_min, capacity, max_tokens, valid_from, valid_to. A break is a gap between two rows |
+| `schedules` | doctor_id, branch_id, weekday, start_time, end_time, mode(slot/token), slot_min, buffer_min, capacity, max_tokens. A break is a gap between two rows. No two rows for one doctor overlap |
 | `time_off` | doctor_id (null = whole branch), branch_id, starts_at, ends_at, reason(leave/holiday) |
 | `queue_sessions` | doctor_id, branch_id, date, starts_at, ends_at, max_tokens, last_token, delay_min |
 
@@ -72,6 +72,7 @@ exclude using gist (
   tstzrange(start_at, block_end_at) with &&
 ) where (mode = 'slot' and status in ('held','booked','checked_in','with_doctor','completed'));
 ```
+- Below, "`hold_slot()`" means `create_booking`, which also issues tokens.
 - `seat` is 1..capacity, so capacity above 1 works under the same constraint.
 - The constraint is per doctor across branches: a doctor cannot be in two places.
 - `block_end_at` = end plus buffer.
@@ -80,7 +81,7 @@ exclude using gist (
 
 Token mode: `take_token()` locks the `queue_sessions` row, checks active bookings `< max_tokens`, increments `last_token`. Unique `(queue_session_id, token_no)`. Numbers are not reused.
 
-SQL functions: `hold_slot`, `confirm_appointment`, `book_direct`, `take_token`, `reschedule_appointment`, `ingest_webhook`, `merge_patients`.
+SQL functions: `available_slots`, `create_booking` (hold or book, slot or token), `confirm_appointment`. Later: `reschedule_appointment`, `ingest_webhook`, `merge_patients`.
 
 ## Row-level security
 - RLS enabled on every table, with explicit `grant`s. No table is reachable without a policy.

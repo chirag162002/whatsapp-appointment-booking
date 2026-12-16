@@ -21,7 +21,7 @@ Every action: check session, check role, validate with Zod, call the database, a
 |---|---|
 | Auth | signIn, signOut, acceptInvite, setPassword |
 | Onboarding | createBranch, saveDoctor, saveService, completeEmbeddedSignup, saveRazorpayKeys |
-| Schedule | saveWeeklyHours, addTimeOff, previewImpact |
+| Schedule | addSitting, removeSitting, addTimeOff, removeTimeOff |
 | Booking | getSlots, bookAppointment, reschedule, cancel, addWalkIn, setStatus, announceDelay |
 | Patients | search, savePatient, mergePatients, recordConsent, handleDataRequest |
 | Inbox | sendReply, sendTemplate, takeOver, handBack, retryMessage |

@@ -10,7 +10,36 @@ import {
 } from "./helpers";
 
 // Every public table must be listed here and covered by the tests below.
-const TABLES = ["audit_log", "clinics", "memberships", "platform_admins", "profiles"] as const;
+const TABLES = [
+  "appointment_events",
+  "appointments",
+  "audit_log",
+  "branches",
+  "clinics",
+  "contacts",
+  "doctor_branches",
+  "doctor_services",
+  "doctors",
+  "memberships",
+  "patients",
+  "platform_admins",
+  "profiles",
+  "queue_sessions",
+  "schedules",
+  "services",
+  "time_off",
+] as const;
+
+// Owners edit setup tables directly (RLS decides); everything else is read-only.
+const OWNER_EDITS = [
+  "branches",
+  "doctor_branches",
+  "doctor_services",
+  "doctors",
+  "schedules",
+  "services",
+  "time_off",
+];
 
 type Staff = Awaited<ReturnType<typeof addStaff>>;
 let platform: Awaited<ReturnType<typeof createPlatformAdmin>>;
@@ -39,16 +68,16 @@ describe("schema", () => {
     expect(rows.filter((r) => !r.relrowsecurity)).toEqual([]);
   });
 
-  it("lets signed-in users only read tables, never write them directly", async () => {
-    const rows = await sql(
+  it("lets signed-in users write only the setup tables", async () => {
+    const rows = await sql<{ table_name: string; grantee: string; privilege_type: string }>(
       `select table_name, grantee, privilege_type from information_schema.role_table_grants
        where table_schema = 'public' and grantee in ('anon','authenticated')
          and not (grantee = 'authenticated' and privilege_type = 'SELECT')`,
     );
-    expect(rows).toEqual([]);
+    expect(rows.filter((r) => r.grantee === "anon")).toEqual([]);
+    expect(new Set(rows.map((r) => r.table_name))).toEqual(new Set(OWNER_EDITS));
   });
 });
-
 describe("tenant isolation", () => {
   it.each(TABLES)("gives anonymous visitors nothing from %s", async (table) => {
     const { data, error } = await anon().from(table).select("*");
