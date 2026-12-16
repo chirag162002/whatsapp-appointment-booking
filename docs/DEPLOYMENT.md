@@ -26,7 +26,15 @@ Both Supabase projects are in `ap-south-1`. Vercel functions run in `bom1` (`ver
 | `META_GRAPH_VERSION` | no | `v27.0` |
 | `FLOW_PRIVATE_KEY`, `FLOW_PRIVATE_KEY_PASSPHRASE` | yes | Flow decryption |
 | `WHATSAPP_MODE` | no | `simulator` or `meta`; build fails if production uses simulator |
-| `SENTRY_DSN`, `SENTRY_AUTH_TOKEN` | token yes | |
+| `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT` | no | Error reporting |
+| `SENTRY_AUTH_TOKEN` | yes | Source map upload |
+| `SUPABASE_DB_URL` | yes | Local tests only |
+
+Variables for WhatsApp, jobs and encryption are added in the phase that uses them.
+
+## First setup of a cloud project
+- Authentication settings: turn **off** new sign-ups, set minimum password length 10.
+- Create the first platform admin: `npm run admin:create -- <email>` with that project's values in `.env.local`.
 
 Razorpay keys are per clinic, stored encrypted in the database. `.env.example` lists names only.
 

@@ -1,10 +1,17 @@
 # Progress
 
-**Next step:** you review the Phase 0 docs. On approval, Phase 1 starts.
+**Next step:** you verify Phase 1. Then Phase 2 (clinic setup and slot engine).
 
 ## Phases
-- [ ] **0 Docs** (written 2026-12-16, awaiting approval)
-- [ ] **1 Setup, login, clinics, roles:** project scaffold, lint and tests, Supabase local, tenancy tables and RLS tests, sign-in, invite links, role guards, audit log, Sentry
+- [x] **0 Docs** (approved 2026-12-16)
+- [x] **1 Setup, login, clinics, roles** (built 2026-12-16, awaiting your check): scaffold, lint and tests, local Supabase, tenancy tables and RLS, sign-in, invite and reset links, role guards, clinic create/suspend, staff, audit log, Sentry wiring
+
+## Verify Phase 1
+1. Open Docker Desktop, then `npx supabase start` and `npm run env:local`.
+2. `npm test` (25 tests) and `npm run test:e2e` (4 tests).
+3. `npm run dev`, then in a second terminal `npm run admin:create -- you@example.com` and open the printed link.
+4. Create a clinic, add an owner, open the owner's link in a private window, add a receptionist.
+5. Check that the receptionist has no Staff page, and that suspending the clinic shows the banner.
 - [ ] **2 Clinic setup and slot engine:** branches, doctors, services, schedules, slot and token functions, concurrency tests
 - [ ] **3 Dashboard booking and queue:** patients, consent, booking, calendar, live queue, merge, export
 - [ ] **4 WhatsApp:** webhook, queues, outbox, simulator, bot (en/hi), Flow, Embedded Signup, templates
@@ -30,6 +37,14 @@
 | 2026-12-16 | Super admins cannot read patient data | Least privilege |
 | 2026-12-16 | No reminders 21:00–08:00 IST | Courtesy, fewer blocks |
 
+| 2026-12-16 | A password link is refused for accounts that also belong to another clinic or are platform admins | The link gives control of the account |
+| 2026-12-16 | Invite token sits in the URL fragment and is used only on submit | Not logged; link previews cannot consume it |
+| 2026-12-16 | Staff writes go through SQL functions; tables are read-only to users | Permission check and audit cannot be skipped |
+| 2026-12-16 | Super-admin MFA and Content-Security-Policy move to Phase 8 | Must be done before launch |
+| 2026-12-16 | Branch limits for receptionists move to Phase 2 | Branches do not exist yet |
+| 2026-12-16 | Realtime, storage and other unused local services are off | Saves memory; Realtime returns in Phase 3 |
+| 2026-12-16 | ESLint 9 although it is no longer supported | Next.js's lint plugins do not support 10 yet |
+
 ## To confirm with you
 1. **Razorpay:** Razorpay says Technology Partners must use OAuth rather than collect merchants' keys. Plan: pasted keys (encrypted) for the pilot, apply for partner OAuth before wider rollout.
 2. **Email:** no SMTP provider means no self-service password reset. Add one later?
@@ -43,7 +58,7 @@
 - [ ] Supabase Pro (two projects), Vercel Pro, Sentry accounts
 - [ ] Razorpay Technology Partner enquiry
 - [ ] Lawyer for DPDP, clinic agreement, privacy notice
-- [ ] Docker Desktop on this machine (needed in Phase 1)
+- [x] Docker Desktop on this machine (program and data on E:)
 
 ## Not verified yet
 | Item | Check by |
@@ -57,7 +72,7 @@
 | WhatsApp usernames status in India | Phase 4 |
 
 ## Blockers
-Docker Desktop is not installed on this machine. Phase 1 needs it for the local database and RLS tests.
+None. Sentry has no project yet, so it sends nothing until a DSN is set; its alerts are set up in Phase 5.
 
 ## Official sources used
 - WhatsApp: [pricing](https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing), [webhooks](https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/create-webhook-endpoint), [Embedded Signup](https://developers.facebook.com/documentation/business-messaging/whatsapp/embedded-signup/overview), [business-scoped user IDs](https://developers.facebook.com/documentation/business-messaging/whatsapp/business-scoped-user-ids/), [error codes](https://developers.facebook.com/documentation/business-messaging/whatsapp/support/error-codes), [messaging policy](https://whatsappbusiness.com/policy/)

@@ -12,8 +12,9 @@ Specs live in `docs/`. Start each session with `docs/PROGRESS.md`.
 ## Stack
 Next.js 16 (App Router, `proxy.ts`), TypeScript 6, Tailwind 4, shadcn/ui, Supabase (Mumbai), Vercel (`bom1`), Razorpay, Meta Cloud API, Sentry, Vitest, Playwright. Node 22.12+, npm.
 
-## Commands (created in Phase 1)
+## Commands
 - `npm run dev` app, `npx supabase start` local database (needs Docker)
+- `npm run env:local` write `.env.local`, `npm run admin:create -- <email>` first platform admin
 - `npm run lint`, `npm run typecheck`
 - `npm test` unit and database tests, `npm run test:e2e` Playwright
 - `npx supabase db reset` rebuild from migrations and seed
@@ -29,7 +30,7 @@ Next.js 16 (App Router, `proxy.ts`), TypeScript 6, Tailwind 4, shadcn/ui, Supaba
 ## Hard rules
 - Every tenant table has `clinic_id`, RLS on, explicit grants, and a cross-tenant test.
 - Double booking is prevented by database constraints, never only by app code.
-- The secret Supabase key is used only in webhooks, jobs and platform code (`src/lib/db/admin.ts`).
+- The secret Supabase key is used only in webhooks, jobs, platform code and staff invites (`src/lib/db/admin.ts`; lint enforces it).
 - Verify webhook signatures on the raw body. Save the event before processing. Process once.
 - Outside the 24-hour window send approved templates only. Marketing needs its own opt-in.
 - Never ask for or store symptoms, diagnosis, reports or prescriptions. Do not download patient media.

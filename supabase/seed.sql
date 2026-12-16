@@ -1,0 +1,1 @@
+-- No seed data yet. Create the first platform admin with: npm run admin:create

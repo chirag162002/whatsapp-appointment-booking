@@ -13,7 +13,7 @@
 |---|---|
 | `clinics` | name, slug, status(active/suspended), timezone, booking settings (hold minutes, cancel cutoff, reminder switches, pay mode) |
 | `branches` | clinic_id, name, address, map_url, phone, active |
-| `profiles` | id = auth user, name |
+| `profiles` | id = auth user, email, name |
 | `memberships` | clinic_id, user_id, role(owner/receptionist/doctor), can_refund, can_export, branch_ids, active |
 | `platform_admins` | user_id |
 | `plans`, `subscriptions`, `invoices` | price, period, status, paid_at |
