@@ -79,3 +79,40 @@ export async function addStaff(actorId: string, clinicId: string, role: Role) {
   if (error) throw error;
   return { ...user, membershipId: data, client: await signIn(user.email) };
 }
+
+async function insert<T extends object>(query: string, params: unknown[]) {
+  const [row] = await sql<T>(query, params);
+  return row!;
+}
+
+/** A clinic with one doctor at one branch, one service and one patient. */
+export async function setUpClinic(platform: Admin) {
+  const clinic = await createClinic(platform);
+  const owner = await addStaff(platform.id, clinic, "owner");
+  const id = async (query: string, params: unknown[]) =>
+    (await insert<{ id: string }>(query, params)).id;
+
+  const branch = await id(
+    "insert into public.branches (clinic_id, name) values ($1, 'Main') returning id",
+    [clinic],
+  );
+  const doctor = await id(
+    "insert into public.doctors (clinic_id, display_name) values ($1, 'Dr Rao') returning id",
+    [clinic],
+  );
+  const service = await id(
+    "insert into public.services (clinic_id, name_en, fee_paise) values ($1, 'Consultation', 30000) returning id",
+    [clinic],
+  );
+  await sql("insert into public.doctor_branches values ($1, $2, $3)", [clinic, doctor, branch]);
+  await sql("insert into public.doctor_services values ($1, $2, $3, null)", [clinic, doctor, service]);
+  const contact = await id(
+    "insert into public.contacts (clinic_id, phone) values ($1, '+919800000001') returning id",
+    [clinic],
+  );
+  const patient = await id(
+    "insert into public.patients (clinic_id, contact_id, name) values ($1, $2, 'Asha') returning id",
+    [clinic, contact],
+  );
+  return { clinic, owner, branch, doctor, service, patient };
+}

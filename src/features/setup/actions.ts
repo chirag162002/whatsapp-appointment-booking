@@ -7,7 +7,12 @@ import { requireMember } from "@/lib/auth";
 import { createClient } from "@/lib/db/server";
 import { rupeesToPaise } from "@/lib/money";
 import { istToIso } from "@/lib/time";
-import { affectedByRemovingSitting, affectedByTimeOff, warning } from "./impact";
+import {
+  affectedByRemovingSitting,
+  affectedByTimeOff,
+  affectedByTurningOff,
+  warning,
+} from "./impact";
 
 // Every action is for owners. Row-level security checks it again in the database.
 async function owner() {
@@ -33,13 +38,18 @@ const branch = z.object({
   phone: z.string().trim().max(20),
   mapUrl: z.union([z.literal(""), z.url({ protocol: /^https$/ })]),
   active: checkbox,
+  confirm: checkbox,
 });
 
 export async function saveBranch(_: ActionState, form: FormData): Promise<ActionState> {
   const parsed = branch.safeParse(Object.fromEntries(form));
   if (!parsed.success) return failure("Check the name, and that the map link starts with https://.");
-  const { id, mapUrl, ...rest } = parsed.data;
+  const { id, mapUrl, confirm, ...rest } = parsed.data;
   const { clinicId, supabase } = await owner();
+  if (id && !rest.active && !confirm) {
+    const affected = await affectedByTurningOff(supabase, "branch_id", id);
+    if (affected.length) return warning(affected);
+  }
   const row = { ...rest, map_url: mapUrl };
 
   const { error } = id
@@ -76,6 +86,7 @@ const doctor = z.object({
   speciality: z.string().trim().max(80),
   userId: optionalId,
   active: checkbox,
+  confirm: checkbox,
 });
 
 export async function saveDoctor(_: ActionState, form: FormData): Promise<ActionState> {
@@ -95,8 +106,12 @@ export async function saveDoctor(_: ActionState, form: FormData): Promise<Action
   });
   if (fees.some((f) => f.fee === null)) return failure("Fees must be amounts in rupees.");
 
-  const { id, displayName, speciality, userId, active } = parsed.data;
+  const { id, displayName, speciality, userId, active, confirm } = parsed.data;
   const { clinicId, supabase } = await owner();
+  if (id && !active && !confirm) {
+    const affected = await affectedByTurningOff(supabase, "doctor_id", id);
+    if (affected.length) return warning(affected);
+  }
   const row = { display_name: displayName, speciality, user_id: userId ?? null };
 
   const saved = id

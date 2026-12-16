@@ -34,8 +34,8 @@
     "email": { "enable_confirmations": false }
   },
 
-  // Off to save memory. Realtime comes back in Phase 3 (live queue).
-  "realtime": { "enabled": false },
+  // Realtime drives the live queue. The rest is off to save memory.
+  "realtime": { "enabled": true },
   "storage": { "enabled": false },
   "edge_runtime": { "enabled": false },
   "analytics": { "enabled": false },

@@ -1,44 +1,5 @@
-import { createClient } from "@supabase/supabase-js";
 import { expect, test } from "@playwright/test";
-import { randomUUID } from "node:crypto";
-
-const PASSWORD = "test-password-123";
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-if (!url.startsWith("http://127.0.0.1")) throw new Error("E2E tests run on local Supabase only.");
-const options = { auth: { persistSession: false } };
-const admin = createClient(url, process.env.SUPABASE_SECRET_KEY!, options);
-
-async function createUser() {
-  const email = `${randomUUID()}@example.test`;
-  const { data, error } = await admin.auth.admin.createUser({
-    email,
-    password: PASSWORD,
-    email_confirm: true,
-  });
-  if (error) throw error;
-  return { id: data.user.id, email };
-}
-
-async function createClinicOwner() {
-  const platform = await createUser();
-  await admin.from("platform_admins").insert({ user_id: platform.id }).throwOnError();
-  const session = createClient(url, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, options);
-  await session.auth.signInWithPassword({ email: platform.email, password: PASSWORD });
-  const name = `Clinic ${randomUUID().slice(0, 8)}`;
-  const clinic = await session
-    .rpc("create_clinic", { p_name: name, p_slug: name.toLowerCase().replace(" ", "-") })
-    .throwOnError();
-  const owner = await createUser();
-  await admin
-    .rpc("add_membership", {
-      p_actor: platform.id,
-      p_clinic: clinic.data,
-      p_user: owner.id,
-      p_role: "owner",
-    })
-    .throwOnError();
-  return owner.email;
-}
+import { createClinicOwner, PASSWORD } from "./helpers";
 
 // A week ahead, in India.
 const date = new Date(Date.now() + 7 * 86_400_000).toLocaleDateString("en-CA", {
@@ -51,7 +12,7 @@ const weekday = new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", {
 
 test("owner sets up a clinic and sees the right slots", async ({ page }) => {
   await page.goto("/login");
-  await page.getByLabel("Email").fill(await createClinicOwner());
+  await page.getByLabel("Email").fill((await createClinicOwner()).email);
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();

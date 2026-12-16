@@ -35,7 +35,7 @@
 |---|---|
 | `contacts` | clinic_id, wa_user_id (BSUID), phone, language, opted_out_at. At least one of wa_user_id or phone |
 | `patients` | clinic_id, contact_id, name, birth_year (optional), is_minor, relation, merged_into |
-| `consents` | clinic_id, contact_id, patient_id, purpose(utility/marketing/guardian), granted_at, withdrawn_at, source, notice_version, evidence (message id or staff id). Append only |
+| `consents` | clinic_id, contact_id, patient_id, purpose(utility/marketing/guardian), granted (false = withdrawn), at, source, notice_version, evidence (message id or staff id). Append only; the latest row wins |
 | `appointments` | clinic_id, branch_id, doctor_id, service_id, patient_id, mode, start_at, end_at, block_end_at, seat, queue_session_id, token_no, status, source(whatsapp/walk_in/phone), hold_expires_at, fee_paise, rescheduled_from, delay_min |
 | `appointment_events` | appointment_id, from_status, to_status, actor, at |
 | `follow_ups` | patient_id, due_on, template, status |
@@ -81,7 +81,9 @@ exclude using gist (
 
 Token mode: `take_token()` locks the `queue_sessions` row, checks active bookings `< max_tokens`, increments `last_token`. Unique `(queue_session_id, token_no)`. Numbers are not reused.
 
-SQL functions: `available_slots`, `create_booking` (hold or book, slot or token), `confirm_appointment`. Later: `reschedule_appointment`, `ingest_webhook`, `merge_patients`.
+SQL functions: `available_slots`, `create_booking` (hold or book, slot or token), `confirm_appointment`, `reschedule_appointment`, `set_appointment_status`, `set_delay`, `save_patient`, `record_consent`, `merge_patients`, `authorize_export`. Later: `ingest_webhook`.
+
+Live queue: a trigger on `appointments` sends an empty message on the private Realtime channel `queue:{clinic_id}`; a policy on `realtime.messages` lets only that clinic's active members receive it.
 
 ## Row-level security
 - RLS enabled on every table, with explicit `grant`s. No table is reachable without a policy.

@@ -15,3 +15,20 @@ export const istToIso = (date: string, time: string) =>
 
 /** Today's date in India, as YYYY-MM-DD. */
 export const todayIst = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+
+export const formatTime = (value: string | Date) =>
+  new Date(value).toLocaleTimeString("en-IN", {
+    timeZone: "Asia/Kolkata",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+/** YYYY-MM-DD moved by whole days. */
+export const addDays = (date: string, days: number) =>
+  new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+
+/** The instants at which a day in India starts and ends. */
+export const istDay = (date: string) => ({
+  from: istToIso(date, "00:00"),
+  to: istToIso(addDays(date, 1), "00:00"),
+});

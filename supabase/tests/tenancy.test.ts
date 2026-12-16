@@ -16,6 +16,7 @@ const TABLES = [
   "audit_log",
   "branches",
   "clinics",
+  "consents",
   "contacts",
   "doctor_branches",
   "doctor_services",

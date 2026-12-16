@@ -70,3 +70,6 @@ Forward only and backward compatible: add first, switch code, remove in a later 
 
 ## Local setup needs
 Node 22.12+, Git, Docker Desktop (for local Supabase).
+
+## Realtime
+In each Supabase project, open Realtime settings and turn **Allow public access** off, so only the private, permission-checked channels work.

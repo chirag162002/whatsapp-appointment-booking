@@ -28,6 +28,16 @@ export async function affectedByTimeOff(supabase: Client, clinicId: string, off:
   return data.map((a) => a.start_at);
 }
 
+export async function affectedByTurningOff(
+  supabase: Client,
+  column: "doctor_id" | "branch_id",
+  id: string,
+) {
+  const { data, error } = await upcoming(supabase).eq(column, id);
+  if (error) throw error;
+  return data.map((a) => a.start_at);
+}
+
 export async function affectedByRemovingSitting(supabase: Client, scheduleId: string) {
   const sitting = await supabase
     .from("schedules")

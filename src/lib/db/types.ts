@@ -129,6 +129,32 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"consents": {
+                  Row: {
+                    "at": string,"clinic_id": string,"contact_id": string,"evidence": string,"granted": boolean,"id": number,"notice_version": string,"patient_id": string | null,"purpose": Database["public"]['Enums']["consent_purpose"],"source": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "at"?: string,"clinic_id": string,"contact_id": string,"evidence": string,"granted": boolean,"id"?: never,"notice_version": string,"patient_id"?: string | null,"purpose": Database["public"]['Enums']["consent_purpose"],"source": string
+                  }
+                  Update: {
+                    "at"?: string,"clinic_id"?: string,"contact_id"?: string,"evidence"?: string,"granted"?: boolean,"id"?: never,"notice_version"?: string,"patient_id"?: string | null,"purpose"?: Database["public"]['Enums']["consent_purpose"],"source"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "consents_contact_id_clinic_id_fkey"
+      columns: ["contact_id","clinic_id"]
+isOneToOne: false
+      referencedRelation: "contacts"
+      referencedColumns: ["id","clinic_id"]
+    },{
+      foreignKeyName: "consents_patient_id_clinic_id_fkey"
+      columns: ["patient_id","clinic_id"]
+isOneToOne: false
+      referencedRelation: "patients"
+      referencedColumns: ["id","clinic_id"]
+    }
+                  ]
                 },"contacts": {
                   Row: {
                     "clinic_id": string,"created_at": string,"id": string,"language": string,"opted_out_at": string | null,"phone": string | null,"wa_user_id": string | null
@@ -255,14 +281,14 @@ isOneToOne: false
                   ]
                 },"patients": {
                   Row: {
-                    "birth_year": number | null,"clinic_id": string,"contact_id": string,"created_at": string,"id": string,"is_minor": boolean,"name": string,"relation": string
+                    "birth_year": number | null,"clinic_id": string,"contact_id": string,"created_at": string,"id": string,"is_minor": boolean,"merged_into": string | null,"name": string,"relation": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "birth_year"?: number | null,"clinic_id": string,"contact_id": string,"created_at"?: string,"id"?: string,"is_minor"?: boolean,"name": string,"relation"?: string
+                    "birth_year"?: number | null,"clinic_id": string,"contact_id": string,"created_at"?: string,"id"?: string,"is_minor"?: boolean,"merged_into"?: string | null,"name": string,"relation"?: string
                   }
                   Update: {
-                    "birth_year"?: number | null,"clinic_id"?: string,"contact_id"?: string,"created_at"?: string,"id"?: string,"is_minor"?: boolean,"name"?: string,"relation"?: string
+                    "birth_year"?: number | null,"clinic_id"?: string,"contact_id"?: string,"created_at"?: string,"id"?: string,"is_minor"?: boolean,"merged_into"?: string | null,"name"?: string,"relation"?: string
                   }
                   Relationships: [
                     {
@@ -271,6 +297,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "contacts"
       referencedColumns: ["id","clinic_id"]
+    },{
+      foreignKeyName: "patients_merged_into_fkey"
+      columns: ["merged_into"]
+isOneToOne: false
+      referencedRelation: "patients"
+      referencedColumns: ["id"]
     }
                   ]
                 },"platform_admins": {
@@ -420,6 +452,9 @@ isOneToOne: false
             "add_membership":
 { Args: { "p_actor": string,"p_clinic": string,"p_role": Database["public"]['Enums']["member_role"],"p_user": string }; Returns: string
                            },
+"authorize_export":
+{ Args: { "p_clinic": string }; Returns: undefined
+                           },
 "authorize_password_link":
 { Args: { "p_actor": string,"p_clinic": string,"p_user": string }; Returns: boolean
                            },
@@ -440,8 +475,26 @@ isOneToOne: false
 "log_admin_sign_in":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
+"merge_patients":
+{ Args: { "p_drop": string,"p_keep": string }; Returns: undefined
+                           },
+"record_consent":
+{ Args: { "p_granted": boolean,"p_patient": string,"p_purpose": Database["public"]['Enums']["consent_purpose"] }; Returns: undefined
+                           },
+"reschedule_appointment":
+{ Args: { "p_branch": string,"p_doctor": string,"p_id": string,"p_start": string }; Returns: string
+                           },
+"save_patient":
+{ Args: { "p_birth_year"?: number,"p_clinic": string,"p_guardian"?: boolean,"p_is_minor"?: boolean,"p_name": string,"p_patient"?: string,"p_phone": string,"p_relation"?: string }; Returns: string
+                           },
+"set_appointment_status":
+{ Args: { "p_id": string,"p_status": Database["public"]['Enums']["appointment_status"] }; Returns: undefined
+                           },
 "set_clinic_status":
 { Args: { "p_clinic": string,"p_status": Database["public"]['Enums']["clinic_status"] }; Returns: undefined
+                           },
+"set_delay":
+{ Args: { "p_branch": string,"p_doctor": string,"p_minutes": number }; Returns: undefined
                            },
 "set_member_branches":
 { Args: { "p_branches": (string)[],"p_membership": string }; Returns: undefined
@@ -451,7 +504,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "appointment_source": "whatsapp"|"walk_in"|"phone","appointment_status": "held"|"booked"|"checked_in"|"with_doctor"|"completed"|"cancelled"|"no_show"|"expired"|"rescheduled","clinic_status": "active"|"suspended","member_role": "owner"|"receptionist"|"doctor","schedule_mode": "slot"|"token","time_off_reason": "leave"|"holiday"
+            "appointment_source": "whatsapp"|"walk_in"|"phone","appointment_status": "held"|"booked"|"checked_in"|"with_doctor"|"completed"|"cancelled"|"no_show"|"expired"|"rescheduled","clinic_status": "active"|"suspended","consent_purpose": "utility"|"marketing"|"guardian","member_role": "owner"|"receptionist"|"doctor","schedule_mode": "slot"|"token","time_off_reason": "leave"|"holiday"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -567,7 +620,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "appointment_source": ["whatsapp", "walk_in", "phone"],"appointment_status": ["held", "booked", "checked_in", "with_doctor", "completed", "cancelled", "no_show", "expired", "rescheduled"],"clinic_status": ["active", "suspended"],"member_role": ["owner", "receptionist", "doctor"],"schedule_mode": ["slot", "token"],"time_off_reason": ["leave", "holiday"]
+            "appointment_source": ["whatsapp", "walk_in", "phone"],"appointment_status": ["held", "booked", "checked_in", "with_doctor", "completed", "cancelled", "no_show", "expired", "rescheduled"],"clinic_status": ["active", "suspended"],"consent_purpose": ["utility", "marketing", "guardian"],"member_role": ["owner", "receptionist", "doctor"],"schedule_mode": ["slot", "token"],"time_off_reason": ["leave", "holiday"]
           }
         }
 } as const

@@ -6,7 +6,13 @@ import { requireMember } from "@/lib/auth";
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
   const { viewer, membership } = await requireMember();
-  const links = [{ href: "/", label: "Today" }];
+  const links = [
+    { href: "/", label: "Today" },
+    { href: "/queue", label: "Queue" },
+    { href: "/calendar", label: "Calendar" },
+    { href: "/patients", label: "Patients" },
+  ];
+  if (membership.role !== "doctor") links.splice(1, 0, { href: "/book", label: "Book" });
   if (membership.role === "owner") {
     links.push({ href: "/onboarding", label: "Setup" });
     links.push({ href: "/settings/branches", label: "Branches" });
@@ -46,7 +52,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
           </Button>
         </form>
       )}
-      <main className="mx-auto max-w-3xl p-4">{children}</main>
+      <main className="mx-auto max-w-6xl p-4">{children}</main>
     </>
   );
 }

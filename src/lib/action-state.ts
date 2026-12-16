@@ -15,6 +15,17 @@ const MESSAGES: Record<string, string> = {
   PENDING_ELSEWHERE:
     "That email has an unused invite at another clinic. Ask them to open it first.",
   NOT_FOUND: "Not found.",
+  SLOT_TAKEN: "That time was just taken. Choose another.",
+  SESSION_FULL: "No tokens are left in that queue.",
+  NOT_A_SLOT: "That time is no longer open. Choose another.",
+  NOT_OFFERED: "This doctor does not offer that service.",
+  SAME_TIME: "That is the time it is already booked for.",
+  BAD_STATUS_CHANGE: "This appointment has already moved on. Reload to see it.",
+  NOT_TODAY: "Only today's appointments can be checked in.",
+  TOO_EARLY: "It is too early to mark a no-show.",
+  BAD_PHONE: "Check the phone number.",
+  PHONE_IN_USE: "Another record already uses that number.",
+  GUARDIAN_REQUIRED: "For a child, confirm that an adult parent or guardian agreed.",
 };
 
 export const success = (message: string, link?: string): ActionState => ({
@@ -30,6 +41,7 @@ export function fromDbError(error: { message: string; code?: string }): ActionSt
   const known = MESSAGES[error.message];
   if (known) return failure(known);
   if (error.code === "23505") return failure("That already exists.");
+  if (error.message.includes("no_double_booking")) return failure(MESSAGES.SLOT_TAKEN!);
   if (error.code === "23P01") return failure("These hours overlap other hours for this doctor.");
   if (error.code === "42501") return failure(MESSAGES.FORBIDDEN!);
   throw error;

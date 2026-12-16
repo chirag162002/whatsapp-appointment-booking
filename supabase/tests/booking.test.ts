@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { addStaff, admin, createClinic, createPlatformAdmin, sql } from "./helpers";
+import { addStaff, admin, createPlatformAdmin, setUpClinic, sql } from "./helpers";
 
 type Staff = Awaited<ReturnType<typeof addStaff>>;
 type Fixture = Awaited<ReturnType<typeof setUpClinic>>;
@@ -12,43 +12,6 @@ const DATE = new Date(Date.now() + 7 * 86_400_000).toLocaleDateString("en-CA", {
 });
 const WEEKDAY = new Date(`${DATE}T00:00:00Z`).getUTCDay();
 const at = (time: string) => `${DATE}T${time}:00+05:30`;
-
-async function insert<T extends object>(query: string, params: unknown[]) {
-  const [row] = await sql<T>(query, params);
-  return row!;
-}
-
-/** A clinic with one doctor at one branch, one service and one patient. */
-async function setUpClinic() {
-  const clinic = await createClinic(platform);
-  const owner = await addStaff(platform.id, clinic, "owner");
-  const id = async (query: string, params: unknown[]) =>
-    (await insert<{ id: string }>(query, params)).id;
-
-  const branch = await id(
-    "insert into public.branches (clinic_id, name) values ($1, 'Main') returning id",
-    [clinic],
-  );
-  const doctor = await id(
-    "insert into public.doctors (clinic_id, display_name) values ($1, 'Dr Rao') returning id",
-    [clinic],
-  );
-  const service = await id(
-    "insert into public.services (clinic_id, name_en, fee_paise) values ($1, 'Consultation', 30000) returning id",
-    [clinic],
-  );
-  await sql("insert into public.doctor_branches values ($1, $2, $3)", [clinic, doctor, branch]);
-  await sql("insert into public.doctor_services values ($1, $2, $3, null)", [clinic, doctor, service]);
-  const contact = await id(
-    "insert into public.contacts (clinic_id, phone) values ($1, '+919800000001') returning id",
-    [clinic],
-  );
-  const patient = await id(
-    "insert into public.patients (clinic_id, contact_id, name) values ($1, $2, 'Asha') returning id",
-    [clinic, contact],
-  );
-  return { clinic, owner, branch, doctor, service, patient };
-}
 
 function addSitting(f: Fixture, start: string, end: string, extra: Record<string, unknown>) {
   return f.owner.client.from("schedules").insert({
@@ -99,7 +62,7 @@ beforeAll(async () => {
 describe("slots", () => {
   let f: Fixture;
   beforeAll(async () => {
-    f = await setUpClinic();
+    f = await setUpClinic(platform);
     await addSitting(f, "09:00", "10:00", { slot_min: 15, buffer_min: 5 });
   });
 
@@ -172,7 +135,7 @@ describe("slots", () => {
 describe("capacity, leave and overlaps", () => {
   let f: Fixture;
   beforeAll(async () => {
-    f = await setUpClinic();
+    f = await setUpClinic(platform);
     await addSitting(f, "11:00", "12:00", { slot_min: 30, capacity: 3 });
   });
 
@@ -203,7 +166,7 @@ describe("capacity, leave and overlaps", () => {
 describe("tokens", () => {
   let f: Fixture;
   beforeAll(async () => {
-    f = await setUpClinic();
+    f = await setUpClinic(platform);
     await addSitting(f, "17:00", "20:00", { mode: "token", max_tokens: 40 });
   });
 
@@ -235,8 +198,8 @@ describe("tenant isolation for setup and bookings", () => {
   let a: Fixture;
   let b: Fixture;
   beforeAll(async () => {
-    a = await setUpClinic();
-    b = await setUpClinic();
+    a = await setUpClinic(platform);
+    b = await setUpClinic(platform);
     await addSitting(a, "09:00", "10:00", { slot_min: 15 });
     await addSitting(b, "09:00", "10:00", { slot_min: 15 });
     await book(a, "09:00");
@@ -256,6 +219,7 @@ describe("tenant isolation for setup and bookings", () => {
     "queue_sessions",
     "appointments",
     "appointment_events",
+    "consents",
   ] as const)("never shows another clinic's %s", async (table) => {
     const { data, error } = await a.owner.client.from(table).select("clinic_id");
     expect(error).toBeNull();

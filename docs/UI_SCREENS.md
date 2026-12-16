@@ -22,7 +22,7 @@ Roles: O owner, R receptionist, D doctor, A super admin. Mobile (M) screens work
 | Live queue (M) | `/queue` | O R D | Columns: booked, checked in, with doctor, completed, no-show; one-tap moves; announce delay. Stale data warning if live updates drop |
 | Calendar (M day) | `/calendar` | O R D | Day/week, doctor and branch filters; leave and holidays shaded |
 | New booking (M) | `/book` | O R | Patient search or new, doctor, date, slot, walk-in toggle. "Slot just taken", session full |
-| Appointment | drawer | O R D | Details, history, payments, reschedule, cancel |
+| Appointment | `/appointments/{id}` | O R D | Details, history, payments, reschedule, cancel |
 | Patients (M) | `/patients` | O R D | Search, export. No results |
 | Patient | `/patients/{id}` | O R D | Family, visits, consents, follow-ups, data requests |
 | Merge duplicates | `/patients/merge` | O R | Side by side, preview, confirm; cannot be undone |

@@ -1,22 +1,32 @@
 # Progress
 
-**Next step:** you verify Phase 2. Then Phase 3 (dashboard booking and queue).
+**Next step:** you verify Phase 3. Then Phase 4 (WhatsApp).
 
 ## Phases
 - [x] **0 Docs** (approved 2026-12-16)
 - [x] **1 Setup, login, clinics, roles** (built 2026-12-16): scaffold, lint and tests, local Supabase, tenancy tables and RLS, sign-in, invite and reset links, role guards, clinic create/suspend, staff, audit log, Sentry wiring
+- [x] **3 Dashboard booking and queue** (built 2026-12-16): patients and consent, phone and walk-in booking, reschedule, cancel, calendar, live queue, delay, merge, CSV export
+- [ ] **4 WhatsApp**
+- [ ] **5 Reminders and inbox**
+- [ ] **6 Payments**
+- [ ] **7 Reports and platform admin**
+- [ ] **8 Launch**
 
-## Verify Phase 2
-1. With Docker Desktop open: `npx supabase start`, `npm test` (70 tests), `npm run test:e2e` (6 tests).
-2. `npm run dev`; sign in as a clinic owner and open **Setup**.
-3. Add a branch, a service, a doctor, then weekly hours under **Schedules**.
-4. Use **Check a date** to see the slots. Add leave for that day and see them disappear.
-5. Add token-mode hours on another day and check that day shows one queue.
+## Verify Phase 3
+1. With Docker Desktop open: `npx supabase start`, `npx supabase migration up`, `npm test`, `npm run test:e2e` (stop `npm run dev` first; both use port 3000).
+2. `npm run dev`; sign in as an owner or receptionist of a clinic that has finished **Setup**.
+3. Open **Queue** in one window. In another, **Book**: add a patient, tick **Walk-in**, pick a time (needs hours today).
+4. The first window shows them under **Checked in** within 5 seconds. Call in, then complete.
+5. Book a later day, then open the appointment and **Reschedule** it, then cancel it.
+6. In **Patients**: search, add the same person twice and merge them, download the CSV.
 
-## Left open for Phase 3
-- Turning off a doctor or branch does not yet list the bookings it affects (removing hours and adding leave do). Test these warnings with real bookings.
+## Left open
 - Hours are changed by removing and adding them again.
-- Reschedule and cancel functions, and patient consent, come with the booking screens.
+- Announced delays are saved and shown; patients are told in Phase 5.
+- The clinic's cancel and reschedule cutoff applies to patients only, so it is built with the bot in Phase 4.
+- Follow-ups and data requests on the patient page come with Phases 5 and 8.
+
+
 ## Decisions
 | Date | Decision | Why |
 |---|---|---|
@@ -47,6 +57,12 @@
 | 2026-12-16 | One booking at a time per doctor (advisory lock) on top of the constraint | Racing requests queue instead of deadlocking |
 | 2026-12-16 | Leave during part of a token sitting does not close the queue | A token has no fixed time |
 | 2026-12-16 | Setup tables are edited directly under row-level security, with audit triggers | Plain forms; replaces "all writes through functions" for setup only |
+| 2026-12-16 | Live queue: the database sends an empty "changed" signal on a private per-clinic channel; screens reload through row-level security | No patient data on the channel; doctor and branch limits cannot be bypassed |
+| 2026-12-16 | If the live connection drops, screens poll every 15 seconds and say so | Stale lists must be visible |
+| 2026-12-16 | Walk-ins are checked in as they are booked, today only | They are already at the desk |
+| 2026-12-16 | Reschedule makes a new appointment and marks the old one, in one transaction | History is kept; the old place is never lost on failure |
+| 2026-12-16 | Consent is one row per grant or withdrawal; changing a phone number withdraws opt-ins | Permission was given for the old number |
+| 2026-12-16 | An appointment is its own page, not a drawer | Works on phones and can be linked |
 
 ## To confirm with you
 1. **Razorpay:** Razorpay says Technology Partners must use OAuth rather than collect merchants' keys. Plan: pasted keys (encrypted) for the pilot, apply for partner OAuth before wider rollout.
