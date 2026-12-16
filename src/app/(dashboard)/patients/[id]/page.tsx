@@ -87,7 +87,7 @@ export default async function PatientPage({ params }: PageProps<"/patients/[id]"
       </div>
 
       {family.data.length > 0 && (
-        <section className="glass p-4">
+        <section className="surface p-4">
           <h2 className="mb-2 text-base font-bold">On the same number</h2>
           <ul className="text-sm">
             {family.data.map((f) => (
@@ -102,7 +102,7 @@ export default async function PatientPage({ params }: PageProps<"/patients/[id]"
         </section>
       )}
 
-      <section className="glass p-4">
+      <section className="surface p-4">
         <h2 className="mb-2 text-base font-bold">Visits</h2>
         {visits.data.length === 0 && <p className="text-sm">No visits yet.</p>}
         <ul className="divide-y text-sm">
@@ -117,7 +117,7 @@ export default async function PatientPage({ params }: PageProps<"/patients/[id]"
         </ul>
       </section>
 
-      <section className="glass p-4">
+      <section className="surface p-4">
         <h2 className="mb-2 text-base font-bold">WhatsApp consent</h2>
         {PURPOSES.map(([purpose, label]) => {
           const granted = consents.data.find((c) => c.purpose === purpose)?.granted ?? false;
@@ -152,7 +152,7 @@ export default async function PatientPage({ params }: PageProps<"/patients/[id]"
       </section>
 
       {doctors.data.length > 0 && (
-        <section className="glass p-4">
+        <section className="surface p-4">
           <h2 className="mb-2 text-base font-bold">Follow-up reminder</h2>
           <ActionForm action={scheduleFollowUp} submit="Schedule reminder" reset>
             <input type="hidden" name="patientId" value={id} />
@@ -172,7 +172,7 @@ export default async function PatientPage({ params }: PageProps<"/patients/[id]"
       )}
 
       {desk && (
-        <details className="glass p-4">
+        <details className="surface p-4">
           <summary className="cursor-pointer font-medium">Edit details</summary>
           <p className="my-2 text-sm text-muted-foreground">
             A new number applies to everyone on the old one, and message consent must be asked again.

@@ -46,7 +46,7 @@ export default async function ServicesPage() {
       <h1 className="text-2xl font-bold tracking-tight">Services and fees</h1>
       {services.length === 0 && <p>No services yet.</p>}
       {services.map((service) => (
-        <details key={service.id} className="glass p-4">
+        <details key={service.id} className="surface p-4">
           <summary className="cursor-pointer font-medium">
             {service.name_en}, {formatRupees(service.fee_paise)} {!service.active && "(inactive)"}
           </summary>
@@ -55,7 +55,7 @@ export default async function ServicesPage() {
           </div>
         </details>
       ))}
-      <section className="glass p-4">
+      <section className="surface p-4">
         <h2 className="mb-3 text-base font-bold">Add a service</h2>
         <ServiceForm />
       </section>

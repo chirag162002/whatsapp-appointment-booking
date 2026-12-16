@@ -43,7 +43,7 @@ export default async function InboxPage({ searchParams }: PageProps<"/inbox">) {
           </Link>
         ))}
       </nav>
-      {data.length === 0 && <p className="glass p-4 text-sm">No chats here.</p>}
+      {data.length === 0 && <p className="surface p-4 text-sm">No chats here.</p>}
       <ul className="divide-y">
         {data.map((c) => (
           <li key={c.id}>

@@ -58,7 +58,7 @@ export default async function PaymentSetupPage({ searchParams }: PageProps<"/set
         <p className="text-sm">Razorpay is not connected.</p>
       )}
 
-      <ActionForm key={clinic.data.pay_mode} action={savePayMode} submit="Save" className="glass flex flex-col gap-3 p-4">
+      <ActionForm key={clinic.data.pay_mode} action={savePayMode} submit="Save" className="surface flex flex-col gap-3 p-4">
         <fieldset className="flex flex-col gap-1 text-sm">
           <legend className="mb-1 font-medium">When patients book by chat</legend>
           {MODES.map(([value, label]) => (
@@ -70,7 +70,7 @@ export default async function PaymentSetupPage({ searchParams }: PageProps<"/set
         </fieldset>
       </ActionForm>
 
-      <form action="/api/payments/keys" method="post" className="glass flex flex-col gap-3 p-4">
+      <form action="/api/payments/keys" method="post" className="surface flex flex-col gap-3 p-4">
         <h2 className="text-base font-bold">{a ? "Replace keys" : "Connect Razorpay"}</h2>
         <p className="text-sm text-muted-foreground">
           Keys are encrypted and never shown again. Choose the webhook secret yourself and enter the same one in

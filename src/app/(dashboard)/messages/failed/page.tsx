@@ -56,7 +56,7 @@ export default async function FailedPage() {
       <h1 className="text-2xl font-bold tracking-tight">Messages that did not arrive</h1>
       <LiveRefresh clinicId={clinic} />
 
-      <section aria-label="Phone these patients" className="glass p-4">
+      <section aria-label="Phone these patients" className="surface p-4">
         <h2 className="text-base font-bold">Phone these patients</h2>
         {notices.data.length === 0 && <p className="text-sm">No one.</p>}
         <ul className="divide-y text-sm">
@@ -77,7 +77,7 @@ export default async function FailedPage() {
         </ul>
       </section>
 
-      <section aria-label="Failed sends" className="glass p-4">
+      <section aria-label="Failed sends" className="surface p-4">
         <h2 className="text-base font-bold">Failed sends</h2>
         {messages.data.length === 0 && <p className="text-sm">None.</p>}
         <ul className="divide-y text-sm">

@@ -26,7 +26,7 @@ export default async function FollowUpsPage() {
     <div className="flex max-w-3xl flex-col gap-3">
       <h1 className="text-2xl font-bold tracking-tight">Follow-ups</h1>
       <p className="text-sm text-muted-foreground">Add one from a patient&apos;s page.</p>
-      {data.length === 0 && <p className="glass p-4 text-sm">No follow-ups yet.</p>}
+      {data.length === 0 && <p className="surface p-4 text-sm">No follow-ups yet.</p>}
       <ul className="divide-y text-sm">
         {data.map((f) => (
           <li key={f.id} className="flex flex-wrap items-center justify-between gap-2 py-2">

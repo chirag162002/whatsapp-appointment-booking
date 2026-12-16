@@ -39,7 +39,7 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
       </ul>
       {patients.length === 50 && <p className="text-sm">Showing 50. Search to narrow down.</p>}
       {desk && (
-        <details className="glass p-4">
+        <details className="surface p-4">
           <summary className="cursor-pointer font-medium">Add a patient</summary>
           <div className="mt-3">
             <PatientForm next="profile" />

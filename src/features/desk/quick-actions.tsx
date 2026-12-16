@@ -48,7 +48,7 @@ export function UndoProvider({ children }: { children: ReactNode }) {
         {notice && (
           <div
             key={notice.key}
-            className="glass-overlay pointer-events-auto flex items-center gap-3 rounded-lg py-2 pr-2 pl-4 text-sm animate-in fade-in-0 slide-in-from-bottom-2"
+            className="surface-overlay pointer-events-auto flex items-center gap-3 rounded-lg py-2 pr-2 pl-4 text-sm animate-in fade-in-0 slide-in-from-bottom-2"
           >
             <span>{notice.text}</span>
             {notice.undoId && (

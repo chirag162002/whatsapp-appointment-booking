@@ -21,9 +21,9 @@ const none = "py-10 text-center text-sm text-muted-foreground";
 export function PatientList({ lists }: { lists: Lists }) {
   const [tab, setTab] = useState<keyof Lists>("Today");
   return (
-    <section aria-label="Patient list" className="glass p-4">
+    <section aria-label="Patient list" className="surface p-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-bold">Patient list</h2>
+        <h2 className="text-base font-bold">Patient list</h2>
         <Link href="/patients" className={more}>
           View all <ArrowRight aria-hidden className="size-4" />
         </Link>
@@ -35,7 +35,7 @@ export function PatientList({ lists }: { lists: Lists }) {
             type="button"
             aria-pressed={tab === t}
             onClick={() => setTab(t)}
-            className="min-h-8 rounded-[8px] px-3 text-[13px] aria-pressed:bg-blue-soft aria-pressed:font-semibold aria-pressed:text-booked max-md:min-h-11"
+            className="min-h-8 rounded-sm px-3 text-[13px] aria-pressed:bg-blue-soft aria-pressed:font-semibold aria-pressed:text-booked max-md:min-h-11"
           >
             {t}
           </button>
@@ -56,7 +56,7 @@ export function PatientList({ lists }: { lists: Lists }) {
                   <span className="block truncate text-xs text-muted-foreground">{p.detail}</span>
                 </span>
                 {p.status === "due" ? (
-                  <span className="rounded-[8px] bg-violet-soft px-2 py-1 text-xs font-semibold whitespace-nowrap text-with-doctor">
+                  <span className="rounded-sm bg-violet-soft px-2 py-1 text-xs font-semibold whitespace-nowrap text-with-doctor">
                     Follow-up due
                   </span>
                 ) : (
@@ -117,14 +117,14 @@ export function RevenueTrend({ weeks }: { weeks: Week[] | null }) {
   const points = weeks?.slice(-count) ?? [];
   const total = points.reduce((sum, p) => sum + p.paise, 0);
   return (
-    <section aria-label="Revenue trend" className="glass p-4">
+    <section aria-label="Revenue trend" className="surface p-4">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-lg font-bold">Revenue trend</h2>
+        <h2 className="text-base font-bold">Revenue trend</h2>
         <select
           aria-label="Period"
           value={count}
           onChange={(e) => setCount(Number(e.target.value))}
-          className="h-9 rounded-[10px] border border-border bg-field px-2 text-[13px]"
+          className="h-9 rounded-md border border-border bg-field px-2 text-[13px]"
         >
           <option value={8}>Last 8 weeks</option>
           <option value={4}>Last 4 weeks</option>
@@ -136,8 +136,8 @@ export function RevenueTrend({ weeks }: { weeks: Week[] | null }) {
         <p className={none}>No payments recorded in this period.</p>
       ) : (
         <>
-          <p className="mt-1 mb-2 text-[26px] font-bold tracking-tight">{formatPaise(total)}</p>
-          <div className="rounded-[10px] bg-field p-2">
+          <p className="mt-1 mb-2 text-2xl font-bold tracking-tight">{formatPaise(total)}</p>
+          <div className="rounded-md bg-field p-2">
             <Chart points={points} />
           </div>
         </>
@@ -150,9 +150,9 @@ export type DoctorDay = { id: string; name: string; waiting: number; booked: num
 
 export function Doctors({ doctors }: { doctors: DoctorDay[] }) {
   return (
-    <section aria-label="Doctors today" className="glass p-4 md:col-span-2 wide:col-span-1">
+    <section aria-label="Doctors today" className="surface p-4 md:col-span-2 wide:col-span-1">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-bold">Doctors today</h2>
+        <h2 className="text-base font-bold">Doctors today</h2>
         <Link href="/queue" className={more}>
           Queue <ArrowRight aria-hidden className="size-4" />
         </Link>
@@ -160,7 +160,7 @@ export function Doctors({ doctors }: { doctors: DoctorDay[] }) {
       {doctors.length === 0 && <p className={none}>No appointments today.</p>}
       <ul className="mt-3 grid gap-2.5">
         {doctors.map((d) => (
-          <li key={d.id} className="flex items-center justify-between gap-2 rounded-[10px] bg-blue-soft px-3 py-3 text-[13px]">
+          <li key={d.id} className="flex items-center justify-between gap-2 rounded-md border border-border px-3 py-2.5 text-[13px]">
             <span className="min-w-0">
               <span className="block truncate font-bold">{d.name}</span>
               {d.waiting} waiting, {d.booked} still to arrive

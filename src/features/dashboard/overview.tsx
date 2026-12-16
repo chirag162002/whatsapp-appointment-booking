@@ -1,23 +1,19 @@
-// Welcome banner and the four stat cards.
-import { ArrowDown, ArrowUp, CalendarDays, IndianRupee, UserX, Users, type LucideIcon } from "lucide-react";
+// Page header and the week's four figures.
+import { ArrowDown, ArrowUp } from "lucide-react";
 import type { ReactNode } from "react";
-import { Placeholder } from "@/components/shell";
 
-export function Banner({ clinic, date, children }: { clinic: string; date: string; children?: ReactNode }) {
+export function PageHeader({ sub, live, action }: { sub: string; live: ReactNode; action?: ReactNode }) {
   return (
-    <section aria-label="Welcome" className="glass relative overflow-hidden">
-      <Placeholder
-        label="Photo to add: a doctor with a patient (licensed)"
-        className="absolute inset-y-0 right-0 w-2/5 bg-linear-to-l from-blue-soft to-transparent text-muted-foreground max-sm:hidden"
-      />
-      <div className="relative flex min-h-32 flex-col justify-center px-6 py-6 wide:min-h-44 wide:px-9">
-        <h1 className="text-2xl font-bold tracking-tight sm:max-w-[58%] wide:text-[36px] wide:leading-tight">
-          Welcome to {clinic}
-        </h1>
-        <p className="mt-2 text-[15px] text-muted-foreground wide:text-lg">{date}</p>
-        {children}
+    <header className="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
+        <div className="flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">
+          <p>{sub}</p>
+          {live}
+        </div>
       </div>
-    </section>
+      {action}
+    </header>
   );
 }
 
@@ -41,33 +37,28 @@ function Change({ now, before, good }: { now: number; before: number; good: "up"
   );
 }
 
-type Stat = { label: string; icon: LucideIcon; value: string; pair?: Pair; good?: "up" | "down" };
+type Stat = { label: string; value: string; pair?: Pair; good?: "up" | "down" };
 
 export function Stats(props: { appointments: Pair; patients: Pair; noShows: Pair; revenue: { value: string; pair: Pair } | null }) {
   const stats: Stat[] = [
-    { label: "Appointments this week", icon: CalendarDays, value: props.appointments[0].toLocaleString("en-IN"), pair: props.appointments },
-    { label: "Patients", icon: Users, value: props.patients[0].toLocaleString("en-IN"), pair: props.patients },
-    { label: "Revenue this week", icon: IndianRupee, value: props.revenue?.value ?? "", pair: props.revenue?.pair },
-    { label: "No-shows this week", icon: UserX, value: String(props.noShows[0]), pair: props.noShows, good: "down" },
+    { label: "Appointments this week", value: props.appointments[0].toLocaleString("en-IN"), pair: props.appointments },
+    { label: "Patients", value: props.patients[0].toLocaleString("en-IN"), pair: props.patients },
+    { label: "Revenue this week", value: props.revenue?.value ?? "", pair: props.revenue?.pair },
+    { label: "No-shows this week", value: String(props.noShows[0]), pair: props.noShows, good: "down" },
   ];
   return (
-    <ul aria-label="This week" className="grid grid-cols-2 gap-3 wide:grid-cols-4 wide:gap-4">
+    <ul aria-label="This week" className="surface grid grid-cols-2 divide-border wide:grid-cols-4 wide:divide-x">
       {stats.map((s) => (
-        <li key={s.label} className="glass flex items-start gap-3 p-4 wide:gap-4 wide:p-5">
-          <span className="grid size-12 shrink-0 place-items-center rounded-[12px] bg-blue-soft text-booked max-sm:hidden wide:size-14">
-            <s.icon aria-hidden className="size-6" />
-          </span>
-          <div className="min-w-0">
-            <p className="text-[13px] font-semibold wide:text-sm">{s.label}</p>
-            {s.pair ? (
-              <>
-                <p className="text-[26px] leading-tight font-bold tracking-tight wide:text-[32px]">{s.value}</p>
-                <Change now={s.pair[0]} before={s.pair[1]} good={s.good ?? "up"} />
-              </>
-            ) : (
-              <p className="mt-1 text-[13px] text-muted-foreground">No permission. Ask your clinic owner.</p>
-            )}
-          </div>
+        <li key={s.label} className="px-4 py-3">
+          <p className="text-[13px] text-muted-foreground">{s.label}</p>
+          {s.pair ? (
+            <>
+              <p className="text-2xl font-bold tracking-tight">{s.value}</p>
+              <Change now={s.pair[0]} before={s.pair[1]} good={s.good ?? "up"} />
+            </>
+          ) : (
+            <p className="mt-1 text-[13px] text-muted-foreground">No permission. Ask your clinic owner.</p>
+          )}
         </li>
       ))}
     </ul>

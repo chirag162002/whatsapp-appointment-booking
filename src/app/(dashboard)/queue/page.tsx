@@ -66,7 +66,7 @@ export default async function QueuePage({ searchParams }: PageProps<"/queue">) {
               </h2>
               <ul className="flex flex-col gap-2">
                 {column.map((r) => (
-                  <li key={r.id} className="glass flex flex-col gap-2 p-3 text-sm">
+                  <li key={r.id} className="surface flex flex-col gap-2 p-3 text-sm">
                     <div>
                       <Link href={`/appointments/${r.id}`} className="font-medium underline">
                         {r.patients.name}

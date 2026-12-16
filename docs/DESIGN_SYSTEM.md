@@ -1,15 +1,15 @@
 # Design system (dashboard and platform admin)
 
-The approved reference layout ([design-reference.webp](design-reference.webp)), used on every dashboard and platform screen.
+The layout follows the reference picture ([design-reference.webp](design-reference.webp)). The owner found the glass finish unprofessional and slow, and chose plain solid panels with the navy sidebar.
 
 The public website has its own rules (the design-taste-frontend skill). Nothing here applies to it.
 
 **For:** a receptionist on an ordinary laptop all day, often interrupted, and a doctor checking the queue on a phone. Speed and clarity come before decoration.
 
-## Look: frosted glass, kept readable
-- A very pale blue page with soft blue shapes behind, for the glass to blur. A dark navy version follows the system or the theme button.
-- Glass: top bar, stat cards, panels, forms, dialogs, menus. The sidebar is translucent navy. The calendar grid, lists, tables and fields sit on solid surfaces.
-- With "reduce transparency" set, or no `backdrop-filter`, surfaces become solid.
+## Look: solid and quiet
+- Flat light grey page, white panels with a 1px border. No blur, gradients or decorative shapes. A dark version follows the system or the theme button.
+- Solid navy sidebar. Shadows only on overlays.
+- No decorative banner or photo boxes: a page starts with its title.
 
 ## Colour
 Tokens are in `src/app/globals.css`; each holds a light and a dark value.
@@ -18,7 +18,7 @@ Tokens are in `src/app/globals.css`; each holds a light and a dark value.
 |---|---|
 | `foreground` | Navy `#0B2554` text |
 | `primary` | `#0B5CD5`. Actions and selection only (dark theme: `#7FB0FF` with dark text) |
-| `card`, `popover`, `field` | Glass surface, overlays, solid surfaces |
+| `card`, `popover`, `field` | Panels, overlays, fields |
 | `blue-soft`, `green-soft`, `violet-soft` | Calendar blocks, icon tiles, tags |
 | `destructive` | Destructive actions and errors |
 
@@ -49,8 +49,7 @@ Inter (English) and Noto Sans Devanagari (Hindi), self-hosted by Next.js. Tabula
 
 ## Space and shape
 - 4px grid. Panels pad 16px; rows 10 to 12px.
-- Radius: 14px panels, 10px controls, 8px badges.
-- Soft blue-tinted shadows.
+- Radius: 8px panels, 6px controls, 4px tags.
 
 ## Icons
 Lucide. 16px in buttons and rows, 20px in navigation.
@@ -63,7 +62,7 @@ Lucide. 16px in buttons and rows, 20px in navigation.
 |---|---|
 | Button | 36px high, 44px on phones. One primary per area |
 | Status badge | Dot and label |
-| Panel | Glass, title row, list of rows. Never a panel inside a panel |
+| Panel | `surface`: title row, list of rows. Never a panel inside a panel |
 | Shell | `components/shell.tsx`: sidebar, top bar (clinic, search, theme, notifications, account), bottom bar on phones |
 | Row | Time or token, name, detail, status, one next action |
 | Undo bar | After a status change; 10 seconds |

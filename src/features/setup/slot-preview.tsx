@@ -33,7 +33,7 @@ export async function SlotPreview({ doctorId, branches, branchId, date }: Props)
   if (error) throw error;
 
   return (
-    <section className="glass p-4">
+    <section className="surface p-4">
       <h2 className="mb-3 text-base font-bold">Check a date</h2>
       <form key={`${doctorId}${branch.id}${day}`} className="mb-3 flex flex-wrap items-end gap-2">
         <input type="hidden" name="doctor" value={doctorId} />

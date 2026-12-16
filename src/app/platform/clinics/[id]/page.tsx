@@ -50,7 +50,7 @@ export default async function ClinicPage({
           WhatsApp connected. The clinic owner can see the number and templates under WhatsApp.
         </p>
       )}
-      <details className="glass p-4">
+      <details className="surface p-4">
         <summary className="cursor-pointer font-medium">Connect WhatsApp by hand</summary>
         <p className="my-2 text-sm text-muted-foreground">
           For testing on our own Meta account, before app review. The token is encrypted and never

@@ -8,7 +8,7 @@ test("staff answer a chat, cancel a visit, set a follow-up and send news", async
   await page.getByLabel("Email").fill(await readyClinic());
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("heading", { name: /^Welcome/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Dashboard", exact: true })).toBeVisible();
 
   // A patient books by chat.
   await page.goto("/dev/simulator");

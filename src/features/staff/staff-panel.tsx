@@ -17,7 +17,7 @@ export async function StaffPanel({ clinicId }: { clinicId: string }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="glass p-4">
+      <section className="surface p-4">
         <h2 className="mb-3 text-base font-bold">Add a staff member</h2>
         <ActionForm action={inviteMember} submit="Add and get link" reset>
           <input type="hidden" name="clinicId" value={clinicId} />
@@ -30,7 +30,7 @@ export async function StaffPanel({ clinicId }: { clinicId: string }) {
       {members.length === 0 && <p>No staff yet. Add the clinic owner first.</p>}
       <ul className="flex flex-col gap-3">
         {members.map((member) => (
-          <li key={member.id} className="glass p-4">
+          <li key={member.id} className="surface p-4">
             <p className="font-medium">{member.profiles.name || member.profiles.email}</p>
             <p className="text-sm text-muted-foreground">{member.profiles.email}</p>
             <ActionForm

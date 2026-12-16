@@ -51,7 +51,7 @@ test("platform admin bills a clinic and checks usage and health; the owner reads
 
   const owner = await (await browser.newContext({ viewport: page.viewportSize() })).newPage();
   await signIn(owner, clinic.email);
-  await expect(owner.getByRole("heading", { name: /^Welcome/ })).toBeVisible();
+  await expect(owner.getByRole("heading", { name: "Dashboard", exact: true })).toBeVisible();
   await owner.goto("/reports");
   await expect(owner.getByRole("region", { name: "Visits" })).toContainText("Bookings");
   await expect(owner.getByRole("region", { name: "Money" })).toContainText("₹0.00");

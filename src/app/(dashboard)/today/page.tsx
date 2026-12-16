@@ -85,7 +85,7 @@ export default async function TodayPage() {
                 {list(next, "No more bookings to arrive.")}
               </Panel>
               {done.length > 0 && (
-                <details className="glass rounded-lg">
+                <details className="surface rounded-lg">
                   <summary className="cursor-pointer px-4 py-2.5 text-sm font-semibold max-md:min-h-11">
                     Done today <span className="font-normal text-muted-foreground">{done.length}</span>
                   </summary>

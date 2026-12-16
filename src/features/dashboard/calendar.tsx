@@ -18,8 +18,8 @@ function Block({ visit, selected, onPick }: Pick & { visit: Visit }) {
       onClick={() => onPick(visit)}
       aria-pressed={on}
       aria-label={`${visit.patients.name}, ${visit.services.name_en}, ${formatTime(visit.start_at)}`}
-      className={`block min-h-11 w-full rounded-[8px] px-1.5 py-1 text-left text-xs leading-tight transition hover:-translate-y-px hover:shadow-md wide:px-2 wide:text-[13px] ${
-        on ? "bg-primary text-primary-foreground shadow-md" : toneOf(visit.services.name_en)
+      className={`block w-full rounded-sm px-1.5 py-0.5 text-left text-xs leading-tight hover:brightness-95 max-md:min-h-11 ${
+        on ? "bg-primary text-primary-foreground" : toneOf(visit.services.name_en)
       }`}
     >
       <span className="block truncate font-semibold">{visit.patients.name}</span>
@@ -31,7 +31,7 @@ function Block({ visit, selected, onPick }: Pick & { visit: Visit }) {
 /** One column for a day, seven for a week. Hours stretch to fit what is booked. */
 function TimeGrid({ days, visits, today, ...pick }: Pick & Data & { days: string[] }) {
   const hours = visits.map((v) => istHour(v.start_at));
-  const first = Math.min(9, ...hours);
+  const first = hours.length ? Math.min(...hours) : 9;
   const last = Math.max(17, ...hours);
   return (
     <div className="max-h-[36rem] overflow-auto">
@@ -54,7 +54,7 @@ function TimeGrid({ days, visits, today, ...pick }: Pick & Data & { days: string
         </thead>
         <tbody>
           {Array.from({ length: last - first + 1 }, (_, i) => first + i).map((hour) => (
-            <tr key={hour} className="h-[56px]">
+            <tr key={hour} className="h-12">
               <th scope="row" className="border border-border px-1.5 text-right text-xs font-medium whitespace-nowrap text-muted-foreground">
                 {hourLabel(hour)}
               </th>
@@ -96,7 +96,7 @@ function Month({ days, visits, today, month }: Data & { days: string[]; month: s
             } ${d === today ? "bg-blue-soft font-bold" : ""}`}
           >
             {dayParts(d).date}
-            {count > 0 && <span className="mt-1 block truncate rounded-[6px] bg-blue-soft px-1.5 py-0.5 text-booked">{count}</span>}
+            {count > 0 && <span className="mt-1 block truncate rounded-sm bg-blue-soft px-1.5 py-0.5 text-booked">{count}</span>}
           </Link>
         );
       })}
@@ -126,8 +126,8 @@ export function Calendar({ view, date, days, visits, today, canBook, ...pick }: 
   const shown = visits.filter((v) => days.includes(istDate(v.start_at)));
 
   return (
-    <section aria-label="Appointments calendar" className="glass min-w-0 p-4">
-      <h2 className="text-xl font-bold">{TITLE[view]} appointments</h2>
+    <section aria-label="Appointments calendar" className="surface min-w-0 p-4">
+      <h2 className="text-base font-bold">{TITLE[view]} appointments</h2>
       <div className="my-3 flex flex-wrap items-center gap-2">
         <Link href={href(view, step(-1))} scroll={false} className={arrow} aria-label="Previous">
           <ChevronLeft aria-hidden />
@@ -138,14 +138,14 @@ export function Calendar({ view, date, days, visits, today, canBook, ...pick }: 
         <Link href={href(view, step(1))} scroll={false} className={arrow} aria-label="Next">
           <ChevronRight aria-hidden />
         </Link>
-        <div role="group" aria-label="View" className="flex rounded-[10px] border border-border bg-field p-0.5 min-[900px]:ml-auto">
+        <div role="group" aria-label="View" className="flex rounded-md border border-border bg-field p-0.5 min-[900px]:ml-auto">
           {(["day", "week", "month"] as const).map((v) => (
             <Link
               key={v}
               href={href(v, date)}
               scroll={false}
               aria-current={view === v ? "true" : undefined}
-              className="flex min-h-8 items-center rounded-[8px] px-3 text-[13px] font-medium capitalize aria-[current]:bg-primary aria-[current]:text-primary-foreground max-md:min-h-10"
+              className="flex min-h-8 items-center rounded-sm px-3 text-[13px] font-medium capitalize aria-[current]:bg-primary aria-[current]:text-primary-foreground max-md:min-h-10"
             >
               {v}
             </Link>
@@ -158,7 +158,7 @@ export function Calendar({ view, date, days, visits, today, canBook, ...pick }: 
           </Link>
         )}
       </div>
-      <div className="overflow-hidden rounded-[10px] bg-field">
+      <div className="overflow-hidden rounded-md bg-field">
         {view === "month" ? (
           <Month days={days} visits={visits} today={today} month={date.slice(0, 7)} />
         ) : shown.length === 0 ? (

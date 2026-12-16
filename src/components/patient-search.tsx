@@ -75,7 +75,7 @@ export function PatientSearch({ find = findPatients, onPick, label = "Search pat
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-30 bg-black/30" />
-        <Dialog.Popup className="glass-overlay fixed top-16 left-1/2 z-40 w-[min(34rem,calc(100vw-1.5rem))] -translate-x-1/2 rounded-lg p-2 outline-none data-open:animate-in data-open:fade-in-0">
+        <Dialog.Popup className="surface-overlay fixed top-16 left-1/2 z-40 w-[min(34rem,calc(100vw-1.5rem))] -translate-x-1/2 rounded-lg p-2 outline-none data-open:animate-in data-open:fade-in-0">
           <Dialog.Title className="sr-only">Search patients</Dialog.Title>
           <input
             autoFocus

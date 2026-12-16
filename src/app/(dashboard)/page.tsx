@@ -2,7 +2,7 @@ import { z } from "zod";
 import { DashboardCalendar } from "@/features/dashboard/dashboard";
 import { formatPaise } from "@/features/dashboard/format";
 import { Doctors, PatientList, RevenueTrend, type DoctorDay } from "@/features/dashboard/lower";
-import { Banner, Stats } from "@/features/dashboard/overview";
+import { PageHeader, Stats } from "@/features/dashboard/overview";
 import { daysShown, listVisits, patientLists, weeklyRevenue, weekStats, type Visit } from "@/features/dashboard/queries";
 import { LiveRefresh } from "@/features/desk/live-refresh";
 import { WaitingForStaff } from "@/features/desk/waiting";
@@ -52,9 +52,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
 
   return (
     <>
-      <Banner clinic={membership.clinics.name} date={longDate()}>
-        <LiveRefresh clinicId={clinic} />
-      </Banner>
+      <PageHeader sub={`${membership.clinics.name}, ${longDate()}`} live={<LiveRefresh clinicId={clinic} />} />
       {money && <WaitingForStaff clinicId={clinic} />}
       <Stats {...stats} revenue={revenue} />
       <DashboardCalendar

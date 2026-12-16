@@ -51,14 +51,14 @@ export function DashboardCalendar({ view: chosen, date, today, visits, days, rol
         }}
       />
       {wide && visit && (
-        <aside aria-label="Selected appointment" className="glass self-start">
+        <aside aria-label="Selected appointment" className="surface self-start">
           {panel}
         </aside>
       )}
       <Dialog.Root open={!wide && drawer && !!visit} onOpenChange={setDrawer}>
         <Dialog.Portal>
           <Dialog.Backdrop className="fixed inset-0 z-30 bg-[#0b2554]/35" />
-          <Dialog.Popup className="glass-overlay fixed inset-y-0 right-0 z-40 w-[min(22rem,100vw)] overflow-y-auto outline-none data-open:animate-in data-open:slide-in-from-right">
+          <Dialog.Popup className="surface-overlay fixed inset-y-0 right-0 z-40 w-[min(22rem,100vw)] overflow-y-auto outline-none data-open:animate-in data-open:slide-in-from-right">
             <Dialog.Title className="sr-only">Selected appointment</Dialog.Title>
             {panel}
           </Dialog.Popup>

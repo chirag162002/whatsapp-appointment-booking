@@ -76,7 +76,7 @@ export function Simulator({ clinic }: { clinic: string }) {
           Load chat
         </Button>
       </div>
-      <ol aria-label="Chat" className="flex flex-col gap-2 glass p-3 text-sm">
+      <ol aria-label="Chat" className="flex flex-col gap-2 surface p-3 text-sm">
         {messages.length === 0 && <li className="text-muted-foreground">Say hi to begin.</li>}
         {messages.map((m) => (
           <li key={m.id} className={m.direction === "in" ? "self-end" : "self-start"}>

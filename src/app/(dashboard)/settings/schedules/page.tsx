@@ -102,7 +102,7 @@ export default async function SchedulesPage({
         </ul>
       </section>
 
-      <section className="glass p-4">
+      <section className="surface p-4">
         <h2 className="mb-2 text-base font-bold">Add hours</h2>
         <p className="mb-3 text-sm text-muted-foreground">
           For a lunch break, add the morning and the afternoon separately.
@@ -148,7 +148,7 @@ export default async function SchedulesPage({
         </ActionForm>
       </section>
 
-      <section className="glass p-4">
+      <section className="surface p-4">
         <h2 className="mb-2 text-base font-bold">Leave and holidays</h2>
         {off.data.length === 0 && <p className="mb-3 text-sm">None coming up.</p>}
         <ul className="mb-3 divide-y text-sm">

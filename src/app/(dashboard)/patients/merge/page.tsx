@@ -71,7 +71,7 @@ export default async function MergePage({ searchParams }: PageProps<"/patients/m
               { title: "Keep", p: keep },
               { title: "Remove", p: drop },
             ].map(({ title, p }) => (
-              <div key={p.id} className="glass p-3 text-sm">
+              <div key={p.id} className="surface p-3 text-sm">
                 <h2 className="text-base font-bold">{title}</h2>
                 <p>{p.name}</p>
                 <p>{p.contacts.phone}</p>

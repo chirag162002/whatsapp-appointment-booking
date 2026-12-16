@@ -20,7 +20,7 @@ Roles: O owner, R receptionist, D doctor, A super admin. Mobile (M) screens work
 ## Clinic
 | Screen | Path | Roles | Contents and specific states |
 |---|---|---|---|
-| Dashboard | `/` | O R D | Welcome, patients asking for staff, four weekly figures (revenue hidden from doctors), day/week/month calendar, selected appointment (side panel, slides over under 1200px), patient list (today, follow-ups, at risk), revenue trend, doctors today |
+| Dashboard | `/` | O R D | Title, patients asking for staff, four weekly figures (revenue hidden from doctors), day/week/month calendar, selected appointment (side panel, slides over under 1200px), patient list (today, follow-ups, at risk), revenue trend, doctors today |
 | Today | `/today` | O R D | Now serving, waiting, next up, done; counts; each doctor's delay; patients asking for staff; one-click moves with undo. Empty: nothing booked |
 | Live queue (M) | `/queue` | O R D | Columns: booked, checked in, with doctor, completed, no-show; one-tap moves; announce delay. Stale data warning if live updates drop |
 | Calendar (M day) | `/calendar` | O R D | Day/week, doctor and branch filters; leave and holidays shaded |

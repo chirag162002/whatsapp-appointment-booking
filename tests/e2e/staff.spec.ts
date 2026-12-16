@@ -66,13 +66,13 @@ test("platform admin to owner to receptionist", async ({ page, browser }) => {
 
   const owner = await (await browser.newContext()).newPage();
   await acceptInvite(owner, ownerLink);
-  await expect(owner.getByRole("heading", { name: /^Welcome/ })).toBeVisible();
+  await expect(owner.getByRole("heading", { name: "Dashboard", exact: true })).toBeVisible();
   await owner.goto("/settings/staff");
   const receptionLink = await addStaff(owner, receptionEmail, "receptionist");
 
   const reception = await (await browser.newContext()).newPage();
   await acceptInvite(reception, receptionLink);
-  await expect(reception.getByRole("heading", { name: /^Welcome/ })).toBeVisible();
+  await expect(reception.getByRole("heading", { name: "Dashboard", exact: true })).toBeVisible();
   await expect(reception.getByRole("link", { name: "Staff" })).toHaveCount(0);
   await reception.goto("/settings/staff");
   await expect(reception).toHaveURL(/\/no-access$/);

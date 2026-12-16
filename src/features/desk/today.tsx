@@ -8,7 +8,7 @@ import { MoveButton } from "./quick-actions";
 
 export function Panel({ title, count, children }: { title: string; count?: number; children: ReactNode }) {
   return (
-    <section aria-label={title} className="glass rounded-lg">
+    <section aria-label={title} className="surface rounded-lg">
       <h2 className="flex items-center gap-2 border-b px-4 py-2.5 text-sm font-semibold">
         {title}
         {count !== undefined && <span className="font-normal text-muted-foreground">{count}</span>}

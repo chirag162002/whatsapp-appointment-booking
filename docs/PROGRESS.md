@@ -136,6 +136,11 @@ Still your call:
 
 To check: `npm run demo:data`, `npm run dev`, sign in as `owner@demo.example.test` (password in `scripts/demo-data.mjs`).
 
+## Restyle: solid look, and the lag
+The owner found the app laggy and the theme unprofessional, and chose solid panels with the navy sidebar. Blur, background shapes, the welcome banner and photo placeholders are gone; figures and calendar are more compact; the calendar starts at the first booked hour. This replaces the glass finish and photo notes above.
+
+Lag: measured on this computer, a page took 0.5 to 1.0 s on `npm run dev` and 0.07 to 0.3 s on `npm run build` then `npm start`. Judge speed on the built app.
+
 ## To confirm with you
 1. **Razorpay:** Razorpay says Technology Partners must use OAuth rather than collect merchants' keys. Plan: pasted keys (encrypted) for the pilot, apply for partner OAuth before wider rollout.
 2. **Marketing messages:** Meta says new accounts cannot send them through the Cloud API from 13 April 2027, and none can from 13 October 2027. Broadcasts must move to Meta's Marketing Messages API before then. Not built in Phase 7: it needs a real account to test. When?

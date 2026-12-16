@@ -43,7 +43,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/payment
           </Link>
         ))}
       </nav>
-      {data.length === 0 && <p className="glass p-4 text-sm">No payments here.</p>}
+      {data.length === 0 && <p className="surface p-4 text-sm">No payments here.</p>}
       <PaymentList payments={data as unknown as PaymentRow[]} canRefund={canRefund(membership)} />
     </div>
   );

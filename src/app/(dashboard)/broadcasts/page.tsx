@@ -50,7 +50,7 @@ export default async function BroadcastsPage() {
         The estimate uses published third-party rates with GST. Meta bills what it delivers.
       </p>
       {people > 0 ? (
-        <ActionForm action={sendBroadcast} submit="Send to everyone who agreed" reset className="glass flex flex-col gap-3 p-4">
+        <ActionForm action={sendBroadcast} submit="Send to everyone who agreed" reset className="surface flex flex-col gap-3 p-4">
           <textarea
             name="body"
             aria-label="Message"

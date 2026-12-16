@@ -21,13 +21,13 @@ test("an owner turns on two-step sign-in and handles a privacy request", async (
     if (await menu.isVisible()) await menu.click();
   };
   await signIn();
-  await expect(page.getByRole("heading", { name: /^Welcome/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Dashboard", exact: true })).toBeVisible();
 
   await openMenu();
   await page.getByText("Settings", { exact: true }).filter({ visible: true }).click();
   await page.getByRole("link", { name: "Two-step sign-in" }).click();
   const secret = await setUpSecondStep(page);
-  await expect(page.getByRole("heading", { name: /^Welcome/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Dashboard", exact: true })).toBeVisible();
 
   // Next time, the password is not enough.
   await page.getByRole("button", { name: "Your account" }).click();
@@ -40,7 +40,7 @@ test("an owner turns on two-step sign-in and handles a privacy request", async (
   await fitsTheScreen(page);
   await page.getByLabel("6-digit code").fill(totp(secret));
   await page.getByRole("button", { name: "Verify" }).click();
-  await expect(page.getByRole("heading", { name: /^Welcome/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Dashboard", exact: true })).toBeVisible();
 
   await page.goto("/patients");
   await page.getByText("Add a patient").click();

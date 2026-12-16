@@ -53,7 +53,7 @@ export function AppointmentPanel({ visit, role, onClose }: { visit: Visit; role:
       </p>
 
       <div className="mt-3 flex items-center gap-3 border-y border-border py-3">
-        <span className="grid size-16 shrink-0 place-items-center rounded-[12px] bg-blue-soft text-lg font-bold text-booked">
+        <span className="grid size-16 shrink-0 place-items-center rounded-lg bg-blue-soft text-base font-bold text-booked">
           {patient.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}
         </span>
         <div className="min-w-0">

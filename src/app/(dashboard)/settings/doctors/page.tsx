@@ -118,14 +118,14 @@ export default async function DoctorsPage() {
       <h1 className="text-2xl font-bold tracking-tight">Doctors</h1>
       {doctors.data.length === 0 && <p>No doctors yet.</p>}
       {doctors.data.map((doctor) => (
-        <details key={doctor.id} className="glass p-4">
+        <details key={doctor.id} className="surface p-4">
           <summary className="cursor-pointer font-medium">
             {doctor.display_name} {!doctor.active && "(inactive)"}
           </summary>
           <div className="mt-3">{form(doctor)}</div>
         </details>
       ))}
-      <section className="glass p-4">
+      <section className="surface p-4">
         <h2 className="mb-3 text-base font-bold">Add a doctor</h2>
         {form()}
       </section>

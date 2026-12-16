@@ -70,7 +70,7 @@ export default async function BookPage({ searchParams }: PageProps<"/book">) {
             </li>
           ))}
         </ul>
-        <section className="glass p-4">
+        <section className="surface p-4">
           <h2 className="mb-3 text-base font-bold">New patient</h2>
           <PatientForm next="book" />
         </section>

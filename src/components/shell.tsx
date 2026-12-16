@@ -4,7 +4,7 @@
 import { Dialog } from "@base-ui/react/dialog";
 import { Menu } from "@base-ui/react/menu";
 import {
-  Activity, BarChart3, Bell, Building2, CalendarDays, CalendarPlus, ChevronDown, CreditCard, Home, ImageIcon,
+  Activity, BarChart3, Bell, Building2, CalendarDays, CalendarPlus, ChevronDown, CreditCard, Home,
   KeyRound, MoreHorizontal, Settings, Stethoscope, Target, Users, type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -44,7 +44,7 @@ type Props = {
 };
 
 const link =
-  "flex min-h-11 items-center gap-3 rounded-[10px] px-3 text-base transition-colors duration-150 hover:bg-white/12";
+  "flex min-h-10 items-center gap-3 max-md:min-h-11 rounded-md px-3 text-sm transition-colors duration-150 hover:bg-white/12";
 const on = "bg-[#0b5cd5] font-semibold hover:bg-[#0b5cd5]";
 
 const isHere = (path: string, href: string) =>
@@ -97,20 +97,11 @@ function Group({ item, onGo }: { item: NavItem; onGo?: () => void }) {
   );
 }
 
-export function Placeholder({ label, className = "" }: { label: string; className?: string }) {
-  return (
-    <div className={`flex flex-col items-center justify-center gap-2 text-center text-xs ${className}`}>
-      <ImageIcon aria-hidden className="size-6 opacity-70" />
-      {label}
-    </div>
-  );
-}
-
 function Sidebar({ items }: { items: NavItem[] }) {
   return (
-    <aside className="glass-navy sticky top-0 flex h-screen flex-col gap-4 p-3 max-md:hidden">
+    <aside className="surface-navy sticky top-0 flex h-screen flex-col gap-4 p-3 max-md:hidden">
       <p className="flex h-12 shrink-0 items-center gap-2.5 px-1 text-base font-bold max-wide:justify-center">
-        <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-[#0b5cd5]">
+        <span className="grid size-9 shrink-0 place-items-center rounded-md bg-[#0b5cd5]">
           <CalendarPlus aria-hidden className="size-5" />
         </span>
         <span className="max-wide:sr-only">{PRODUCT}</span>
@@ -131,21 +122,14 @@ function Sidebar({ items }: { items: NavItem[] }) {
           ),
         )}
       </nav>
-      <div className="relative mt-auto h-52 shrink-0 overflow-hidden rounded-[14px] bg-linear-to-b from-[#1b4a94] to-[#0b2554] max-wide:hidden [@media(max-height:900px)]:hidden">
-        <Placeholder label="Photo to add: our own or a licensed one" className="h-32 px-6 text-white/80" />
-        <p className="absolute inset-x-4 bottom-4 text-lg leading-snug font-semibold">
-          Run a more connected clinic
-          <span aria-hidden className="mt-2 block h-1 w-10 rounded-full bg-[#4f9bff]" />
-        </p>
-      </div>
     </aside>
   );
 }
 
 const trigger =
-  "flex h-11 items-center gap-2 rounded-[10px] px-2 text-sm font-medium transition-colors hover:bg-muted sm:px-3";
+  "flex h-11 items-center gap-2 rounded-md px-2 text-sm font-medium transition-colors hover:bg-muted sm:px-3";
 const row =
-  "flex min-h-10 w-full cursor-pointer items-center rounded-[8px] px-3 text-left outline-none data-highlighted:bg-muted";
+  "flex min-h-10 w-full cursor-pointer items-center rounded-sm px-3 text-left outline-none data-highlighted:bg-muted";
 
 function Dropdown({ label, button, children }: { label: string; button: ReactNode; children: ReactNode }) {
   return (
@@ -155,7 +139,7 @@ function Dropdown({ label, button, children }: { label: string; button: ReactNod
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Positioner sideOffset={8} align="end" className="z-40">
-          <Menu.Popup className="glass-overlay min-w-56 rounded-[12px] p-1.5 text-sm outline-none">{children}</Menu.Popup>
+          <Menu.Popup className="surface-overlay min-w-56 rounded-lg p-1.5 text-sm outline-none">{children}</Menu.Popup>
         </Menu.Positioner>
       </Menu.Portal>
     </Menu.Root>
@@ -191,7 +175,7 @@ function ClinicSwitcher({ current, all, switchTo }: NonNullable<Props["clinic"]>
 
 function TopBar({ search, clinic, notices, account, signOut }: Omit<Props, "items" | "children">) {
   return (
-    <header className="glass sticky top-0 z-20 flex h-[72px] items-center gap-1 !rounded-none px-2 sm:gap-3 sm:px-4 wide:px-6">
+    <header className="sticky top-0 z-20 flex h-14 items-center gap-1 border-b border-border bg-card px-2 sm:gap-3 sm:px-4 wide:px-6">
       {clinic && <ClinicSwitcher {...clinic} />}
       <div className="flex min-w-0 flex-1 justify-center">{search}</div>
       <ThemeToggle />
@@ -248,7 +232,7 @@ function BottomNav({ items }: { items: NavItem[] }) {
   const tabs = items.filter((i) => PHONE.includes(i.label) || items.length <= 5);
   const rest = items.filter((i) => !tabs.includes(i) || i.more);
   return (
-    <nav aria-label="Main tabs" className="glass-navy fixed inset-x-0 bottom-0 z-20 flex md:hidden">
+    <nav aria-label="Main tabs" className="surface-navy fixed inset-x-0 bottom-0 z-20 flex md:hidden">
       {tabs.map((i) => {
         const Icon = ICONS[i.label] ?? Home;
         return (
@@ -266,7 +250,7 @@ function BottomNav({ items }: { items: NavItem[] }) {
           </Dialog.Trigger>
           <Dialog.Portal>
             <Dialog.Backdrop className="fixed inset-0 z-30 bg-[#0b2554]/40" />
-            <Dialog.Popup className="glass-navy fixed inset-x-0 bottom-0 z-40 flex max-h-[80vh] flex-col overflow-y-auto rounded-t-[14px] p-3 outline-none">
+            <Dialog.Popup className="surface-navy fixed inset-x-0 bottom-0 z-40 flex max-h-[80vh] flex-col overflow-y-auto rounded-t-xl p-3 outline-none">
               <Dialog.Title className="sr-only">More pages</Dialog.Title>
               {rest.map((i) =>
                 i.more ? (

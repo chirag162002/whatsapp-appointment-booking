@@ -87,7 +87,7 @@ export default async function ChatPage({ params }: PageProps<"/inbox/[id]">) {
         </ActionForm>
       </div>
 
-      <ol aria-label="Messages" className="flex flex-col gap-2 glass p-3 text-sm">
+      <ol aria-label="Messages" className="flex flex-col gap-2 surface p-3 text-sm">
         {messages.data.toReversed().map((m) => (
           <li key={m.id} className={m.direction === "out" ? "self-end" : "self-start"}>
             <div

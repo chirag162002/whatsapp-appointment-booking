@@ -10,7 +10,7 @@ import { Empty, Panel } from "@/features/desk/today";
 
 const COLOURS = [
   ["background", "bg-background"],
-  ["glass surface", "glass"],
+  ["surface surface", "surface"],
   ["foreground", "bg-foreground"],
   ["muted text", "bg-muted-foreground"],
   ["primary", "bg-primary"],
@@ -108,7 +108,7 @@ export default function DesignPage() {
         <p className="border-t px-4 py-3 text-sm">No permission: ask your clinic owner.</p>
       </Panel>
 
-      <div className="glass-overlay flex items-center justify-between gap-3 self-center rounded-lg py-2 pr-2 pl-4 text-sm">
+      <div className="surface-overlay flex items-center justify-between gap-3 self-center rounded-lg py-2 pr-2 pl-4 text-sm">
         <span>Priya Sharma: Checked in</span>
         <Button variant="outline">Undo</Button>
       </div>
