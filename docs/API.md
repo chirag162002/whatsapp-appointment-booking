@@ -14,7 +14,8 @@ The dashboard uses **server actions**, not a public REST API. HTTP routes exist 
 | `/api/jobs/monitor` | POST | Supabase Cron | `Authorization: Bearer <JOBS_SECRET>` |
 | `/api/jobs/drain` | POST | Supabase Cron | `Authorization: Bearer <JOBS_SECRET>` |
 | `/api/exports/{type}` | GET | Staff browser | Session, `can_export`; audited |
-| `/api/receipts/{paymentId}` | GET | Staff browser | Session |
+| `/api/payments/keys` | POST | Owner's browser | Session, same origin |
+| `/api/dev/pay` | POST | Simulator only | Session; off in production |
 | `/api/health` | GET | Uptime monitor | None; returns only ok/degraded |
 
 ## Server actions
@@ -23,12 +24,12 @@ Every action: check session, check role, validate with Zod, call the database, a
 | Area | Actions |
 |---|---|
 | Auth | signIn, signOut, acceptInvite, setPassword |
-| Onboarding | createBranch, saveDoctor, saveService, saveRazorpayKeys |
+| Onboarding | createBranch, saveDoctor, saveService |
 | Schedule | addSitting, removeSitting, addTimeOff, removeTimeOff |
 | Booking | bookAppointment (walk-ins too), rescheduleAppointment, setStatus (cancel too), announceDelay |
 | Patients | savePatient, mergePatients, recordConsent; later handleDataRequest |
 | Inbox | markRead, takeOver, handBack, sendReply, sendDetails, retryMessage, markHandled |
-| Payments | recordDeskPayment, sendPaymentLink, refund |
+| Payments | recordPayment, sendPaymentLink, refundPayment, resolvePayment, savePayMode. Receipts are the page `/payments/{id}` |
 | Messaging | scheduleFollowUp, cancelFollowUp, sendBroadcast, saveNotifications, resumeSending |
 | Staff | inviteStaff, updateMembership, deactivate, saveNotificationSettings |
 | Platform | createClinic, suspend, reactivate, savePlan, createInvoice, markPaid |
@@ -36,7 +37,7 @@ Every action: check session, check role, validate with Zod, call the database, a
 ## Webhooks
 **WhatsApp.** One callback for the app. The clinic is found from `metadata.phone_number_id`. Handled: `messages` (inbound and statuses), template status, account and quality updates. Unknown numbers and types are saved and ignored. Meta retries failures for up to 7 days and may send duplicates. Status order is not guaranteed: a status only moves forward.
 
-**Razorpay.** Events: `payment_link.paid`, `payment_link.expired`, `payment.failed`, `refund.processed`, `refund.failed`. Idempotency key: `x-razorpay-event-id`. Must answer within 5 seconds.
+**Razorpay.** Events: `payment_link.paid`, `payment_link.expired`, `payment_link.cancelled`, `refund.processed`, `refund.failed`. Idempotency key: `x-razorpay-event-id`. Must answer within 5 seconds.
 
 Both: invalid signature → 401, nothing stored. Valid → stored and 200, even if processing later fails (we retry ourselves).
 

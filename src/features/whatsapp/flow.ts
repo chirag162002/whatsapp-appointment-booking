@@ -25,7 +25,7 @@ async function session(db: Db, token: string) {
   const conversation = must(
     await db
       .from("conversations")
-      .select("clinic_id, contact_id, contacts(language, clinics(status))")
+      .select("clinic_id, contact_id, contacts(language, clinics(status, pay_mode))")
       .eq("id", data.c)
       .maybeSingle(),
   );
@@ -39,6 +39,7 @@ async function session(db: Db, token: string) {
     contactId: conversation.contact_id,
     language: conversation.contacts.language as Language,
     patientId: patient.id,
+    payMode: conversation.contacts.clinics.pay_mode,
   };
 }
 
@@ -67,7 +68,12 @@ export async function handleFlow(db: Db, body: unknown): Promise<object> {
     const id = String(parsed.data?.hold_id ?? "");
     const held = await appointmentOf(db, who.contactId, id);
     if (!held) return first;
-    const confirmed = await db.rpc("confirm_appointment", { p_id: id });
+    // A clinic that takes payment first leaves the place held; the chat sends the link.
+    const account =
+      who.payMode === "required" && held.fee_paise >= 100
+        ? must(await db.from("razorpay_accounts").select("clinic_id").eq("clinic_id", who.clinicId).maybeSingle())
+        : null;
+    const confirmed = account ? { error: null } : await db.rpc("confirm_appointment", { p_id: id });
     if (confirmed.error && held.status !== "booked") {
       return { ...first, data: { ...first.data, error_message: t(who.language, "slots.taken") } };
     }

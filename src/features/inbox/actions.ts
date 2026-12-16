@@ -1,32 +1,12 @@
 "use server";
 
 // Inbox, failed messages, follow-ups, broadcasts and reminder settings.
-// Who may do what is decided inside each database function.
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { failure, fromDbError, success, type ActionState } from "@/lib/action-state";
+import { run } from "@/lib/action";
+import type { ActionState } from "@/lib/action-state";
 import { requireMember } from "@/lib/auth";
 import { createClient } from "@/lib/db/server";
-import { kickJobs } from "@/lib/jobs";
-
-type Db = Awaited<ReturnType<typeof createClient>>;
-type Result = { error: { message: string; code?: string } | null };
-
-async function run<T>(
-  schema: z.ZodType<T>,
-  form: FormData,
-  call: (db: Db, input: T, clinicId: string) => PromiseLike<Result>,
-  message: string,
-): Promise<ActionState> {
-  const parsed = schema.safeParse(Object.fromEntries(form));
-  if (!parsed.success) return failure("Check what you entered.");
-  const { membership } = await requireMember();
-  const { error } = await call(await createClient(), parsed.data, membership.clinic_id);
-  if (error) return fromDbError(error);
-  kickJobs();
-  revalidatePath("/", "layout");
-  return success(message);
-}
 
 const byId = z.object({ id: z.uuid() });
 const serial = z.coerce.number().int().positive();

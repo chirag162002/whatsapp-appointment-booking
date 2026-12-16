@@ -17,6 +17,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   if (desk) {
     links.splice(1, 0, { href: "/book", label: "Book" });
     links.push({ href: "/inbox", label: "Inbox" });
+    links.push({ href: "/payments", label: "Payments" });
   }
   links.push({ href: "/follow-ups", label: "Follow-ups" });
   if (membership.role === "owner") {
@@ -29,6 +30,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
     links.push({ href: "/settings/whatsapp", label: "WhatsApp" });
     links.push({ href: "/settings/notifications", label: "Reminders" });
     links.push({ href: "/broadcasts", label: "Broadcasts" });
+    links.push({ href: "/settings/payments", label: "Payment setup" });
     links.push({ href: "/settings/audit", label: "Audit log" });
   }
   if (viewer.isPlatformAdmin) links.push({ href: "/platform", label: "Platform" });

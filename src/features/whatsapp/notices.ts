@@ -6,6 +6,7 @@ import type { Language } from "@/features/bot/replies";
 import type { Database, Json } from "@/lib/db/types";
 import { addDays, istToIso, todayIst } from "@/lib/time";
 import { templateMessage } from "./templates";
+import { formatRupees } from "@/lib/money";
 
 type Notice = Database["public"]["Tables"]["notices"]["Row"];
 type Kind = Notice["kind"];
@@ -76,6 +77,32 @@ async function followUpDraft(db: Db, notice: Notice, language: Language): Promis
   };
 }
 
+async function paymentDraft(db: Db, notice: Notice): Promise<Draft | Skip> {
+  const p = must(
+    await db
+      .from("payments")
+      .select("status, amount_paise, link_url, receipt_no, appointments(patients(name))")
+      .eq("id", notice.payment_id!)
+      .single(),
+  );
+  const name = p.appointments!.patients!.name;
+  const amount = formatRupees(p.amount_paise);
+  if (notice.kind === "receipt") {
+    if (p.status !== "paid") return STALE;
+    return {
+      name: "payment_receipt",
+      values: [name, amount, String(p.receipt_no)],
+      sendBefore: new Date(Date.now() + 3 * DAY).toISOString(),
+    };
+  }
+  if (p.status !== "created" || !p.link_url) return STALE;
+  return {
+    name: "payment_link",
+    values: [name, amount, p.link_url],
+    sendBefore: new Date(Date.now() + DAY).toISOString(),
+  };
+}
+
 /** News is never delivered at night. */
 function daytime(now = new Date()) {
   const today = todayIst();
@@ -120,7 +147,9 @@ async function queue(db: Db, notice: Notice): Promise<Skip | null> {
   const language = contact.language as Language;
   const draft = notice.broadcast_id
     ? await broadcastDraft(db, notice, clinic.name)
-    : notice.follow_up_id
+    : notice.payment_id
+      ? await paymentDraft(db, notice)
+      : notice.follow_up_id
       ? await followUpDraft(db, notice, language)
       : await appointmentDraft(db, notice, language);
   if ("problem" in draft) return draft;

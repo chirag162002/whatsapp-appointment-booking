@@ -81,7 +81,15 @@ export function Simulator({ clinic }: { clinic: string }) {
         {messages.map((m) => (
           <li key={m.id} className={m.direction === "in" ? "self-end" : "self-start"}>
             <div className={`rounded-lg px-3 py-2 whitespace-pre-wrap break-words ${m.direction === "in" ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
-              {m.body}
+              {m.body.split(/(https?:\/\/\S+)/).map((part, i) =>
+                i % 2 ? (
+                  <a key={i} href={part} target="_blank" rel="noreferrer" className="underline">
+                    {part}
+                  </a>
+                ) : (
+                  part
+                ),
+              )}
             </div>
             {m.buttons.length > 0 && (
               <div className="mt-1 flex flex-wrap gap-1">

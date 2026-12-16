@@ -31,6 +31,9 @@ const MESSAGES: Record<string, string> = {
   BAD_DATE: "Choose a date after today.",
   NO_AUDIENCE: "No one has agreed to offers and news.",
   ALREADY_SENT: "That message was already sent in the last day.",
+  BAD_AMOUNT: "Check the amount: it is more than what is due, or than what can be refunded.",
+  NO_RAZORPAY: "Razorpay is not connected.",
+  NOTHING_DUE: "Nothing is due.",
   GUARDIAN_REQUIRED: "For a child, confirm that an adult parent or guardian agreed.",
 };
 

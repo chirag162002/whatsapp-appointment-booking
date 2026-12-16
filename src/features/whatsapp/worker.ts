@@ -8,6 +8,7 @@ import type { Database, Json } from "@/lib/db/types";
 import { sendMessage, type Payload } from "@/lib/whatsapp/client";
 import { consented, processNotices } from "./notices";
 import { actionOf } from "./templates";
+import { handleRazorpay, processPayments } from "@/features/payments/service";
 
 type Event = Database["public"]["Tables"]["webhook_events"]["Row"];
 type Status = Database["public"]["Enums"]["message_status"];
@@ -103,7 +104,7 @@ async function tapped(db: Db, conversationId: string, message: Inbound): Promise
 async function handleMessage(db: Db, event: Event, message: Inbound) {
   const clinicId = event.clinic_id!;
   const [clinic, account, contact] = await Promise.all([
-    db.from("clinics").select("id, name, slug, status").eq("id", clinicId).single().then(must),
+    db.from("clinics").select("id, name, slug, status, pay_mode").eq("id", clinicId).single().then(must),
     db.from("whatsapp_accounts").select("flow_id").eq("clinic_id", clinicId).single().then(must),
     contactFor(db, clinicId, message),
   ]);
@@ -173,6 +174,11 @@ async function handleMessage(db: Db, event: Event, message: Inbound) {
   );
 }
 
+async function handlePayment(db: Db, event: Event, stored: Parameters<typeof handleRazorpay>[2]) {
+  await handleRazorpay(db, event.clinic_id!, stored);
+  must(await db.from("webhook_events").update({ processed_at: new Date().toISOString() }).eq("id", event.id));
+}
+
 const RANK: Record<string, Status[]> = {
   // A status only moves forward, whatever order the webhooks arrive in.
   sent: ["sending", "unknown"],
@@ -235,9 +241,11 @@ export async function processEvents(db: Db, deadline = Date.now() + 40_000) {
       const payload = event.payload as
         | { type: "message"; message: Inbound }
         | { type: "status"; status: Delivery }
-        | { type: "template"; value: TemplateUpdate };
+        | { type: "template"; value: TemplateUpdate }
+        | Parameters<typeof handleRazorpay>[2];
       try {
         if (payload.type === "message") await handleMessage(db, event, payload.message);
+        else if (payload.type === "razorpay") await handlePayment(db, event, payload);
         else if (payload.type === "status") await handleStatus(db, event, payload.status);
         else await handleTemplate(db, event, payload.value);
       } catch (error) {
@@ -320,6 +328,7 @@ export async function sendDue(db: Db, deadline = Date.now() + 15_000) {
 
 export async function drain(db: Db) {
   await processEvents(db);
+  await processPayments(db);
   // After events, so a STOP is seen before anything new is queued.
   await processNotices(db);
   await sendDue(db);

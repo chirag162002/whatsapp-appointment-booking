@@ -28,7 +28,7 @@ Roles: O owner, R receptionist, D doctor, A super admin. Mobile (M) screens work
 | Merge duplicates | `/patients/merge` | O R | Side by side, preview, confirm; cannot be undone |
 | Inbox (M) | `/inbox` | O R | Unread and needs-human filters; window countdown; take over, hand back. Window closed: template picker only. Opted out |
 | Failed messages | `/messages/failed` | O R | Reason, Retry, mark handled. Outcome unknown |
-| Payments | `/payments` | O R | Status filters, desk payment, link, receipt, refund. Razorpay not connected |
+| Payments | `/payments`, `/payments/{id}` | O R | Filters, refund, mark handled; receipt to print. Desk payment and link are on the appointment page |
 | Broadcasts | `/broadcasts` | O | Draft, audience count, cost estimate, send, progress. No opt-ins |
 | Follow-ups | `/follow-ups` | O R D | Due list, status |
 | Reports | `/reports` | O | Bookings, no-shows, revenue, source, busiest hours; date filters, export |

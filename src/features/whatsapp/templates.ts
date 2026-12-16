@@ -82,6 +82,22 @@ export const TEMPLATES: Template[] = [
     },
   },
   {
+    name: "payment_link",
+    example: ["Asha", "\u20b9500.00", "https://rzp.io/i/example"],
+    body: {
+      en: "Hello {{1}}, you can pay {{2}} for your appointment here: {{3}} Thank you.",
+      hi: "नमस्ते {{1}}, अपने अपॉइंटमेंट के {{2}} यहाँ जमा कर सकते हैं: {{3}} धन्यवाद।",
+    },
+  },
+  {
+    name: "payment_receipt",
+    example: ["Asha", "\u20b9500.00", "12"],
+    body: {
+      en: "Hello {{1}}, we received {{2}}. Your receipt number is {{3}}. Thank you.",
+      hi: "नमस्ते {{1}}, हमें {{2}} मिल गए हैं। आपकी रसीद संख्या {{3}} है। धन्यवाद।",
+    },
+  },
+  {
     name: "followup_reminder",
     example: ["Asha", "Dr Rao", "12 Jan"],
     body: {

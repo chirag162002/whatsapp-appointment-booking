@@ -61,8 +61,8 @@ Owners read the WhatsApp account, templates and broadcasts; owners and reception
 | Table | Key columns |
 |---|---|
 | `razorpay_accounts` | clinic_id, public_id (used in webhook URL), key_id, mode |
-| `razorpay_secrets` | key_secret and webhook_secret ciphertext. No client access |
-| `payments` | appointment_id, method(online/cash/upi/card), amount_paise, status, razorpay_link_id, razorpay_payment_id, receipt_no |
+| `razorpay_secrets` | one ciphertext holding key and webhook secrets. No client access |
+| `payments` | appointment_id, method(online/cash/upi/card), amount_paise, status(created/paid/expired/cancelled/failed), razorpay_link_id, link_url, razorpay_payment_id, receipt_no (per clinic), attention |
 | `refunds` | payment_id, amount_paise, status, razorpay_refund_id, requested_by |
 
 ## Double booking
@@ -83,7 +83,9 @@ exclude using gist (
 
 Token mode: `take_token()` locks the `queue_sessions` row, checks active bookings `< max_tokens`, increments `last_token`. Unique `(queue_session_id, token_no)`. Numbers are not reused.
 
-SQL functions: `available_slots`, `create_booking` (hold or book, slot or token), `confirm_appointment`, `reschedule_appointment`, `set_appointment_status`, `set_delay`, `save_patient`, `record_consent`, `merge_patients`, `authorize_export`. For messaging: `claim_events`, `finish_event`, `claim_messages`, `cancel_by_patient`, `hand_back`, `public_clinic`, `claim_notices`, `queue_reminders`, `queue_health`. Staff: `mark_read`, `take_over`, `send_reply`, `send_details`, `retry_message`, `mark_handled`, `schedule_follow_up`, `cancel_follow_up`, `broadcast_audience`, `send_broadcast`, `save_notification_settings`, `resume_sending`.
+SQL functions: `available_slots`, `create_booking` (hold or book, slot or token), `confirm_appointment`, `reschedule_appointment`, `set_appointment_status`, `set_delay`, `save_patient`, `record_consent`, `merge_patients`, `authorize_export`. For messaging: `claim_events`, `finish_event`, `claim_messages`, `cancel_by_patient`, `hand_back`, `public_clinic`, `claim_notices`, `queue_reminders`, `queue_health`. Staff: `mark_read`, `take_over`, `send_reply`, `send_details`, `retry_message`, `mark_handled`, `schedule_follow_up`, `cancel_follow_up`, `broadcast_audience`, `send_broadcast`, `save_notification_settings`, `resume_sending`. Payments, staff: `record_desk_payment`, `request_payment_link`, `request_refund`, `resolve_payment`, `save_pay_mode`; server: `start_payment`, `apply_payment`, `apply_refund`, `claim_payment_work`, `claim_refunds`, `queue_paylink`, `save_razorpay_keys`.
+
+A trigger moves payments to the new appointment on rescheduling, and on cancellation closes open links and flags money still held. Owners and receptionists read payments and refunds; doctors do not.
 
 Live queue: a trigger on `appointments` sends an empty message on the private Realtime channel `queue:{clinic_id}`; a policy on `realtime.messages` lets only that clinic's active members receive it.
 

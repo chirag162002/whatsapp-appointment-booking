@@ -1,5 +1,8 @@
 // The chat: given what the patient sent and where they were, what to say next.
+import * as Sentry from "@sentry/nextjs";
+import { makeLink } from "@/features/payments/service";
 import { signToken } from "@/lib/crypto";
+import { formatRupees } from "@/lib/money";
 import { appUrl, serverEnv } from "@/lib/env";
 import type { Json } from "@/lib/db/types";
 import type { Payload } from "@/lib/whatsapp/client";
@@ -47,7 +50,7 @@ export type State = {
 
 export type Chat = {
   db: Db;
-  clinic: { id: string; name: string; slug: string; status: string };
+  clinic: { id: string; name: string; slug: string; status: string; pay_mode: string };
   flowId: string | null;
   contact: { id: string; language: Language; opted_out_at: string | null };
   conversation: { id: string; mode: "bot" | "human"; state: State; lastInboundAt: string | null };
@@ -587,6 +590,7 @@ class Turn {
       if (moved.error) return this.taken(draft, moved.error.message);
       return this.booked(moved.data, "booking.moved");
     }
+    if (await this.mustPayFirst(draft.holdId!)) return this.payFirst(draft);
     const confirmed = await this.db.rpc("confirm_appointment", { p_id: draft.holdId! });
     if (confirmed.error) {
       // Already confirmed means this message is being handled a second time.
@@ -600,11 +604,63 @@ class Turn {
     const appointment = await appointmentOf(this.db, this.chat.contact.id, id);
     this.state = { agreed: true, step: "menu" };
     if (appointment) this.send(text(this.say(key, { summary: summary(appointment, this.language) })));
+    if (appointment && key === "booking.done" && this.chat.clinic.pay_mode === "optional") {
+      await this.offerPayment(appointment.id);
+    }
+  }
+
+  // Paying online ----------------------------------------------------------------
+
+  private async canCharge(id: string) {
+    const [account, appointment] = await Promise.all([
+      this.db.from("razorpay_accounts").select("clinic_id").eq("clinic_id", this.chat.clinic.id).maybeSingle().then(must),
+      appointmentOf(this.db, this.chat.contact.id, id),
+    ]);
+    // Razorpay's smallest charge is one rupee.
+    return account && appointment && appointment.fee_paise >= 100 ? appointment : null;
+  }
+
+  private async mustPayFirst(id: string) {
+    if (this.chat.clinic.pay_mode !== "required") return false;
+    return (await this.canCharge(id))?.status === "held";
+  }
+
+  private async link(id: string) {
+    const started = await this.db.rpc("start_payment", { p_appointment: id, p_contact: this.chat.contact.id });
+    if (started.error) return { error: started.error.message };
+    const payment = started.data;
+    try {
+      return { url: payment.link_url ?? (await makeLink(this.db, payment)), amount: formatRupees(payment.amount_paise) };
+    } catch (error) {
+      Sentry.captureException(error);
+      must(await this.db.from("payments").update({ status: "failed" }).eq("id", payment.id));
+      return { error: "UPSTREAM" };
+    }
+  }
+
+  /** The place stays held, unconfirmed, until the money arrives. */
+  private async payFirst(draft: Draft): Promise<void> {
+    const made = await this.link(draft.holdId!);
+    if (made.error === "HOLD_EXPIRED") return this.taken(draft, made.error);
+    if (!made.url) {
+      this.send(text(this.say("pay.problem")));
+      this.goto("confirm", draft);
+      return this.confirmButtons(this.say("pay.retry"));
+    }
+    this.state = { agreed: true, step: "menu" };
+    this.send(text(this.say("pay.required", { amount: made.amount!, link: made.url })));
+  }
+
+  private async offerPayment(id: string) {
+    if (!(await this.canCharge(id))) return;
+    const made = await this.link(id);
+    if (made.url) this.send(text(this.say("pay.optional", { amount: made.amount!, link: made.url })));
   }
 
   private async flowDone(response: Record<string, unknown>) {
     const id = String(response.appointment_id ?? "");
     const appointment = /^[0-9a-f-]{36}$/.test(id) ? await appointmentOf(this.db, this.chat.contact.id, id) : null;
+    if (appointment?.status === "held" && (await this.mustPayFirst(id))) return this.payFirst({ holdId: id });
     if (appointment?.status !== "booked") return this.menu();
     return this.booked(id, "booking.done");
   }

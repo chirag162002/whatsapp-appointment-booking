@@ -137,14 +137,14 @@ isOneToOne: false
                   ]
                 },"clinics": {
                   Row: {
-                    "cancel_cutoff_min": number,"created_at": string,"hold_minutes": number,"id": string,"name": string,"remind_24h": boolean,"remind_2h": boolean,"slug": string,"status": Database["public"]['Enums']["clinic_status"],"timezone": string,"updated_at": string
+                    "cancel_cutoff_min": number,"created_at": string,"hold_minutes": number,"id": string,"last_receipt_no": number,"name": string,"pay_mode": string,"remind_24h": boolean,"remind_2h": boolean,"slug": string,"status": Database["public"]['Enums']["clinic_status"],"timezone": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "cancel_cutoff_min"?: number,"created_at"?: string,"hold_minutes"?: number,"id"?: string,"name": string,"remind_24h"?: boolean,"remind_2h"?: boolean,"slug": string,"status"?: Database["public"]['Enums']["clinic_status"],"timezone"?: string,"updated_at"?: string
+                    "cancel_cutoff_min"?: number,"created_at"?: string,"hold_minutes"?: number,"id"?: string,"last_receipt_no"?: number,"name": string,"pay_mode"?: string,"remind_24h"?: boolean,"remind_2h"?: boolean,"slug": string,"status"?: Database["public"]['Enums']["clinic_status"],"timezone"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "cancel_cutoff_min"?: number,"created_at"?: string,"hold_minutes"?: number,"id"?: string,"name"?: string,"remind_24h"?: boolean,"remind_2h"?: boolean,"slug"?: string,"status"?: Database["public"]['Enums']["clinic_status"],"timezone"?: string,"updated_at"?: string
+                    "cancel_cutoff_min"?: number,"created_at"?: string,"hold_minutes"?: number,"id"?: string,"last_receipt_no"?: number,"name"?: string,"pay_mode"?: string,"remind_24h"?: boolean,"remind_2h"?: boolean,"slug"?: string,"status"?: Database["public"]['Enums']["clinic_status"],"timezone"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -379,14 +379,14 @@ isOneToOne: false
                   ]
                 },"notices": {
                   Row: {
-                    "appointment_id": string | null,"attempts": number,"broadcast_id": string | null,"clinic_id": string,"contact_id": string,"created_at": string,"dedupe_key": string,"done_at": string | null,"follow_up_id": string | null,"handled_at": string | null,"id": number,"kind": string,"locked_until": string,"problem": string | null
+                    "appointment_id": string | null,"attempts": number,"broadcast_id": string | null,"clinic_id": string,"contact_id": string,"created_at": string,"dedupe_key": string,"done_at": string | null,"follow_up_id": string | null,"handled_at": string | null,"id": number,"kind": string,"locked_until": string,"payment_id": string | null,"problem": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "appointment_id"?: string | null,"attempts"?: number,"broadcast_id"?: string | null,"clinic_id": string,"contact_id": string,"created_at"?: string,"dedupe_key": string,"done_at"?: string | null,"follow_up_id"?: string | null,"handled_at"?: string | null,"id"?: never,"kind": string,"locked_until"?: string,"problem"?: string | null
+                    "appointment_id"?: string | null,"attempts"?: number,"broadcast_id"?: string | null,"clinic_id": string,"contact_id": string,"created_at"?: string,"dedupe_key": string,"done_at"?: string | null,"follow_up_id"?: string | null,"handled_at"?: string | null,"id"?: never,"kind": string,"locked_until"?: string,"payment_id"?: string | null,"problem"?: string | null
                   }
                   Update: {
-                    "appointment_id"?: string | null,"attempts"?: number,"broadcast_id"?: string | null,"clinic_id"?: string,"contact_id"?: string,"created_at"?: string,"dedupe_key"?: string,"done_at"?: string | null,"follow_up_id"?: string | null,"handled_at"?: string | null,"id"?: never,"kind"?: string,"locked_until"?: string,"problem"?: string | null
+                    "appointment_id"?: string | null,"attempts"?: number,"broadcast_id"?: string | null,"clinic_id"?: string,"contact_id"?: string,"created_at"?: string,"dedupe_key"?: string,"done_at"?: string | null,"follow_up_id"?: string | null,"handled_at"?: string | null,"id"?: never,"kind"?: string,"locked_until"?: string,"payment_id"?: string | null,"problem"?: string | null
                   }
                   Relationships: [
                     {
@@ -412,6 +412,12 @@ isOneToOne: false
       columns: ["follow_up_id"]
 isOneToOne: false
       referencedRelation: "follow_ups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notices_payment_id_fkey"
+      columns: ["payment_id"]
+isOneToOne: false
+      referencedRelation: "payments"
       referencedColumns: ["id"]
     }
                   ]
@@ -439,6 +445,26 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "patients"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"payments": {
+                  Row: {
+                    "amount_paise": number,"appointment_id": string,"attempts": number,"attention": string | null,"chat": boolean,"clinic_id": string,"created_at": string,"created_by": string | null,"id": string,"link_closed": boolean,"link_url": string | null,"locked_until": string,"method": string,"paid_at": string | null,"razorpay_link_id": string | null,"razorpay_payment_id": string | null,"receipt_no": number | null,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_paise": number,"appointment_id": string,"attempts"?: number,"attention"?: string | null,"chat"?: boolean,"clinic_id": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"link_closed"?: boolean,"link_url"?: string | null,"locked_until"?: string,"method": string,"paid_at"?: string | null,"razorpay_link_id"?: string | null,"razorpay_payment_id"?: string | null,"receipt_no"?: number | null,"status"?: string
+                  }
+                  Update: {
+                    "amount_paise"?: number,"appointment_id"?: string,"attempts"?: number,"attention"?: string | null,"chat"?: boolean,"clinic_id"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"link_closed"?: boolean,"link_url"?: string | null,"locked_until"?: string,"method"?: string,"paid_at"?: string | null,"razorpay_link_id"?: string | null,"razorpay_payment_id"?: string | null,"receipt_no"?: number | null,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "payments_appointment_id_clinic_id_fkey"
+      columns: ["appointment_id","clinic_id"]
+isOneToOne: false
+      referencedRelation: "appointments"
+      referencedColumns: ["id","clinic_id"]
     }
                   ]
                 },"platform_admins": {
@@ -498,6 +524,66 @@ isOneToOne: false
       columns: ["doctor_id","clinic_id"]
 isOneToOne: false
       referencedRelation: "doctors"
+      referencedColumns: ["id","clinic_id"]
+    }
+                  ]
+                },"razorpay_accounts": {
+                  Row: {
+                    "clinic_id": string,"connected_at": string,"key_id": string,"mode": string,"public_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "clinic_id": string,"connected_at"?: string,"key_id": string,"mode": string,"public_id"?: string
+                  }
+                  Update: {
+                    "clinic_id"?: string,"connected_at"?: string,"key_id"?: string,"mode"?: string,"public_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "razorpay_accounts_clinic_id_fkey"
+      columns: ["clinic_id"]
+isOneToOne: true
+      referencedRelation: "clinics"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"razorpay_secrets": {
+                  Row: {
+                    "ciphertext": string,"clinic_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ciphertext": string,"clinic_id": string
+                  }
+                  Update: {
+                    "ciphertext"?: string,"clinic_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "razorpay_secrets_clinic_id_fkey"
+      columns: ["clinic_id"]
+isOneToOne: true
+      referencedRelation: "razorpay_accounts"
+      referencedColumns: ["clinic_id"]
+    }
+                  ]
+                },"refunds": {
+                  Row: {
+                    "amount_paise": number,"attempts": number,"clinic_id": string,"created_at": string,"id": string,"locked_until": string,"payment_id": string,"razorpay_refund_id": string | null,"requested_by": string | null,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_paise": number,"attempts"?: number,"clinic_id": string,"created_at"?: string,"id"?: string,"locked_until"?: string,"payment_id": string,"razorpay_refund_id"?: string | null,"requested_by"?: string | null,"status"?: string
+                  }
+                  Update: {
+                    "amount_paise"?: number,"attempts"?: number,"clinic_id"?: string,"created_at"?: string,"id"?: string,"locked_until"?: string,"payment_id"?: string,"razorpay_refund_id"?: string | null,"requested_by"?: string | null,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "refunds_payment_id_clinic_id_fkey"
+      columns: ["payment_id","clinic_id"]
+isOneToOne: false
+      referencedRelation: "payments"
       referencedColumns: ["id","clinic_id"]
     }
                   ]
@@ -668,6 +754,12 @@ isOneToOne: true
             "add_membership":
 { Args: { "p_actor": string,"p_clinic": string,"p_role": Database["public"]['Enums']["member_role"],"p_user": string }; Returns: string
                            },
+"apply_payment":
+{ Args: { "p_amount": number,"p_clinic": string,"p_payment": string,"p_rzp_payment": string }; Returns: undefined
+                           },
+"apply_refund":
+{ Args: { "p_amount": number,"p_clinic": string,"p_rzp_payment": string,"p_rzp_refund": string,"p_status": string }; Returns: undefined
+                           },
 "authorize_export":
 { Args: { "p_clinic": string }; Returns: undefined
                            },
@@ -752,11 +844,58 @@ isOneToOne: true
 "id": number,
 "kind": string,
 "locked_until": string,
+"payment_id": string | null,
 "problem": string | null
             }[]
                           SetofOptions: {
         from: "*"
         to: "notices"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"claim_payment_work":
+{ Args: { "p_limit": number }; Returns: {
+              "amount_paise": number,
+"appointment_id": string,
+"attempts": number,
+"attention": string | null,
+"chat": boolean,
+"clinic_id": string,
+"created_at": string,
+"created_by": string | null,
+"id": string,
+"link_closed": boolean,
+"link_url": string | null,
+"locked_until": string,
+"method": string,
+"paid_at": string | null,
+"razorpay_link_id": string | null,
+"razorpay_payment_id": string | null,
+"receipt_no": number | null,
+"status": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "payments"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"claim_refunds":
+{ Args: { "p_limit": number }; Returns: {
+              "amount_paise": number,
+"attempts": number,
+"clinic_id": string,
+"created_at": string,
+"id": string,
+"locked_until": string,
+"payment_id": string,
+"razorpay_refund_id": string | null,
+"requested_by": string | null,
+"status": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "refunds"
         isOneToOne: false
         isSetofReturn: true
       } },
@@ -797,14 +936,29 @@ isOneToOne: true
               "failed": number,"oldest_seconds": number,"problem_accounts": number,"sent": number
             }[]
                            },
+"queue_paylink":
+{ Args: { "p_payment": string }; Returns: undefined
+                           },
 "queue_reminders":
 { Args: { "p_now"?: string }; Returns: undefined
                            },
 "record_consent":
 { Args: { "p_granted": boolean,"p_patient": string,"p_purpose": Database["public"]['Enums']["consent_purpose"] }; Returns: undefined
                            },
+"record_desk_payment":
+{ Args: { "p_amount": number,"p_appointment": string,"p_method": string }; Returns: string
+                           },
+"request_payment_link":
+{ Args: { "p_appointment": string }; Returns: string
+                           },
+"request_refund":
+{ Args: { "p_amount": number,"p_payment": string }; Returns: string
+                           },
 "reschedule_appointment":
 { Args: { "p_branch": string,"p_doctor": string,"p_id": string,"p_start": string }; Returns: string
+                           },
+"resolve_payment":
+{ Args: { "p_payment": string }; Returns: undefined
                            },
 "resume_sending":
 { Args: { "p_clinic": string }; Returns: undefined
@@ -817,6 +971,12 @@ isOneToOne: true
                            },
 "save_patient":
 { Args: { "p_birth_year"?: number,"p_clinic": string,"p_guardian"?: boolean,"p_is_minor"?: boolean,"p_name": string,"p_patient"?: string,"p_phone": string,"p_relation"?: string }; Returns: string
+                           },
+"save_pay_mode":
+{ Args: { "p_clinic": string,"p_mode": string }; Returns: undefined
+                           },
+"save_razorpay_keys":
+{ Args: { "p_actor": string,"p_ciphertext": string,"p_clinic": string,"p_key_id": string,"p_mode": string }; Returns: undefined
                            },
 "schedule_follow_up":
 { Args: { "p_doctor": string,"p_due": string,"p_patient": string }; Returns: string
@@ -842,6 +1002,33 @@ isOneToOne: true
 "set_member_branches":
 { Args: { "p_branches": (string)[],"p_membership": string }; Returns: undefined
                            },
+"start_payment":
+{ Args: { "p_appointment": string,"p_contact": string }; Returns: {
+              "amount_paise": number,
+"appointment_id": string,
+"attempts": number,
+"attention": string | null,
+"chat": boolean,
+"clinic_id": string,
+"created_at": string,
+"created_by": string | null,
+"id": string,
+"link_closed": boolean,
+"link_url": string | null,
+"locked_until": string,
+"method": string,
+"paid_at": string | null,
+"razorpay_link_id": string | null,
+"razorpay_payment_id": string | null,
+"receipt_no": number | null,
+"status": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "payments"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "take_over":
 { Args: { "p_conversation": string }; Returns: undefined
                            },

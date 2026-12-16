@@ -80,7 +80,7 @@ Sets `opted_out_at`, withdraws consents, cancels queued messages, sends one conf
 | `followup_reminder` | Utility | name, doctor, due date | Book |
 | `clinic_update` | Marketing | clinic name, text | Book, Stop |
 
-A tap on a template button is matched to its appointment by the message it was on. The two payment templates come in Phase 6.
+A tap on a template button is matched to its appointment by the message it was on.
 
 Utility templates never contain offers, or Meta reclassifies them as marketing. A follow-up reminder is only for a visit that doctor scheduled. Marketing goes only to contacts with a separate marketing opt-in.
 

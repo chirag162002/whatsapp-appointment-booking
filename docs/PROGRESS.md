@@ -1,6 +1,6 @@
 # Progress
 
-**Next step:** you verify Phase 5. Then Phase 6 (payments).
+**Next step:** you verify Phase 6. Then Phase 7.
 
 ## Phases
 - [x] **0 Docs** (approved 2026-12-16)
@@ -8,25 +8,28 @@
 - [x] **3 Dashboard booking and queue** (built 2026-12-16): patients and consent, phone and walk-in booking, reschedule, cancel, calendar, live queue, delay, merge, CSV export
 - [x] **4 WhatsApp** (built 2026-12-16, tested with the simulator only): signed webhook, saved events, job runner and outbox, bot in English and Hindi, booking form, Embedded Signup and manual connect, utility templates, simulator, privacy page
 - [x] **5 Reminders and inbox** (built 2026-12-16, tested with the simulator only): 24-hour and 2-hour reminders, confirmation, delay, cancel and move alerts, template buttons, staff inbox, failed messages, follow-ups, broadcasts, reminder settings, job monitoring
-- [ ] **6 Payments**
+- [x] **6 Payments** (built 2026-12-16, tested with simulated payments only):
 - [ ] **7 Reports and platform admin**
 - [ ] **8 Launch**
 
-## Verify Phase 5
+## Verify Phase 6
 1. `npx supabase start`, `npx supabase migration up`, then `npm run dev`.
 2. `npm test`, then `npm run test:e2e` (stop `npm run dev` first).
-3. In `/dev/simulator`, say `Hi`, agree and book a day or two ahead.
-4. **Inbox**: open the chat and reply. The reply appears in the simulator after **Load chat**. Hand back.
-5. Open the appointment and cancel it. In the simulator, press **Load chat**: the cancellation is there with **Book again**.
-6. Book again, then press **Skip 24 hours ahead** until the reminder appears (only for bookings made more than 24 hours ahead; nothing is sent between 9 pm and 8 am).
-7. On the patient's page: schedule a follow-up, and record agreement to **Offers and news**. Then send one from **Broadcasts**.
-8. **Reminders** in the menu turns reminders off and sets the cancel cutoff.
+3. Sign in as an owner. **Payment setup**: press **Use simulated payments**, choose **Payment needed to confirm**.
+4. In `/dev/simulator`, book. Open the link in the reply and press **Pay now**. **Load chat**: confirmation and receipt are there.
+5. **Payments** in the menu: open the receipt and print it.
+6. On the appointment page: refund part of it, record a cash payment, send a payment link.
+7. Cancel a paid appointment: it appears under **Needs attention**. No money moves by itself.
 
-Locally, the database's schedule cannot reach the app, so waiting reminders go out when something else happens: press **Send what is due** in the simulator.
+With Razorpay test keys (no real money): enter them under **Payment setup**, add the webhook address it shows in the Razorpay dashboard with the same webhook secret. The address must be public, so this needs a deployed or tunnelled app.
 
 ## Left open
+- **Nothing has run against real Razorpay**, not even with test keys. Request and webhook shapes follow the current docs.
+- A link sent by staff for an already booked visit stays payable until the visit (at least 20 minutes).
+- No online payment for bookings made at the desk unless staff send the link. No partial online payments.
+- Receipts are not GST invoices.
 - **Nothing has run against real Meta.** Sending, templates, button taps, Embedded Signup and the booking form are tested only with the simulator and our own test messages.
-- A clinic connected before this phase must reconnect to submit the two new templates (`followup_reminder`, `clinic_update`).
+- A clinic connected before Phase 6 must reconnect WhatsApp to submit the newer templates (`followup_reminder`, `clinic_update`, `payment_link`, `payment_receipt`).
 - Alerts to a clinic are banners on the dashboard. There are no emails to owners (no email service); Sentry emails the platform team.
 - Agreement to offers and news can be recorded only at the desk, not in the chat.
 - The platform health and usage screens are Phase 7.
@@ -84,6 +87,12 @@ Locally, the database's schedule cannot reach the app, so waiting reminders go o
 | 2026-12-16 | Consent is checked again just before sending | It can be withdrawn while a message waits |
 | 2026-12-16 | A number with an account problem is paused until the owner presses **Fixed** or reconnects | Stops a growing pile of failures |
 | 2026-12-16 | Replies typed by staff end the bot's turn until handed back | Two voices in one chat confuse patients |
+| 2026-12-16 | A chat booking that must be paid is held 16 minutes, and the link expires with it | Razorpay links cannot live less than 15 |
+| 2026-12-16 | A late payment books the place if still free, else is flagged to staff | Refunds are never automatic |
+| 2026-12-16 | Razorpay is given no patient name or phone; we send the link ourselves | Less data shared, one channel |
+| 2026-12-16 | Only ids and amounts from Razorpay webhooks are saved | They contain the payer's phone and email, which we do not need |
+| 2026-12-16 | A refund whose outcome is unknown stays pending | Asking again could refund twice |
+| 2026-12-16 | Referrer policy changed from `no-referrer` to `same-origin` | The old one broke our own form posts, including the Phase 4 manual WhatsApp connect |
 
 ## To confirm with you
 1. **Razorpay:** Razorpay says Technology Partners must use OAuth rather than collect merchants' keys. Plan: pasted keys (encrypted) for the pilot, apply for partner OAuth before wider rollout.
@@ -113,7 +122,7 @@ Locally, the database's schedule cannot reach the app, so waiting reminders go o
 | Booking form accepted and published by Meta (layout version 7.3, data API 3.0, size limits) | First real connection |
 | Embedded Signup end to end, including number registration | First real connection |
 | Supabase restore-to-new-project steps | Phase 8 drill |
-| Razorpay Payment Link field names | Phase 6 |
+| Razorpay links, webhooks and refunds with test keys; the `rzp_test_` key prefix we require | Before a clinic connects |
 | WhatsApp usernames status in India (messages without a phone number are handled) | First real connection |
 
 ## Blockers
