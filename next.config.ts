@@ -9,6 +9,11 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Local invite links use 127.0.0.1; without this the dev server blocks its scripts.
+  allowedDevOrigins: ["127.0.0.1"],
+  // CLAUDE.md is written by hand; stop Next.js generating AGENTS.md.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
