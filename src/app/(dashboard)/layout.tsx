@@ -30,6 +30,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
     links.push({ href: "/settings/whatsapp", label: "WhatsApp" });
     links.push({ href: "/settings/notifications", label: "Reminders" });
     links.push({ href: "/broadcasts", label: "Broadcasts" });
+    links.push({ href: "/reports", label: "Reports" });
     links.push({ href: "/settings/payments", label: "Payment setup" });
     links.push({ href: "/settings/audit", label: "Audit log" });
   }

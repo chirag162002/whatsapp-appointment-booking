@@ -31,7 +31,7 @@ Roles: O owner, R receptionist, D doctor, A super admin. Mobile (M) screens work
 | Payments | `/payments`, `/payments/{id}` | O R | Filters, refund, mark handled; receipt to print. Desk payment and link are on the appointment page |
 | Broadcasts | `/broadcasts` | O | Draft, audience count, cost estimate, send, progress. No opt-ins |
 | Follow-ups | `/follow-ups` | O R D | Due list, status |
-| Reports | `/reports` | O | Bookings, no-shows, revenue, source, busiest hours; date filters, export |
+| Reports | `/reports` | O | Bookings, no-shows, money received and refunded, source, busiest hours, by doctor; date, branch and doctor filters; CSV |
 | Onboarding | `/onboarding` | O | Checklist with progress |
 | Branches, Doctors, Services | `/settings/...` | O | List and edit; deactivate, not delete |
 | Schedules | `/settings/schedules` | O | Weekly grid, breaks, mode, slot length, buffer, capacity, leave, holidays. Affected-appointments warning |

@@ -1,6 +1,6 @@
 # Progress
 
-**Next step:** you verify Phase 6. Then Phase 7.
+**Next step:** you verify Phase 7. Then Phase 8 (launch).
 
 ## Phases
 - [x] **0 Docs** (approved 2026-12-16)
@@ -9,19 +9,17 @@
 - [x] **4 WhatsApp** (built 2026-12-16, tested with the simulator only): signed webhook, saved events, job runner and outbox, bot in English and Hindi, booking form, Embedded Signup and manual connect, utility templates, simulator, privacy page
 - [x] **5 Reminders and inbox** (built 2026-12-16, tested with the simulator only): 24-hour and 2-hour reminders, confirmation, delay, cancel and move alerts, template buttons, staff inbox, failed messages, follow-ups, broadcasts, reminder settings, job monitoring
 - [x] **6 Payments** (built 2026-12-16, tested with simulated payments only):
-- [ ] **7 Reports and platform admin**
+- [x] **7 Reports and platform admin** (built 2026-12-16): clinic reports with CSV, plans, subscriptions and invoices, usage with cost estimate, health screen, `/api/health`
 - [ ] **8 Launch**
 
-## Verify Phase 6
+## Verify Phase 7
 1. `npx supabase start`, `npx supabase migration up`, then `npm run dev`.
 2. `npm test`, then `npm run test:e2e` (stop `npm run dev` first).
-3. Sign in as an owner. **Payment setup**: press **Use simulated payments**, choose **Payment needed to confirm**.
-4. In `/dev/simulator`, book. Open the link in the reply and press **Pay now**. **Load chat**: confirmation and receipt are there.
-5. **Payments** in the menu: open the receipt and print it.
-6. On the appointment page: refund part of it, record a cash payment, send a payment link.
-7. Cancel a paid appointment: it appears under **Needs attention**. No money moves by itself.
-
-With Razorpay test keys (no real money): enter them under **Payment setup**, add the webhook address it shows in the Razorpay dashboard with the same webhook secret. The address must be public, so this needs a deployed or tunnelled app.
+3. Sign in as an owner. **Reports**: change dates, branch and doctor, then **Download CSV**.
+4. Sign in as the platform admin (`npm run admin:create -- <email>`). **Billing**: add a plan.
+5. On a clinic's page: set the plan, create an invoice with a past due date, then mark it paid.
+6. **Usage** shows messages by category. **Health** shows what is waiting and when each scheduled job last ran.
+7. Open `/api/health`: it answers `ok` or `degraded`.
 
 ## Left open
 - **Nothing has run against real Razorpay**, not even with test keys. Request and webhook shapes follow the current docs.
@@ -32,7 +30,10 @@ With Razorpay test keys (no real money): enter them under **Payment setup**, add
 - A clinic connected before Phase 6 must reconnect WhatsApp to submit the newer templates (`followup_reminder`, `clinic_update`, `payment_link`, `payment_receipt`).
 - Alerts to a clinic are banners on the dashboard. There are no emails to owners (no email service); Sentry emails the platform team.
 - Agreement to offers and news can be recorded only at the desk, not in the chat.
-- The platform health and usage screens are Phase 7.
+- Platform invoices are a record only: not GST tax invoices, not sent to the clinic, and clinics cannot see them in their dashboard. Plans limit nothing.
+- Invoices are created one at a time; there is no automatic monthly run.
+- Usage costs use third-party rates and ignore any free allowance.
+- Meta's Marketing Messages API is not built (see below).
 - Saved webhooks and messages are not trimmed yet (retention, Phase 8).
 - The privacy notice is placeholder text until the lawyer reviews it.
 - The menu wraps to several rows on a phone.
@@ -92,11 +93,16 @@ With Razorpay test keys (no real money): enter them under **Payment setup**, add
 | 2026-12-16 | Razorpay is given no patient name or phone; we send the link ourselves | Less data shared, one channel |
 | 2026-12-16 | Only ids and amounts from Razorpay webhooks are saved | They contain the payer's phone and email, which we do not need |
 | 2026-12-16 | A refund whose outcome is unknown stays pending | Asking again could refund twice |
+| 2026-12-16 | Platform screens read through database functions that return counts and statuses only | A platform admin still cannot read patient data |
+| 2026-12-16 | Reports count visits by the visit's day and money by the day it moved, in India time | Matches the day's cash |
+| 2026-12-16 | No-show rate is no-shows out of completed plus no-shows | Cancelled and future visits would dilute it |
+| 2026-12-16 | An invoice can be paid or withdrawn once, and a period invoiced once | A simple, trustworthy record |
+| 2026-12-16 | Stall and failure alerts stay with Sentry, which emails us | Meets the email alert without a new service |
 | 2026-12-16 | Referrer policy changed from `no-referrer` to `same-origin` | The old one broke our own form posts, including the Phase 4 manual WhatsApp connect |
 
 ## To confirm with you
 1. **Razorpay:** Razorpay says Technology Partners must use OAuth rather than collect merchants' keys. Plan: pasted keys (encrypted) for the pilot, apply for partner OAuth before wider rollout.
-2. **Marketing messages:** Meta says new accounts cannot send them through the Cloud API from 13 April 2027, and none can from 13 October 2027. Broadcasts must move to Meta's Marketing Messages API before then. Do it in Phase 7?
+2. **Marketing messages:** Meta says new accounts cannot send them through the Cloud API from 13 April 2027, and none can from 13 October 2027. Broadcasts must move to Meta's Marketing Messages API before then. Not built in Phase 7: it needs a real account to test. When?
 3. **Email:** no SMTP provider means no self-service password reset. Add one later?
 4. **Git host and CI:** GitHub and GitHub Actions?
 5. **Point-in-time recovery** ($100/month) at launch?

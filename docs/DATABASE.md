@@ -16,7 +16,9 @@
 | `profiles` | id = auth user, email, name |
 | `memberships` | clinic_id, user_id, role(owner/receptionist/doctor), can_refund, can_export, branch_ids, active |
 | `platform_admins` | user_id |
-| `plans`, `subscriptions`, `invoices` | price, period, status, paid_at |
+| `plans` | name (unique), price_paise, period(monthly/yearly), active |
+| `subscriptions` | clinic_id (unique), plan_id, started_on |
+| `invoices` | number, clinic_id, amount_paise, period_start, period_end, due_on, status(open/paid/void), paid_at. One per clinic and period start unless void |
 | `audit_log` | clinic_id, actor, action, entity, entity_id, diff, at. Append only |
 
 ### Setup and schedule
@@ -86,6 +88,8 @@ Token mode: `take_token()` locks the `queue_sessions` row, checks active booking
 SQL functions: `available_slots`, `create_booking` (hold or book, slot or token), `confirm_appointment`, `reschedule_appointment`, `set_appointment_status`, `set_delay`, `save_patient`, `record_consent`, `merge_patients`, `authorize_export`. For messaging: `claim_events`, `finish_event`, `claim_messages`, `cancel_by_patient`, `hand_back`, `public_clinic`, `claim_notices`, `queue_reminders`, `queue_health`. Staff: `mark_read`, `take_over`, `send_reply`, `send_details`, `retry_message`, `mark_handled`, `schedule_follow_up`, `cancel_follow_up`, `broadcast_audience`, `send_broadcast`, `save_notification_settings`, `resume_sending`. Payments, staff: `record_desk_payment`, `request_payment_link`, `request_refund`, `resolve_payment`, `save_pay_mode`; server: `start_payment`, `apply_payment`, `apply_refund`, `claim_payment_work`, `claim_refunds`, `queue_paylink`, `save_razorpay_keys`.
 
 A trigger moves payments to the new appointment on rescheduling, and on cancellation closes open links and flags money still held. Owners and receptionists read payments and refunds; doctors do not.
+
+Plans and billing are readable only by platform admins, who write through `save_plan`, `set_subscription`, `create_invoice`, `close_invoice`. `platform_clinics`, `platform_usage`, `platform_connection` and `platform_health` return counts and statuses only. `clinic_report` is for the clinic's owner.
 
 Live queue: a trigger on `appointments` sends an empty message on the private Realtime channel `queue:{clinic_id}`; a policy on `realtime.messages` lets only that clinic's active members receive it.
 

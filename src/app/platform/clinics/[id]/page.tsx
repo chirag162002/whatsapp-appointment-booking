@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { ActionForm } from "@/components/action-form";
 import { setClinicStatus } from "@/features/clinics/actions";
+import { ClinicPanel } from "@/features/platform/clinic-panel";
 import { StaffPanel } from "@/features/staff/staff-panel";
 import { requirePlatformAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/db/server";
@@ -43,6 +44,7 @@ export default async function ClinicPage({
         <input type="hidden" name="status" value={suspended ? "active" : "suspended"} />
       </ActionForm>
       <StaffPanel clinicId={clinic.id} />
+      <ClinicPanel clinicId={clinic.id} />
       {connected && (
         <p role="status" className="text-sm">
           WhatsApp connected. The clinic owner can see the number and templates under WhatsApp.

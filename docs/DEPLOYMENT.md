@@ -80,7 +80,7 @@ Forward only and backward compatible: add first, switch code, remove in a later 
 | Send failures | More than 5% failed in 15 minutes (minimum 20 sends) |
 | Unprocessed webhooks | Any older than 5 minutes |
 | Account problem | Token invalid, payment issue, quality drop, template paused |
-| Site down | Uptime monitor on `/api/health` |
+| Site down | Uptime monitor on `/api/health` (503 when the database is unreachable or jobs are over 5 minutes behind) |
 
 ## Local setup needs
 Node 22.12+, Git, Docker Desktop (for local Supabase).

@@ -16,6 +16,7 @@ The dashboard uses **server actions**, not a public REST API. HTTP routes exist 
 | `/api/exports/{type}` | GET | Staff browser | Session, `can_export`; audited |
 | `/api/payments/keys` | POST | Owner's browser | Session, same origin |
 | `/api/dev/pay` | POST | Simulator only | Session; off in production |
+| `/api/exports/reports` | GET | Owner's browser | Session |
 | `/api/health` | GET | Uptime monitor | None; returns only ok/degraded |
 
 ## Server actions
@@ -32,7 +33,7 @@ Every action: check session, check role, validate with Zod, call the database, a
 | Payments | recordPayment, sendPaymentLink, refundPayment, resolvePayment, savePayMode. Receipts are the page `/payments/{id}` |
 | Messaging | scheduleFollowUp, cancelFollowUp, sendBroadcast, saveNotifications, resumeSending |
 | Staff | inviteStaff, updateMembership, deactivate, saveNotificationSettings |
-| Platform | createClinic, suspend, reactivate, savePlan, createInvoice, markPaid |
+| Platform | createClinic, setClinicStatus, savePlan, setSubscription, createInvoice, closeInvoice |
 
 ## Webhooks
 **WhatsApp.** One callback for the app. The clinic is found from `metadata.phone_number_id`. Handled: `messages` (inbound and statuses), template status, account and quality updates. Unknown numbers and types are saved and ignored. Meta retries failures for up to 7 days and may send duplicates. Status order is not guaranteed: a status only moves forward.

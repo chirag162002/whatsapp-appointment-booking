@@ -7,7 +7,12 @@ export default async function PlatformLayout({ children }: { children: ReactNode
 
   return (
     <>
-      <AppHeader title="Platform" links={[{ href: "/platform", label: "Clinics" }]} />
+      <AppHeader title="Platform" links={[
+          { href: "/platform", label: "Clinics" },
+          { href: "/platform/billing", label: "Billing" },
+          { href: "/platform/usage", label: "Usage" },
+          { href: "/platform/health", label: "Health" },
+        ]} />
       <main className="mx-auto max-w-3xl p-4">{children}</main>
     </>
   );

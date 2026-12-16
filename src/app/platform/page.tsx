@@ -4,14 +4,12 @@ import { Field } from "@/components/field";
 import { createClinic } from "@/features/clinics/actions";
 import { requirePlatformAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/db/server";
+import { formatDateTime } from "@/lib/time";
 
 export default async function ClinicsPage() {
   await requirePlatformAdmin();
   const supabase = await createClient();
-  const { data: clinics, error } = await supabase
-    .from("clinics")
-    .select("id, name, status")
-    .order("created_at", { ascending: false });
+  const { data: clinics, error } = await supabase.rpc("platform_clinics");
   if (error) throw error;
 
   return (
@@ -29,7 +27,12 @@ export default async function ClinicsPage() {
             <Link href={`/platform/clinics/${clinic.id}`} className="underline">
               {clinic.name}
             </Link>
-            <span className="text-sm text-muted-foreground">{clinic.status}</span>
+            <span className="text-right text-sm text-muted-foreground">
+              {clinic.status} · {clinic.plan ?? "no plan"}
+              <br />
+              {clinic.last_activity ? `Last active ${formatDateTime(clinic.last_activity)}` : "No activity yet"}
+              {clinic.overdue > 0 && <span className="text-destructive"> · {clinic.overdue} overdue</span>}
+            </span>
           </li>
         ))}
       </ul>

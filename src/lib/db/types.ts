@@ -319,6 +319,26 @@ isOneToOne: false
       referencedColumns: ["id","clinic_id"]
     }
                   ]
+                },"invoices": {
+                  Row: {
+                    "amount_paise": number,"clinic_id": string,"created_at": string,"due_on": string,"id": string,"number": number,"paid_at": string | null,"period_end": string,"period_start": string,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_paise": number,"clinic_id": string,"created_at"?: string,"due_on": string,"id"?: string,"number"?: never,"paid_at"?: string | null,"period_end": string,"period_start": string,"status"?: string
+                  }
+                  Update: {
+                    "amount_paise"?: number,"clinic_id"?: string,"created_at"?: string,"due_on"?: string,"id"?: string,"number"?: never,"paid_at"?: string | null,"period_end"?: string,"period_start"?: string,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "invoices_clinic_id_fkey"
+      columns: ["clinic_id"]
+isOneToOne: false
+      referencedRelation: "clinics"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"memberships": {
                   Row: {
                     "active": boolean,"branch_ids": (string)[] | null,"can_export": boolean,"can_refund": boolean,"clinic_id": string,"created_at": string,"id": string,"role": Database["public"]['Enums']["member_role"],"updated_at": string,"user_id": string
@@ -466,6 +486,20 @@ isOneToOne: false
       referencedRelation: "appointments"
       referencedColumns: ["id","clinic_id"]
     }
+                  ]
+                },"plans": {
+                  Row: {
+                    "active": boolean,"created_at": string,"id": string,"name": string,"period": string,"price_paise": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"created_at"?: string,"id"?: string,"name": string,"period": string,"price_paise": number
+                  }
+                  Update: {
+                    "active"?: boolean,"created_at"?: string,"id"?: string,"name"?: string,"period"?: string,"price_paise"?: number
+                  }
+                  Relationships: [
+                    
                   ]
                 },"platform_admins": {
                   Row: {
@@ -630,6 +664,32 @@ isOneToOne: false
       columns: ["clinic_id"]
 isOneToOne: false
       referencedRelation: "clinics"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"subscriptions": {
+                  Row: {
+                    "clinic_id": string,"plan_id": string,"started_on": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "clinic_id": string,"plan_id": string,"started_on"?: string
+                  }
+                  Update: {
+                    "clinic_id"?: string,"plan_id"?: string,"started_on"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "subscriptions_clinic_id_fkey"
+      columns: ["clinic_id"]
+isOneToOne: true
+      referencedRelation: "clinics"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "subscriptions_plan_id_fkey"
+      columns: ["plan_id"]
+isOneToOne: false
+      referencedRelation: "plans"
       referencedColumns: ["id"]
     }
                   ]
@@ -899,6 +959,14 @@ isOneToOne: true
         isOneToOne: false
         isSetofReturn: true
       } },
+"clinic_report":
+{ Args: { "p_branch"?: string,"p_clinic": string,"p_doctor"?: string,"p_from": string,"p_to": string }; Returns: {
+              "label": string,"section": string,"value": number
+            }[]
+                           },
+"close_invoice":
+{ Args: { "p_id": string,"p_status": string }; Returns: undefined
+                           },
 "confirm_appointment":
 { Args: { "p_id": string }; Returns: undefined
                            },
@@ -907,6 +975,9 @@ isOneToOne: true
                            },
 "create_clinic":
 { Args: { "p_name": string,"p_slug": string }; Returns: string
+                           },
+"create_invoice":
+{ Args: { "p_amount": number,"p_clinic": string,"p_due": string,"p_end": string,"p_start": string }; Returns: undefined
                            },
 "finish_event":
 { Args: { "p_conversation": string,"p_event": number,"p_mode": string,"p_replies": Json,"p_state": Json }; Returns: undefined
@@ -925,6 +996,22 @@ isOneToOne: true
                            },
 "merge_patients":
 { Args: { "p_drop": string,"p_keep": string }; Returns: undefined
+                           },
+"platform_clinics":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "id": string,"last_activity": string,"name": string,"overdue": number,"plan": string,"status": string
+            }[]
+                           },
+"platform_connection":
+{ Args: { "p_clinic": string }; Returns: Json
+                           },
+"platform_health":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"platform_usage":
+{ Args: { "p_month": string }; Returns: {
+              "category": string,"clinic_id": string,"clinic_name": string,"messages": number
+            }[]
                            },
 "public_clinic":
 { Args: { "p_slug": string }; Returns: {
@@ -975,6 +1062,9 @@ isOneToOne: true
 "save_pay_mode":
 { Args: { "p_clinic": string,"p_mode": string }; Returns: undefined
                            },
+"save_plan":
+{ Args: { "p_name": string,"p_period": string,"p_price": number }; Returns: undefined
+                           },
 "save_razorpay_keys":
 { Args: { "p_actor": string,"p_ciphertext": string,"p_clinic": string,"p_key_id": string,"p_mode": string }; Returns: undefined
                            },
@@ -1001,6 +1091,9 @@ isOneToOne: true
                            },
 "set_member_branches":
 { Args: { "p_branches": (string)[],"p_membership": string }; Returns: undefined
+                           },
+"set_subscription":
+{ Args: { "p_clinic": string,"p_plan": string }; Returns: undefined
                            },
 "start_payment":
 { Args: { "p_appointment": string,"p_contact": string }; Returns: {

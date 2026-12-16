@@ -19,9 +19,14 @@ async function createUser() {
   return { id: data.user.id, email };
 }
 
+export async function platformAdmin() {
+  const user = await createUser();
+  await admin.from("platform_admins").insert({ user_id: user.id }).throwOnError();
+  return user;
+}
+
 export async function createClinicOwner() {
-  const platform = await createUser();
-  await admin.from("platform_admins").insert({ user_id: platform.id }).throwOnError();
+  const platform = await platformAdmin();
   const session = createClient(url, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, options);
   await session.auth.signInWithPassword({ email: platform.email, password: PASSWORD });
   const name = `Clinic ${randomUUID().slice(0, 8)}`;
@@ -37,7 +42,7 @@ export async function createClinicOwner() {
       p_role: "owner",
     })
     .throwOnError();
-  return { email: owner.email, clinicId: clinic.data as string };
+  return { email: owner.email, clinicId: clinic.data as string, clinicName: name };
 }
 
 const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
