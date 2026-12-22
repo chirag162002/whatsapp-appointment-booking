@@ -25,7 +25,7 @@ Choices made while cutting:
 4. Open `/dev/simulator`, send "Hi" and book. The booking appears on Today.
 
 ## Glass look (2026-12-22, from your reference picture)
-White and blue glass, a top menu instead of the sidebar, and on Today a month to pick a day and the day's doctors. The reference's week calendar was not rebuilt; Today keeps its list. Only the top bar and pop-ups blur, to avoid the lag of the first glass try.
+White and blue glass, a top menu instead of the sidebar, and on Today a month to pick a day and the day's doctors. Today has a Day view (the list with buttons) and a Week view (a grid by hour, at your request); Day is the default because that is where patients are marked Arrived and Done. Only the top bar and pop-ups blur, to avoid the lag of the first glass try.
 
 ## Phases
 - [x] **0 Docs** (approved 2026-12-16)

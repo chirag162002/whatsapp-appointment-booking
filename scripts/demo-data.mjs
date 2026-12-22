@@ -63,6 +63,19 @@ const midnight = Date.parse(`${new Date().toLocaleDateString("en-CA", { timeZone
 const base = Math.min(Math.max(now, midnight + 75 * 60_000), midnight + 23 * 3_600_000 - 15 * 60_000);
 
 let phone = 9800000000 + Math.floor(Math.random() * 100000) * 100;
+// A few visits on the other days, so the week view has something to show.
+const today = (midnight + 5.5 * 3_600_000) / 86_400_000;
+const sinceMonday = (new Date(Math.round(today) * 86_400_000).getUTCDay() + 6) % 7;
+const others = ["Meena Pillai", "Rahul Bose", "Sunita Rao", "Ajay Mishra", "Pooja Shetty", "Karan Malhotra"];
+let next = 0;
+for (let offset = -sinceMonday; offset < 6 - sinceMonday; offset++) {
+  if (offset === 0) continue;
+  for (const [hour, doctor] of [[9, 0], [11, 1], [15, 0]].slice(0, 2 + (Math.abs(offset) % 2))) {
+    const minutes = (midnight + offset * 86_400_000 + hour * 3_600_000 - base) / 60_000;
+    day.push([others[next++ % others.length], doctor, minutes, offset < 0 ? "completed" : "booked"]);
+  }
+}
+
 for (const [name, doctor, minutes, status] of day) {
   const contact = await id("insert into public.contacts (clinic_id, phone) values ($1, $2)", [clinic, `+91${phone++}`]);
   const patient = await id("insert into public.patients (clinic_id, contact_id, name) values ($1, $2, $3)", [
@@ -76,7 +89,7 @@ for (const [name, doctor, minutes, status] of day) {
     `insert into public.appointments (clinic_id, branch_id, doctor_id, service_id, patient_id,
        start_at, end_at, block_end_at, mode, seat, status, source, fee_paise, delay_min)
      values ($1, $2, $3, $4, $5, $6, $7, $7, 'slot', 1, $8, 'phone', 50000, $9)`,
-    [clinic, branch, doctors[doctor], service, patient, start, end, status, doctor === 1 && status === "booked" ? 20 : 0],
+    [clinic, branch, doctors[doctor], service, patient, start, end, status, doctor === 1 && status === "booked" && Math.abs(minutes) < 180 ? 20 : 0],
   );
 }
 await db.end();

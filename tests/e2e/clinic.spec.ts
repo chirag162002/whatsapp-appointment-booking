@@ -28,6 +28,11 @@ test("desk books a walk-in and marks them done", async ({ page }) => {
   await expect(arrived).toContainText("Asha Verma");
   await fitsTheScreen(page);
 
+  await page.getByRole("link", { name: "Week", exact: true }).click();
+  const grid = page.getByRole("region", { name: "Week" });
+  await expect(grid.getByRole("link", { name: /Asha Verma/ })).toBeVisible();
+  await fitsTheScreen(page);
+
   await page.goto("/patients?q=asha");
   await page.getByRole("link", { name: "Asha Verma" }).click();
   await expect(page.getByText("Appointment messages: agreed")).toBeVisible();

@@ -10,7 +10,8 @@ const firstOf = (year: number, month: number) => new Date(Date.UTC(year, month, 
 /** Monday is the first column. */
 const MONDAY_FIRST = [...WEEKDAYS.slice(1), WEEKDAYS[0]!];
 
-export function MonthPicker({ date, today }: { date: string; today: string }) {
+/** `keep` carries the chosen view along when another day is picked. */
+export function MonthPicker({ date, today, keep }: { date: string; today: string; keep: string }) {
   const year = utc(date).getUTCFullYear();
   const month = utc(date).getUTCMonth();
   const first = firstOf(year, month);
@@ -25,7 +26,7 @@ export function MonthPicker({ date, today }: { date: string; today: string }) {
         {[-1, 1].map((step) => (
           <Link
             key={step}
-            href={`/?date=${firstOf(year, month + step)}`}
+            href={`/?date=${firstOf(year, month + step)}${keep}`}
             aria-label={step < 0 ? "Month before" : "Month after"}
             className={buttonVariants({ variant: "ghost", size: "icon" })}
           >
@@ -51,7 +52,7 @@ export function MonthPicker({ date, today }: { date: string; today: string }) {
           return (
             <Link
               key={day}
-              href={`/?date=${day}`}
+              href={`/?date=${day}${keep}`}
               prefetch={false}
               aria-current={day === date ? "date" : undefined}
               aria-label={utc(day).toLocaleDateString("en-IN", { timeZone: "UTC", day: "numeric", month: "long" })}

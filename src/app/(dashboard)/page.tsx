@@ -8,18 +8,28 @@ import { LiveRefresh } from "@/features/desk/live-refresh";
 import { listAppointments, type Row } from "@/features/desk/queries";
 import { UndoProvider } from "@/features/desk/quick-actions";
 import { Empty, Panel, Rows } from "@/features/desk/today";
+import { mondayOf, WeekGrid } from "@/features/desk/week";
 import { requireMember } from "@/lib/auth";
 import { addDays, istDay, todayIst } from "@/lib/time";
 
 const nowMs = () => Date.now();
-const heading = (date: string) =>
-  new Date(`${date}T00:00:00Z`).toLocaleDateString("en-IN", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" });
+const format = (date: string, options: Intl.DateTimeFormatOptions) =>
+  new Date(`${date}T00:00:00Z`).toLocaleDateString("en-IN", { timeZone: "UTC", ...options });
+const dayHeading = (date: string) => format(date, { weekday: "long", day: "numeric", month: "long" });
+const weekHeading = (monday: string) =>
+  `${format(monday, { day: "numeric", month: "short" })} to ${format(addDays(monday, 6), { day: "numeric", month: "short" })}`;
 
 export default async function TodayPage({ searchParams }: PageProps<"/">) {
   const { membership } = await requireMember();
   const today = todayIst();
-  const date = z.iso.date().catch(today).parse((await searchParams).date);
-  const rows = await listAppointments({ clinicId: membership.clinic_id, ...istDay(date) });
+  const params = await searchParams;
+  const date = z.iso.date().catch(today).parse(params.date);
+  const week = params.view === "week";
+  const keep = week ? "&view=week" : "";
+  const monday = mondayOf(date);
+  const range = week ? { from: istDay(monday).from, to: istDay(addDays(monday, 6)).to } : istDay(date);
+  const rows = await listAppointments({ clinicId: membership.clinic_id, ...range });
+  const ofDate = week ? rows.filter((r) => todayIst(new Date(r.start_at)) === date) : rows;
   const desk = membership.role !== "doctor";
   const now = nowMs();
   const of = (...statuses: Row["status"][]) => rows.filter((r) => statuses.includes(r.status));
@@ -46,28 +56,40 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
 
       <div className="grid items-start gap-3 lg:grid-cols-[18rem_minmax(0,1fr)] wide:gap-4">
         <aside className="surface max-lg:order-last">
-          <MonthPicker date={date} today={today} />
-          <DoctorsOfDay rows={rows} />
+          <MonthPicker date={date} today={today} keep={keep} />
+          <DoctorsOfDay rows={ofDate} />
         </aside>
 
         <div className="flex min-w-0 flex-col gap-3">
           <div className="surface flex flex-wrap items-center gap-2 p-2.5">
-            <h2 className="px-2 text-base font-bold">{heading(date)}</h2>
+            <h2 className="px-2 text-base font-bold">{week ? weekHeading(monday) : dayHeading(date)}</h2>
             {[-1, 1].map((step) => (
               <Link
                 key={step}
-                href={`/?date=${addDays(date, step)}`}
-                aria-label={step < 0 ? "Day before" : "Day after"}
+                href={`/?date=${addDays(date, step * (week ? 7 : 1))}${keep}`}
+                aria-label={`${week ? "Week" : "Day"} ${step < 0 ? "before" : "after"}`}
                 className={buttonVariants({ variant: "ghost", size: "icon" })}
               >
                 {step < 0 ? <ChevronLeft aria-hidden /> : <ChevronRight aria-hidden />}
               </Link>
             ))}
             {date !== today && (
-              <Link href="/" className={buttonVariants({ variant: "outline" })}>
+              <Link href={week ? "/?view=week" : "/"} className={buttonVariants({ variant: "outline" })}>
                 Back to today
               </Link>
             )}
+            <div role="group" aria-label="View" className="flex gap-1">
+              {[false, true].map((isWeek) => (
+                <Link
+                  key={String(isWeek)}
+                  href={`/?date=${date}${isWeek ? "&view=week" : ""}`}
+                  aria-current={week === isWeek ? "true" : undefined}
+                  className={buttonVariants({ variant: week === isWeek ? "default" : "outline" })}
+                >
+                  {isWeek ? "Week" : "Day"}
+                </Link>
+              ))}
+            </div>
             {rows.length > 0 && (
               <ul aria-label="Counts" className="ml-auto flex flex-wrap gap-x-3 gap-y-2 px-2">
                 {(["booked", "checked_in", "completed", "no_show"] as const).map((status) => (
@@ -80,7 +102,9 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
             )}
           </div>
 
-          {rows.length === 0 ? (
+          {week ? (
+            <WeekGrid monday={monday} rows={rows} today={today} now={now} />
+          ) : rows.length === 0 ? (
             <Panel title="Nothing booked">
               <Empty>{desk ? "Use Add booking to book someone." : "Nothing on your list."}</Empty>
             </Panel>

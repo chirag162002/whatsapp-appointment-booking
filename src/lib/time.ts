@@ -13,8 +13,8 @@ export const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday",
 export const istToIso = (date: string, time: string) =>
   new Date(`${date}T${time}:00+05:30`).toISOString();
 
-/** Today's date in India, as YYYY-MM-DD. */
-export const todayIst = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+/** The date in India, today's unless an instant is given, as YYYY-MM-DD. */
+export const todayIst = (at = new Date()) => at.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 
 export const formatTime = (value: string | Date) =>
   new Date(value).toLocaleTimeString("en-IN", {

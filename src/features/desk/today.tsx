@@ -7,7 +7,7 @@ import type { Row } from "./queries";
 import { MoveButton } from "./quick-actions";
 
 /** Each state has its own tint, so the day can be read at a glance. */
-const CARD: Partial<Record<Row["status"], string>> = {
+export const CARD: Partial<Record<Row["status"], string>> = {
   booked: "border-booked/25 bg-blue-soft/45",
   checked_in: "border-checked-in/30 bg-amber-soft/45",
   with_doctor: "border-with-doctor/25 bg-violet-soft/45",
