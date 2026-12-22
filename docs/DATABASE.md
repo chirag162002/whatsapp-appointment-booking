@@ -1,5 +1,7 @@
 # Database
 
+> Since 2026-12-22 the app serves one clinic and much of what follows was removed. See [PROGRESS.md](PROGRESS.md).
+
 ## Conventions
 - `id uuid` primary key, `created_at`/`updated_at timestamptz`. All instants are UTC. Weekly hours are local `time` values read in the clinic's timezone.
 - Tenant tables carry `clinic_id`. Child tables reference parents with composite keys `(parent_id, clinic_id)`, so a row can never point into another clinic.

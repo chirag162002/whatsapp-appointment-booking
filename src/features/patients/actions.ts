@@ -64,7 +64,7 @@ export async function savePatient(_: ActionState, form: FormData): Promise<Actio
 
 const consent = z.object({
   patientId: z.uuid(),
-  purpose: z.enum(["utility", "marketing"]),
+  purpose: z.literal("utility"),
   granted: z.stringbool(),
 });
 
@@ -80,19 +80,4 @@ export async function recordConsent(_: ActionState, form: FormData): Promise<Act
   if (error) return fromDbError(error);
   revalidatePath("/", "layout");
   return success("Recorded.");
-}
-
-const merge = z.object({ keep: z.uuid(), drop: z.uuid() });
-
-export async function mergePatients(_: ActionState, form: FormData): Promise<ActionState> {
-  const parsed = merge.safeParse(Object.fromEntries(form));
-  if (!parsed.success) return failure("Choose two records.");
-  const { supabase } = await desk();
-  const { error } = await supabase.rpc("merge_patients", {
-    p_keep: parsed.data.keep,
-    p_drop: parsed.data.drop,
-  });
-  if (error) return fromDbError(error);
-  revalidatePath("/", "layout");
-  redirect(`/patients/${parsed.data.keep}`);
 }

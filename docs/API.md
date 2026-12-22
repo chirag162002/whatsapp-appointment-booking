@@ -1,5 +1,7 @@
 # API
 
+> Since 2026-12-22 the app serves one clinic and much of what follows was removed. See [PROGRESS.md](PROGRESS.md).
+
 The dashboard uses **server actions**, not a public REST API. HTTP routes exist only for outside callers and downloads.
 
 ## HTTP routes

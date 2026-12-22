@@ -6,15 +6,15 @@ import type { Row, Status } from "./queries";
 
 const NEXT: Partial<Record<Status, [Status, string][]>> = {
   booked: [
-    ["checked_in", "Check in"],
+    ["checked_in", "Arrived"],
     ["no_show", "No-show"],
   ],
   checked_in: [
-    ["with_doctor", "Call in"],
-    ["no_show", "Left"],
+    ["completed", "Done"],
+    ["no_show", "No-show"],
   ],
-  with_doctor: [["completed", "Complete"]],
-  no_show: [["checked_in", "Arrived late"]],
+  with_doctor: [["completed", "Done"]],
+  no_show: [["checked_in", "Arrived"]],
 };
 
 /** One-tap moves that make sense now. The database has the final say. */
@@ -26,7 +26,7 @@ export function StatusButtons({ row, role }: { row: Row; role: Role }) {
     if (to === "no_show") return started;
     return to === "completed" || isToday;
   });
-  // Doctors run their own queue but do not cancel.
+  // Doctors see their own list but do not cancel.
   if (role !== "doctor" && (row.status === "booked" || row.status === "checked_in")) {
     moves.push(["cancelled", "Cancel"]);
   }

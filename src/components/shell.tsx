@@ -4,8 +4,7 @@
 import { Dialog } from "@base-ui/react/dialog";
 import { Menu } from "@base-ui/react/menu";
 import {
-  Activity, BarChart3, Bell, Building2, CalendarDays, CalendarPlus, ChevronDown, CreditCard, Home,
-  KeyRound, MoreHorizontal, Settings, Stethoscope, Target, Users, type LucideIcon,
+  Building2, CalendarPlus, ChevronDown, Home, Settings, Users, type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -15,31 +14,20 @@ import { ThemeToggle } from "@/components/theme-toggle";
 export const PRODUCT = "Clinic bookings";
 
 const ICONS: Record<string, LucideIcon> = {
-  Dashboard: Home,
-  Appointments: CalendarDays,
+  Today: Home,
+  "Add booking": CalendarPlus,
   Patients: Users,
-  CRM: Target,
-  Billing: CreditCard,
-  Clinical: Stethoscope,
-  Reports: BarChart3,
   Settings,
-  Clinics: Building2,
-  Usage: BarChart3,
-  Health: Activity,
-  "Two-step sign-in": KeyRound,
 };
 
 /** A page, or a group of pages under one heading. */
 export type NavItem = { label: string; href: string; more?: [label: string, href: string][] };
-type Choice = { id: string; name: string };
-
 type Props = {
   items: NavItem[];
   search?: ReactNode;
   account: string;
   signOut: () => Promise<void>;
-  clinic?: { current: Choice; all: Choice[]; switchTo: (form: FormData) => Promise<void> };
-  notices?: { label: string; href: string }[];
+  clinicName: string;
   children: ReactNode;
 };
 
@@ -48,7 +36,7 @@ const link =
 const on = "bg-[#0b5cd5] font-semibold hover:bg-[#0b5cd5]";
 
 const isHere = (path: string, href: string) =>
-  href === "/" || href === "/platform" ? path === href : path === href || path.startsWith(`${href}/`);
+  href === "/" ? path === href : path === href || path.startsWith(`${href}/`);
 const holds = (path: string, item: NavItem) => (item.more ?? [["", item.href]]).some(([, href]) => isHere(path, href!));
 
 function NavLink({ item, compact, onGo }: { item: NavItem; compact?: boolean; onGo?: () => void }) {
@@ -146,59 +134,15 @@ function Dropdown({ label, button, children }: { label: string; button: ReactNod
   );
 }
 
-function ClinicSwitcher({ current, all, switchTo }: NonNullable<Props["clinic"]>) {
-  const name = (
-    <span className="flex min-w-0 items-center gap-2">
-      <Building2 aria-hidden className="size-5 shrink-0 text-primary" />
-      <span className="truncate max-lg:sr-only">{current.name}</span>
-    </span>
-  );
-  if (all.length < 2) return <p className="flex shrink-0 items-center px-2 text-sm font-medium">{name}</p>;
-  return (
-    <Dropdown label="Switch clinic" button={name}>
-      {all.map((c) => (
-        <Menu.Item
-          key={c.id}
-          className={row}
-          onClick={() => {
-            const form = new FormData();
-            form.set("clinicId", c.id);
-            void switchTo(form);
-          }}
-        >
-          {c.name}
-        </Menu.Item>
-      ))}
-    </Dropdown>
-  );
-}
-
-function TopBar({ search, clinic, notices, account, signOut }: Omit<Props, "items" | "children">) {
+function TopBar({ search, clinicName, account, signOut }: Omit<Props, "items" | "children">) {
   return (
     <header className="sticky top-0 z-20 flex h-14 items-center gap-1 border-b border-border bg-card px-2 sm:gap-3 sm:px-4 wide:px-6">
-      {clinic && <ClinicSwitcher {...clinic} />}
+      <p className="flex shrink-0 items-center gap-2 px-2 text-sm font-medium">
+        <Building2 aria-hidden className="size-5 shrink-0 text-primary" />
+        <span className="truncate max-lg:sr-only">{clinicName}</span>
+      </p>
       <div className="flex min-w-0 flex-1 justify-center">{search}</div>
       <ThemeToggle />
-      {notices && (
-        <Dropdown
-          label={`Notifications, ${notices.length}`}
-          button={
-            <span className="relative">
-              <Bell aria-hidden className="size-5" />
-              {notices.length > 0 && (
-                <span aria-hidden className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-primary" />
-              )}
-            </span>
-          }
-        >
-          {notices.length === 0 && <p className="px-3 py-2 text-muted-foreground">Nothing needs you.</p>}
-          {notices.map((n) => (
-            <Menu.LinkItem key={n.href} className={row} render={<Link href={n.href} />}>
-              {n.label}
-            </Menu.LinkItem>
-          ))}
-        </Dropdown>
-      )}
       <Dropdown
         label="Your account"
         button={
@@ -211,9 +155,6 @@ function TopBar({ search, clinic, notices, account, signOut }: Omit<Props, "item
         }
       >
         <p className="truncate px-3 py-2 text-muted-foreground">{account}</p>
-        <Menu.LinkItem className={row} render={<Link href="/mfa" />}>
-          Two-step sign-in
-        </Menu.LinkItem>
         <Menu.Item className={row} onClick={() => void signOut()}>
           Sign out
         </Menu.Item>
@@ -222,47 +163,49 @@ function TopBar({ search, clinic, notices, account, signOut }: Omit<Props, "item
   );
 }
 
-const PHONE = ["Dashboard", "Appointments", "Patients", "Billing"];
-
 function BottomNav({ items }: { items: NavItem[] }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const tab =
     "flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-[11px] text-white/85 aria-[current]:bg-[#0b5cd5] aria-[current]:font-semibold aria-[current]:text-white";
-  const tabs = items.filter((i) => PHONE.includes(i.label) || items.length <= 5);
-  const rest = items.filter((i) => !tabs.includes(i) || i.more);
   return (
     <nav aria-label="Main tabs" className="surface-navy fixed inset-x-0 bottom-0 z-20 flex md:hidden">
-      {tabs.map((i) => {
+      {items.map((i) => {
         const Icon = ICONS[i.label] ?? Home;
+        if (!i.more) {
+          return (
+            <Link key={i.label} href={i.href} aria-current={holds(path, i) ? "page" : undefined} className={tab}>
+              <Icon aria-hidden className="size-5" />
+              {i.label}
+            </Link>
+          );
+        }
         return (
-          <Link key={i.label} href={i.href} aria-current={holds(path, i) ? "page" : undefined} className={tab}>
-            <Icon aria-hidden className="size-5" />
-            {i.label}
-          </Link>
+          <Dialog.Root key={i.label} open={open} onOpenChange={setOpen}>
+            <Dialog.Trigger className={tab} aria-current={holds(path, i) ? "page" : undefined}>
+              <Icon aria-hidden className="size-5" />
+              {i.label}
+            </Dialog.Trigger>
+            <Dialog.Portal>
+              <Dialog.Backdrop className="fixed inset-0 z-30 bg-[#0b2554]/40" />
+              <Dialog.Popup className="surface-navy fixed inset-x-0 bottom-0 z-40 flex max-h-[80vh] flex-col overflow-y-auto rounded-t-xl p-3 outline-none">
+                <Dialog.Title className="sr-only">{i.label}</Dialog.Title>
+                {i.more.map(([label, href]) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    onClick={() => setOpen(false)}
+                    aria-current={isHere(path, href) ? "page" : undefined}
+                    className={`${link} ${isHere(path, href) ? on : "text-white/85"}`}
+                  >
+                    {label}
+                  </Link>
+                ))}
+              </Dialog.Popup>
+            </Dialog.Portal>
+          </Dialog.Root>
         );
       })}
-      {rest.length > 0 && (
-        <Dialog.Root open={open} onOpenChange={setOpen}>
-          <Dialog.Trigger className={tab}>
-            <MoreHorizontal aria-hidden className="size-5" />
-            Menu
-          </Dialog.Trigger>
-          <Dialog.Portal>
-            <Dialog.Backdrop className="fixed inset-0 z-30 bg-[#0b2554]/40" />
-            <Dialog.Popup className="surface-navy fixed inset-x-0 bottom-0 z-40 flex max-h-[80vh] flex-col overflow-y-auto rounded-t-xl p-3 outline-none">
-              <Dialog.Title className="sr-only">More pages</Dialog.Title>
-              {rest.map((i) =>
-                i.more ? (
-                  <Group key={i.label} item={i} onGo={() => setOpen(false)} />
-                ) : (
-                  <NavLink key={i.label} item={i} onGo={() => setOpen(false)} />
-                ),
-              )}
-            </Dialog.Popup>
-          </Dialog.Portal>
-        </Dialog.Root>
-      )}
     </nav>
   );
 }

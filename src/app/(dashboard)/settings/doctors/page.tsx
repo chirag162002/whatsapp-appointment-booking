@@ -10,7 +10,7 @@ export default async function DoctorsPage() {
   const supabase = await createClient();
   const clinic = membership.clinic_id;
 
-  const [doctors, branches, services, logins] = await Promise.all([
+  const [doctors, branches, services] = await Promise.all([
     supabase
       .from("doctors")
       .select("*, doctor_branches(branch_id), doctor_services(service_id, fee_paise)")
@@ -18,22 +18,15 @@ export default async function DoctorsPage() {
       .order("display_name"),
     supabase.from("branches").select("id, name").eq("clinic_id", clinic).eq("active", true),
     supabase.from("services").select("id, name_en").eq("clinic_id", clinic).eq("active", true),
-    supabase
-      .from("memberships")
-      .select("user_id, profiles(email)")
-      .eq("clinic_id", clinic)
-      .eq("role", "doctor")
-      .eq("active", true),
   ]);
   if (doctors.error) throw doctors.error;
   if (branches.error) throw branches.error;
   if (services.error) throw services.error;
-  if (logins.error) throw logins.error;
 
   if (!branches.data.length || !services.data.length) {
     return (
       <p>
-        Add a <Link className="underline" href="/settings/branches">branch</Link> and a{" "}
+        Add a <Link className="underline" href="/settings/branches">clinic address</Link> and a{" "}
         <Link className="underline" href="/settings/services">service</Link> first.
       </p>
     );
@@ -44,23 +37,8 @@ export default async function DoctorsPage() {
       {doctor && <input type="hidden" name="id" value={doctor.id} />}
       <Field label="Doctor's name" name="displayName" defaultValue={doctor?.display_name} required />
       <Field label="Speciality" name="speciality" defaultValue={doctor?.speciality} />
-      <label className="flex flex-col gap-1.5 text-sm font-medium">
-        Login (a staff member with the doctor role)
-        <select
-          name="userId"
-          defaultValue={doctor?.user_id ?? ""}
-          className="h-9 rounded-md border bg-field px-2"
-        >
-          <option value="">No login</option>
-          {logins.data.map((login) => (
-            <option key={login.user_id} value={login.user_id}>
-              {login.profiles.email}
-            </option>
-          ))}
-        </select>
-      </label>
       <fieldset className="text-sm">
-        <legend className="font-medium">Branches</legend>
+        <legend className="font-medium">Location</legend>
         {branches.data.map((branch) => (
           <label key={branch.id} className="flex items-center gap-2 py-1">
             <input

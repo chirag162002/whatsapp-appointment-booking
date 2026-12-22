@@ -84,7 +84,6 @@ const doctor = z.object({
   id: optionalId,
   displayName: z.string().trim().min(2).max(80),
   speciality: z.string().trim().max(80),
-  userId: optionalId,
   active: checkbox,
   confirm: checkbox,
 });
@@ -106,13 +105,13 @@ export async function saveDoctor(_: ActionState, form: FormData): Promise<Action
   });
   if (fees.some((f) => f.fee === null)) return failure("Fees must be amounts in rupees.");
 
-  const { id, displayName, speciality, userId, active, confirm } = parsed.data;
+  const { id, displayName, speciality, active, confirm } = parsed.data;
   const { clinicId, supabase } = await owner();
   if (id && !active && !confirm) {
     const affected = await affectedByTurningOff(supabase, "doctor_id", id);
     if (affected.length) return warning(affected);
   }
-  const row = { display_name: displayName, speciality, user_id: userId ?? null };
+  const row = { display_name: displayName, speciality };
 
   const saved = id
     ? await supabase.from("doctors").update({ ...row, active }).eq("id", id).select("id").single()

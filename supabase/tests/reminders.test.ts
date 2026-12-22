@@ -243,20 +243,6 @@ describe("inbox", () => {
     chat = row!.id;
   });
 
-  it("marks chats unread and lets staff take over and reply", async () => {
-    const unread = () => sql("select unread, mode from public.conversations where id = $1", [chat]);
-    expect((await unread())[0]).toMatchObject({ unread: true });
-    await f.owner.client.rpc("mark_read", { p_conversation: chat });
-    expect((await unread())[0]).toMatchObject({ unread: false, mode: "bot" });
-
-    const reply = await f.owner.client.rpc("send_reply", { p_conversation: chat, p_body: "We will call." });
-    expect(reply.error).toBeNull();
-    expect((await unread())[0]).toMatchObject({ mode: "human" });
-    expect((await sentTo(p.contact)).at(-1)).toMatchObject({ kind: "staff", status: "sent" });
-    // The bot stays quiet: nothing has been added since the staff reply.
-    expect((await p.phone.say("ok")).map((m) => m.body)).toEqual(["We will call."]);
-  });
-
   it("blocks free text after 24 hours", async () => {
     await sql("update public.conversations set last_inbound_at = now() - interval '25 hours' where id = $1", [
       chat,
@@ -300,65 +286,6 @@ describe("inbox", () => {
     const report = await (await monitor(request(process.env.JOBS_SECRET!))).json();
     expect(report.alerts).toContain("A WhatsApp account needs attention");
     await f.owner.client.rpc("resume_sending", { p_clinic: f.clinic });
-  });
-});
-
-describe("follow-ups and broadcasts", () => {
-  let f: Fixture;
-  beforeAll(async () => {
-    f = await setUpWhatsApp(platform);
-  });
-
-  it("reminds on the follow-up date, once", async () => {
-    const p = await joined(f);
-    const due = addDays(todayIst(), 2);
-    const made = await f.owner.client.rpc("schedule_follow_up", {
-      p_patient: p.patient,
-      p_doctor: f.doctor,
-      p_due: due,
-    });
-    expect(made.error).toBeNull();
-    await remind(istToIso(due, "09:00"));
-    expect(await kinds(p.contact)).toEqual([]);
-    await remind(istToIso(due, "10:30"));
-    await remind(istToIso(due, "11:30"));
-    const rows = await sentTo(p.contact);
-    expect(rows).toHaveLength(1);
-    expect(rows[0]!.kind).toBe("followup");
-
-    await tap(f, p.phone, "Book", rows[0]!.wa_message_id!);
-    expect(p.phone.choices().map((c) => c.id)).toContain("who:new");
-  });
-
-  it("broadcasts only to people who agreed, and never for a child", async () => {
-    const yes = await joined(f);
-    const no = await joined(f);
-    const child = await joined(f, "Kid");
-    await sql("update public.patients set is_minor = true where id = $1", [child.patient]);
-    for (const patient of [yes.patient, child.patient]) {
-      await f.owner.client.rpc("record_consent", {
-        p_patient: patient,
-        p_purpose: "marketing",
-        p_granted: true,
-      });
-    }
-    expect((await f.owner.client.rpc("broadcast_audience", { p_clinic: f.clinic })).data).toBe(1);
-    const send = () =>
-      f.owner.client.rpc("send_broadcast", { p_clinic: f.clinic, p_body: "Open on\nSundays" });
-    expect((await send()).data).toBe(1);
-    expect((await send()).error?.message).toBe("ALREADY_SENT");
-
-    await drain(admin);
-    const rows = await sql<{ contact_id: string; body: string }>(
-      `select c.contact_id, m.body from public.messages m
-       join public.conversations c on c.id = m.conversation_id
-       where m.clinic_id = $1 and m.kind = 'broadcast'`,
-      [f.clinic],
-    );
-    expect(rows).toHaveLength(1);
-    expect(rows[0]!.contact_id).toBe(yes.contact);
-    expect(rows[0]!.body).toContain("Open on Sundays");
-    expect(await kinds(no.contact)).toEqual([]);
   });
 });
 

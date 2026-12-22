@@ -29,13 +29,14 @@ function Actions({ row, late }: { row: Row; late: boolean }) {
     return (
       <>
         {late && <MoveButton {...who} to="no_show" label="No-show" variant="ghost" />}
-        <MoveButton {...who} to="checked_in" label="Check in" />
+        <MoveButton {...who} to="checked_in" label="Arrived" />
       </>
     );
   }
-  if (row.status === "checked_in") return <MoveButton {...who} to="with_doctor" label="Call in" />;
-  if (row.status === "with_doctor") return <MoveButton {...who} to="completed" label="Complete" />;
-  if (row.status === "no_show") return <MoveButton {...who} to="checked_in" label="Arrived late" variant="outline" />;
+  if (row.status === "checked_in" || row.status === "with_doctor") {
+    return <MoveButton {...who} to="completed" label="Done" />;
+  }
+  if (row.status === "no_show") return <MoveButton {...who} to="checked_in" label="Arrived" variant="outline" />;
   return null;
 }
 

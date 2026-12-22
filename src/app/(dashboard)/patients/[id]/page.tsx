@@ -2,23 +2,15 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { ActionForm } from "@/components/action-form";
-import { Field } from "@/components/field";
-import { scheduleFollowUp } from "@/features/inbox/actions";
 import { STATUS_LABELS } from "@/features/desk/queries";
 import { recordConsent } from "@/features/patients/actions";
 import { PatientForm } from "@/features/patients/patient-form";
-import { RequestForm } from "@/features/privacy/request-form";
 import { requireMember } from "@/lib/auth";
 import { createClient } from "@/lib/db/server";
-import { addDays, formatDateTime, todayIst } from "@/lib/time";
-
-const PURPOSES = [
-  ["utility", "Appointment messages"],
-  ["marketing", "Offers and news"],
-] as const;
+import { formatDateTime } from "@/lib/time";
 
 export default async function PatientPage({ params }: PageProps<"/patients/[id]">) {
-  const { viewer, membership } = await requireMember();
+  const { membership } = await requireMember();
   const id = z.uuid().safeParse((await params).id).data;
   if (!id) notFound();
   const supabase = await createClient();
@@ -34,16 +26,7 @@ export default async function PatientPage({ params }: PageProps<"/patients/[id]"
   if (!patient) notFound();
   if (patient.merged_into) redirect(`/patients/${patient.merged_into}`);
 
-  // A doctor may only schedule under their own name.
-  let doctorQuery = supabase
-    .from("doctors")
-    .select("id, display_name")
-    .eq("clinic_id", membership.clinic_id)
-    .eq("active", true)
-    .order("display_name");
-  if (membership.role === "doctor") doctorQuery = doctorQuery.eq("user_id", viewer.userId);
-
-  const [family, visits, consents, doctors] = await Promise.all([
+  const [family, visits, consents] = await Promise.all([
     supabase
       .from("patients")
       .select("id, name, relation")
@@ -60,14 +43,14 @@ export default async function PatientPage({ params }: PageProps<"/patients/[id]"
       .from("consents")
       .select("id, purpose, granted, source, at")
       .eq("contact_id", patient.contact_id)
+      .eq("purpose", "utility")
       .order("id", { ascending: false }),
-    doctorQuery,
   ]);
-  if (doctors.error) throw doctors.error;
   if (family.error) throw family.error;
   if (visits.error) throw visits.error;
   if (consents.error) throw consents.error;
   const desk = membership.role !== "doctor";
+  const agreed = consents.data[0]?.granted ?? false;
 
   return (
     <div className="flex max-w-3xl flex-col gap-6">
@@ -79,9 +62,8 @@ export default async function PatientPage({ params }: PageProps<"/patients/[id]"
           {patient.is_minor && " · under 18"}
         </p>
         {desk && (
-          <p className="mt-2 flex gap-4 text-sm underline">
+          <p className="mt-2 text-sm underline">
             <Link href={`/book?patient=${id}`}>Book</Link>
-            <Link href={`/patients/merge?keep=${id}`}>Merge a duplicate</Link>
           </p>
         )}
       </div>
@@ -118,58 +100,26 @@ export default async function PatientPage({ params }: PageProps<"/patients/[id]"
       </section>
 
       <section className="surface p-4">
-        <h2 className="mb-2 text-base font-bold">WhatsApp consent</h2>
-        {PURPOSES.map(([purpose, label]) => {
-          const granted = consents.data.find((c) => c.purpose === purpose)?.granted ?? false;
-          return (
-            <div key={purpose} className="flex flex-wrap items-center justify-between gap-2 py-1">
-              <span className="text-sm">
-                {label}: <strong>{granted ? "agreed" : "not agreed"}</strong>
-              </span>
-              {desk && (
-                <ActionForm
-                  key={`${purpose}${granted}`}
-                  action={recordConsent}
-                  submit={granted ? "Withdraw" : "Record agreement"}
-                  variant="outline"
-                  className="flex flex-col items-end gap-1"
-                >
-                  <input type="hidden" name="patientId" value={id} />
-                  <input type="hidden" name="purpose" value={purpose} />
-                  <input type="hidden" name="granted" value={String(!granted)} />
-                </ActionForm>
-              )}
-            </div>
-          );
-        })}
-        <ul className="mt-2 text-xs text-muted-foreground">
-          {consents.data.map((c) => (
-            <li key={c.id}>
-              {formatDateTime(c.at)}: {c.purpose} {c.granted ? "agreed" : "withdrawn"} ({c.source})
-            </li>
-          ))}
-        </ul>
+        <h2 className="mb-2 text-base font-bold">WhatsApp messages</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-sm">
+            Appointment messages: <strong>{agreed ? "agreed" : "not agreed"}</strong>
+          </span>
+          {desk && (
+            <ActionForm
+              key={String(agreed)}
+              action={recordConsent}
+              submit={agreed ? "Withdraw" : "Record agreement"}
+              variant="outline"
+              className="flex flex-col items-end gap-1"
+            >
+              <input type="hidden" name="patientId" value={id} />
+              <input type="hidden" name="purpose" value="utility" />
+              <input type="hidden" name="granted" value={String(!agreed)} />
+            </ActionForm>
+          )}
+        </div>
       </section>
-
-      {doctors.data.length > 0 && (
-        <section className="surface p-4">
-          <h2 className="mb-2 text-base font-bold">Follow-up reminder</h2>
-          <ActionForm action={scheduleFollowUp} submit="Schedule reminder" reset>
-            <input type="hidden" name="patientId" value={id} />
-            <label className="flex flex-col gap-1 text-sm">
-              Doctor
-              <select name="doctorId" className="h-9 rounded-md border bg-field px-2">
-                {doctors.data.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.display_name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <Field label="Remind on" name="due" type="date" min={addDays(todayIst(), 1)} required />
-          </ActionForm>
-        </section>
-      )}
 
       {desk && (
         <details className="surface p-4">
@@ -184,8 +134,6 @@ export default async function PatientPage({ params }: PageProps<"/patients/[id]"
           />
         </details>
       )}
-
-      {desk && <RequestForm contactId={patient.contact_id} />}
     </div>
   );
 }

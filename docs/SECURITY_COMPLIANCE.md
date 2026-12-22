@@ -1,5 +1,7 @@
 # Security and compliance
 
+> Since 2026-12-22 the app serves one clinic and much of what follows was removed. See [PROGRESS.md](PROGRESS.md).
+
 This is an engineering design, not legal advice. **Have a lawyer review it before launch.** The official DPDP Rules text could not be fetched (government sites refused), so DPDP points below come from secondary summaries and are marked *verify*.
 
 ## Security controls

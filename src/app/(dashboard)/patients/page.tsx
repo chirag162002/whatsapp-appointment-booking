@@ -10,7 +10,6 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
   const q = String((await searchParams).q ?? "");
   const patients = await searchPatients(membership.clinic_id, q, 50);
   const desk = membership.role !== "doctor";
-  const canExport = membership.role === "owner" || (desk && membership.can_export);
 
   return (
     <div className="flex max-w-3xl flex-col gap-4">
@@ -21,11 +20,6 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
           Search
         </Button>
       </form>
-      {canExport && (
-        <a href="/api/exports/patients" className="text-sm underline">
-          Download all as CSV
-        </a>
-      )}
       {patients.length === 0 && <p className="text-sm">No results.</p>}
       <ul aria-label="Patients" className="divide-y text-sm">
         {patients.map((p) => (

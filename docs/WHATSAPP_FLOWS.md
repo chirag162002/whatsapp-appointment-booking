@@ -1,5 +1,7 @@
 # WhatsApp conversations
 
+> Since 2026-12-22 the app serves one clinic and much of what follows was removed. See [PROGRESS.md](PROGRESS.md).
+
 ## Connecting a clinic
 1. Owner clicks **Connect WhatsApp**: Meta Embedded Signup (v4). We are the Tech Provider.
 2. We store the account IDs and encrypted token, register the number, subscribe to webhooks.

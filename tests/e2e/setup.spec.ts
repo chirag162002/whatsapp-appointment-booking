@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createClinicOwner, PASSWORD } from "./helpers";
+import { createClinicOwner, signIn } from "./helpers";
 
 // A week ahead, in India.
 const date = new Date(Date.now() + 7 * 86_400_000).toLocaleDateString("en-CA", {
@@ -11,19 +11,13 @@ const weekday = new Date(`${date}T00:00:00Z`).toLocaleDateString("en-GB", {
 });
 
 test("owner sets up a clinic and sees the right slots", async ({ page }) => {
-  await page.goto("/login");
-  await page.getByLabel("Email").fill((await createClinicOwner()).email);
-  await page.getByLabel("Password").fill(PASSWORD);
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("heading", { name: "Dashboard", exact: true })).toBeVisible();
-
-  await page.goto("/onboarding");
-  await expect(page.getByText("To do")).toHaveCount(4);
+  await signIn(page, (await createClinicOwner()).email);
 
   await page.goto("/settings/branches");
-  await page.getByLabel("Branch name").fill("MG Road");
-  await page.getByRole("button", { name: "Add branch" }).click();
-  await expect(page.getByRole("status")).toHaveText("Saved.");
+  await page.getByLabel("Name").fill("MG Road");
+  await page.getByLabel("Phone").fill("080 4000 1234");
+  await page.getByRole("button", { name: "Add address" }).click();
+  await expect(page.locator("summary", { hasText: "MG Road" })).toBeVisible();
 
   await page.goto("/settings/services");
   await page.getByLabel("Service name").fill("Consultation");
@@ -52,9 +46,6 @@ test("owner sets up a clinic and sees the right slots", async ({ page }) => {
   // The same hours again overlap.
   await addHours.getByRole("button", { name: "Add hours" }).click();
   await expect(addHours.getByRole("status")).toContainText("overlap");
-
-  await page.goto("/onboarding");
-  await expect(page.getByText("Ready to take bookings.")).toBeVisible();
 
   await page.goto(`/settings/schedules?date=${date}`);
   const slots = page.getByRole("list", { name: "Slots" }).getByRole("listitem");

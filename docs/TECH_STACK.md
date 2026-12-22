@@ -1,5 +1,7 @@
 # Tech stack
 
+> Since 2026-12-22 the app serves one clinic and much of what follows was removed. See [PROGRESS.md](PROGRESS.md).
+
 Versions checked 2026-12-16 against the npm registry. Exact versions are pinned in `package.json` in Phase 1.
 
 | Area | Choice | Why |

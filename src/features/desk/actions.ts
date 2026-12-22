@@ -88,14 +88,6 @@ export async function setStatus(_: ActionState, form: FormData): Promise<ActionS
   return error ? fromDbError(error) : done("Done.");
 }
 
-export async function handBack(_: ActionState, form: FormData): Promise<ActionState> {
-  const id = z.uuid().safeParse(form.get("id"));
-  if (!id.success) return failure("Invalid request.");
-  const supabase = await session();
-  const { error } = await supabase.rpc("hand_back", { p_conversation: id.data });
-  return error ? fromDbError(error) : done("Handed back.");
-}
-
 export async function undoStatus(id: string): Promise<ActionState> {
   const parsed = z.uuid().safeParse(id);
   if (!parsed.success) return failure("Invalid request.");
@@ -104,20 +96,16 @@ export async function undoStatus(id: string): Promise<ActionState> {
   return error ? fromDbError(error) : done("Undone.");
 }
 
-const delay = z.object({
-  doctorId: z.uuid(),
-  branchId: z.uuid(),
-  minutes: z.coerce.number().int().min(0).max(240),
-});
+const serial = z.coerce.number().int().positive().optional();
+const handled = z.object({ message: serial, notice: serial });
 
-export async function announceDelay(_: ActionState, form: FormData): Promise<ActionState> {
-  const parsed = delay.safeParse(Object.fromEntries(form));
-  if (!parsed.success) return failure("Enter a delay between 0 and 240 minutes.");
+export async function markHandled(_: ActionState, form: FormData): Promise<ActionState> {
+  const parsed = handled.safeParse(Object.fromEntries(form));
+  if (!parsed.success) return failure("Invalid request.");
   const supabase = await session();
-  const { error } = await supabase.rpc("set_delay", {
-    p_doctor: parsed.data.doctorId,
-    p_branch: parsed.data.branchId,
-    p_minutes: parsed.data.minutes,
+  const { error } = await supabase.rpc("mark_handled", {
+    p_message: parsed.data.message,
+    p_notice: parsed.data.notice,
   });
-  return error ? fromDbError(error) : done("Delay saved.");
+  return error ? fromDbError(error) : done("Noted.");
 }

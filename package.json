@@ -15,8 +15,7 @@
     "test:e2e": "playwright test",
     "db:types": "node scripts/gen-types.mjs",
     "env:local": "node scripts/local-env.mjs",
-    "admin:create": "node --env-file=.env.local scripts/create-platform-admin.mjs",
-    "admin:reset-mfa": "node --env-file=.env.local scripts/reset-mfa.mjs",
+    "clinic:setup": "node --env-file=.env.local scripts/setup-clinic.mjs",
     "demo:data": "node --env-file=.env.local scripts/demo-data.mjs"
   },
   "dependencies": {

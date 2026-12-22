@@ -17,7 +17,7 @@ export default function LoginPage() {
         />
       </ActionForm>
       <p className="text-sm text-muted-foreground">
-        Forgot your password? Ask your clinic owner for a new link.
+        Forgot your password? Make a new link with the clinic setup command.
       </p>
     </main>
   );

@@ -1,6 +1,28 @@
 # Progress
 
-**Next step:** you verify Phase 8, then work through **Before launch**.
+**Next step:** you check the simplified app, then set up the Meta WhatsApp account.
+
+## Simplified to one clinic (2026-12-22, your decision)
+The product is now WhatsApp booking and a dashboard for **one clinic**. Where the older sections and docs below differ, this section is right.
+
+**Kept:** WhatsApp booking, rescheduling and cancelling, confirmations and reminders; Today (Arrived, Done, No-show); Add booking; Patients; Settings (clinic, doctors, services and fees, timings and holidays, WhatsApp); one login; the public privacy notice.
+
+**Removed:** many clinics and the platform admin, online payments, subscription billing, broadcasts, reports, follow-ups, the chat inbox, staff roles, two-step sign-in, the audit and privacy screens, the queue and calendar screens, patient merge, CSV export, Meta's Embedded Signup.
+
+Choices made while cutting:
+- The code is deleted and stays in Git history (last full version: `06c0e7e`). Database tables are left in place, unused, so nothing is lost and it can be undone.
+- One new migration (010) lets a patient go from Arrived straight to Done.
+- Today has a date box, the only way to look at other days now.
+- A message that did not reach a patient still shows on every screen with their number, so someone can phone them.
+- "Talk to staff" in the chat became "Call the clinic": there is no inbox to reply from.
+- WhatsApp is connected by pasting three values from Meta.
+- **Your side:** there is no screen to export or erase a patient's data. Such requests (DPDP) must be handled by hand in the database.
+
+### Verify
+1. Start Docker, then `npx supabase start` and `npx supabase migration up`.
+2. `npm run clinic:setup -- you@example.com "Your Clinic" 9876543210`, then open the printed link and set a password.
+3. `npm run dev`, sign in, add a doctor, a service and timings under Settings.
+4. Open `/dev/simulator`, send "Hi" and book. The booking appears on Today.
 
 ## Phases
 - [x] **0 Docs** (approved 2026-12-16)

@@ -1,5 +1,7 @@
 # Deployment
 
+> Since 2026-12-22 the app serves one clinic and much of what follows was removed. See [PROGRESS.md](PROGRESS.md).
+
 ## Environments
 | | Local | Test | Production |
 |---|---|---|---|

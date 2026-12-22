@@ -1,5 +1,7 @@
 # Product requirements
 
+> Since 2026-12-22 the app serves one clinic and much of what follows was removed. See [PROGRESS.md](PROGRESS.md).
+
 ## Product
 Appointment booking for doctor-led clinics in India. Patients book on the clinic's own WhatsApp number. Staff run the day from a web dashboard.
 

@@ -4,7 +4,6 @@ import { z } from "zod";
 import { LiveRefresh } from "@/features/desk/live-refresh";
 import { APPOINTMENT_FIELDS, STATUS_LABELS, type Row } from "@/features/desk/queries";
 import { StatusButtons } from "@/features/desk/status-buttons";
-import { PaymentPanel } from "@/features/payments/panel";
 import { requireMember } from "@/lib/auth";
 import { createClient } from "@/lib/db/server";
 import { formatRupees } from "@/lib/money";
@@ -60,7 +59,7 @@ export default async function AppointmentPage({
         )}
         <dt className="text-muted-foreground">Doctor</dt>
         <dd>{a.doctors.display_name}</dd>
-        <dt className="text-muted-foreground">Branch</dt>
+        <dt className="text-muted-foreground">Clinic</dt>
         <dd>{a.branches.name}</dd>
         <dt className="text-muted-foreground">Service</dt>
         <dd>
@@ -77,9 +76,6 @@ export default async function AppointmentPage({
         <Link href={`/book?reschedule=${a.id}`} className="text-sm underline">
           Reschedule
         </Link>
-      )}
-      {membership.role !== "doctor" && (
-        <PaymentPanel appointmentId={a.id} feePaise={a.fee_paise} status={a.status} membership={membership} />
       )}
       <section>
         <h2 className="mb-2 text-base font-bold">History</h2>

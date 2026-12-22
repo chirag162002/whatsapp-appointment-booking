@@ -8,7 +8,7 @@ const config = [
   {
     // The secret key bypasses row-level security: only these places may use it.
     files: ["src/**/*.{ts,tsx}"],
-    ignores: ["src/lib/db/admin.ts", "src/features/staff/**", "src/app/api/**"],
+    ignores: ["src/lib/db/admin.ts", "src/app/api/**"],
     rules: {
       "no-restricted-imports": [
         "error",

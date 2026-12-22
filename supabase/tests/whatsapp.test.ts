@@ -253,14 +253,11 @@ describe("chat booking", () => {
     expect(rows).toEqual([]);
   });
 
-  it("goes quiet for staff until handed back", async () => {
+  it("tells a patient who asks for staff to call, and carries on", async () => {
     const p = phoneOf(f);
     await p.join();
     await p.say("human");
-    expect(p.text()).toContain("staff will reply");
-    expect(await p.say("hello?")).toEqual([]);
-    const { data } = await f.owner.client.from("conversations").select("id").eq("mode", "human");
-    expect((await f.owner.client.rpc("hand_back", { p_conversation: data![0]!.id })).error).toBeNull();
+    expect(p.text()).toContain("Please call the clinic");
     await p.say("menu");
     expect(p.choices().map((c) => c.id)).toContain("menu:book");
   });

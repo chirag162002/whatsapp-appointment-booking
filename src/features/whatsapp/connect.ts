@@ -1,11 +1,11 @@
-// Connecting a clinic's number, and creating its templates and booking form.
+// Connecting the clinic's number, and creating its templates and booking form.
 // Called only after the caller's permission has been checked, with the
 // server's database client.
 import * as Sentry from "@sentry/nextjs";
 import { createPrivateKey, createPublicKey, randomInt } from "node:crypto";
 import { must, type Db } from "@/features/bot/data";
 import { encrypt } from "@/lib/crypto";
-import { appUrl, serverEnv, whatsappMode } from "@/lib/env";
+import { appUrl, whatsappMode } from "@/lib/env";
 import { graphUrl } from "@/lib/whatsapp/client";
 import { FLOW_JSON } from "./flow-json";
 import { TEMPLATES, templateRequest } from "./templates";
@@ -23,21 +23,6 @@ async function graph<T>(token: string, path: string, body?: object | FormData | 
   const data = await response.json().catch(() => null);
   if (!response.ok) throw new ConnectError(data?.error?.message ?? `Meta returned ${response.status}`);
   return data as T;
-}
-
-/** Turns the one-time code from Embedded Signup into the business's token. */
-export async function exchangeCode(code: string) {
-  const query = new URLSearchParams({
-    client_id: serverEnv("META_APP_ID"),
-    client_secret: serverEnv("META_APP_SECRET"),
-    code,
-  });
-  const response = await fetch(`${graphUrl()}/oauth/access_token?${query}`, {
-    signal: AbortSignal.timeout(15_000),
-  });
-  const data = await response.json().catch(() => null);
-  if (!data?.access_token) throw new ConnectError("Meta did not accept the sign-up code. Try again.");
-  return data.access_token as string;
 }
 
 type Connection = {
@@ -112,7 +97,7 @@ async function provision(db: Db, c: Connection) {
             clinic_id: c.clinicId,
             name: template.name,
             language,
-            category: template.category ?? "UTILITY",
+            category: "UTILITY",
           }),
         );
       });

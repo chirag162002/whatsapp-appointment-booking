@@ -6,9 +6,9 @@ export type Status = Database["public"]["Enums"]["appointment_status"];
 export const STATUS_LABELS: Record<Status, string> = {
   held: "Being booked",
   booked: "Booked",
-  checked_in: "Checked in",
+  checked_in: "Arrived",
   with_doctor: "With doctor",
-  completed: "Completed",
+  completed: "Done",
   no_show: "No-show",
   cancelled: "Cancelled",
   expired: "Expired",

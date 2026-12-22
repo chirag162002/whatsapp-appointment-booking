@@ -26,7 +26,7 @@ const clinic = await id("insert into public.clinics (name, slug) values ($1, $2)
   `demo-${Date.now()}`,
 ]);
 await db.query("insert into public.memberships (clinic_id, user_id, role) values ($1, $2, 'owner')", [clinic, owner]);
-const branch = await id("insert into public.branches (clinic_id, name) values ($1, 'Indiranagar')", [clinic]);
+const branch = await id("insert into public.branches (clinic_id, name, phone) values ($1, 'Indiranagar', '080 4000 1234')", [clinic]);
 const service = await id(
   "insert into public.services (clinic_id, name_en, fee_paise) values ($1, 'Consultation', 50000)",
   [clinic],

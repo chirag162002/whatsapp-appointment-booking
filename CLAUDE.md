@@ -1,6 +1,7 @@
-# Clinic booking SaaS (India)
+# Clinic booking (India)
 
-Patients book on WhatsApp. Clinic staff use a web dashboard. Multi-tenant.
+One clinic. Patients book on WhatsApp; the clinic uses a small web dashboard. Keep it simple: no new screens or features unless asked.
+The database still has its multi-clinic tables and rules; leave them.
 Specs live in `docs/`. Start each session with `docs/PROGRESS.md`.
 
 ## Workflow
@@ -10,27 +11,27 @@ Specs live in `docs/`. Start each session with `docs/PROGRESS.md`.
 - No new services or paid add-ons without approval.
 
 ## Stack
-Next.js 16 (App Router, `proxy.ts`), TypeScript 6, Tailwind 4, shadcn/ui, Supabase (Mumbai), Vercel (`bom1`), Razorpay, Meta Cloud API, Sentry, Vitest, Playwright. Node 22.12+, npm.
+Next.js 16 (App Router, `proxy.ts`), TypeScript 6, Tailwind 4, shadcn/ui, Supabase (Mumbai), Vercel (`bom1`), Meta Cloud API, Sentry, Vitest, Playwright. Node 22.12+, npm.
 
 ## Commands
 - `npm run dev` app, `npx supabase start` local database (needs Docker)
-- `npm run env:local` write `.env.local`, `npm run admin:create -- <email>` first platform admin
+- `npm run env:local` write `.env.local`, `npm run clinic:setup -- <email> "<name>" <phone>` create the clinic and its login
 - `npm run lint`, `npm run typecheck`
 - `npm test` unit and database tests, `npm run test:e2e` Playwright
 - `npx supabase db reset` rebuild from migrations and seed
 - `npm run db:types` regenerate `src/lib/db/types.ts`
 
 ## Layout
-- `src/app` routes (`(dashboard)`, `(platform)`, `api`)
+- `src/app` routes (`(dashboard)`, `api`)
 - `src/features/<name>` business logic, one folder per feature
-- `src/lib` shared clients (db, whatsapp, razorpay, crypto, time)
+- `src/lib` shared clients (db, crypto, time)
 - `supabase/migrations`, `supabase/seed.sql`, `supabase/tests`
 - `tests/e2e`, `messages/en.json`, `messages/hi.json`
 
 ## Hard rules
 - Every tenant table has `clinic_id`, RLS on, explicit grants, and a cross-tenant test.
 - Double booking is prevented by database constraints, never only by app code.
-- The secret Supabase key is used only in webhooks, jobs, platform code and staff invites (`src/lib/db/admin.ts`; lint enforces it).
+- The secret Supabase key is used only in webhooks, jobs and setup (`src/lib/db/admin.ts`; lint enforces it).
 - Verify webhook signatures on the raw body. Save the event before processing. Process once.
 - Outside the 24-hour window send approved templates only. Marketing needs its own opt-in.
 - Never ask for or store symptoms, diagnosis, reports or prescriptions. Do not download patient media.

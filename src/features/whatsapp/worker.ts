@@ -8,7 +8,6 @@ import type { Database, Json } from "@/lib/db/types";
 import { sendMessage, type Payload } from "@/lib/whatsapp/client";
 import { consented, processNotices } from "./notices";
 import { actionOf } from "./templates";
-import { handleRazorpay, processPayments } from "@/features/payments/service";
 
 type Event = Database["public"]["Tables"]["webhook_events"]["Row"];
 type Status = Database["public"]["Enums"]["message_status"];
@@ -87,7 +86,6 @@ async function contactFor(db: Db, clinicId: string, message: Inbound) {
 async function tapped(db: Db, conversationId: string, message: Inbound): Promise<Input | null> {
   const action = message.button && actionOf(message.button.text);
   if (!action) return null;
-  if (action === "stop") return { kind: "text", text: "stop" };
   const original = message.context?.id
     ? must(
         await db
@@ -104,7 +102,7 @@ async function tapped(db: Db, conversationId: string, message: Inbound): Promise
 async function handleMessage(db: Db, event: Event, message: Inbound) {
   const clinicId = event.clinic_id!;
   const [clinic, account, contact] = await Promise.all([
-    db.from("clinics").select("id, name, slug, status, pay_mode").eq("id", clinicId).single().then(must),
+    db.from("clinics").select("id, name, slug, status").eq("id", clinicId).single().then(must),
     db.from("whatsapp_accounts").select("flow_id").eq("clinic_id", clinicId).single().then(must),
     contactFor(db, clinicId, message),
   ]);
@@ -141,12 +139,7 @@ async function handleMessage(db: Db, event: Event, message: Inbound) {
         language: contact.language as Language,
         opted_out_at: contact.opted_out_at,
       },
-      conversation: {
-        id: conversation.id,
-        mode: conversation.mode as "bot" | "human",
-        state: conversation.state as State,
-        lastInboundAt: conversation.last_inbound_at,
-      },
+      conversation: { id: conversation.id, state: conversation.state as State },
       messageId: message.id,
     },
     (await tapped(db, conversation.id, message)) ?? input,
@@ -168,15 +161,10 @@ async function handleMessage(db: Db, event: Event, message: Inbound) {
       p_event: event.id,
       p_conversation: conversation.id,
       p_state: outcome.state,
-      p_mode: outcome.mode,
+      p_mode: "bot",
       p_replies: replies.map((payload) => ({ payload, body: preview(payload) })) as Json,
     }),
   );
-}
-
-async function handlePayment(db: Db, event: Event, stored: Parameters<typeof handleRazorpay>[2]) {
-  await handleRazorpay(db, event.clinic_id!, stored);
-  must(await db.from("webhook_events").update({ processed_at: new Date().toISOString() }).eq("id", event.id));
 }
 
 const RANK: Record<string, Status[]> = {
@@ -241,13 +229,12 @@ export async function processEvents(db: Db, deadline = Date.now() + 40_000) {
       const payload = event.payload as
         | { type: "message"; message: Inbound }
         | { type: "status"; status: Delivery }
-        | { type: "template"; value: TemplateUpdate }
-        | Parameters<typeof handleRazorpay>[2];
+        | { type: "template"; value: TemplateUpdate };
       try {
         if (payload.type === "message") await handleMessage(db, event, payload.message);
-        else if (payload.type === "razorpay") await handlePayment(db, event, payload);
         else if (payload.type === "status") await handleStatus(db, event, payload.status);
-        else await handleTemplate(db, event, payload.value);
+        else if (payload.type === "template") await handleTemplate(db, event, payload.value);
+        else must(await db.from("webhook_events").update({ processed_at: new Date().toISOString() }).eq("id", event.id));
       } catch (error) {
         Sentry.captureException(error);
         const dead = event.attempts >= MAX_ATTEMPTS;
@@ -280,8 +267,7 @@ async function deliver(db: Db, message: Message): Promise<Change> {
   const payload = message.payload as Payload;
   if (message.business_initiated) {
     // Agreement may have been withdrawn while the message waited.
-    const purpose = message.kind === "broadcast" ? "marketing" : "utility";
-    const allowed = await consented(db, conversation.contact_id, purpose);
+    const allowed = await consented(db, conversation.contact_id);
     if (conversation.contacts.opted_out_at || !allowed) return { status: "cancelled" };
   }
   // Outside 24 hours of their last message only approved templates may be sent.
@@ -330,7 +316,6 @@ export async function sendDue(db: Db, deadline = Date.now() + 15_000) {
 
 export async function drain(db: Db) {
   await processEvents(db);
-  await processPayments(db);
   // After events, so a STOP is seen before anything new is queued.
   await processNotices(db);
   await sendDue(db);

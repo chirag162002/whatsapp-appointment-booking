@@ -1,60 +1,37 @@
 import { createClient } from "@supabase/supabase-js";
 import { expect, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
-import { enrol, totp } from "../../supabase/tests/totp";
+import { Client } from "pg";
 
 export const PASSWORD = "test-password-123";
-/** The first sign-in of a platform admin: set up the authenticator app. */
-export async function setUpSecondStep(page: Page) {
-  await expect(page).toHaveURL(/\/mfa$/);
-  await page.getByRole("button", { name: "Set up" }).click();
-  const secret = await page.getByTestId("totp-secret").innerText();
-  await page.getByLabel("6-digit code").fill(totp(secret));
-  await page.getByRole("button", { name: "Verify" }).click();
-  return secret;
-}
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 if (!url.startsWith("http://127.0.0.1")) throw new Error("E2E tests run on local Supabase only.");
-export const options = { auth: { persistSession: false } };
+const options = { auth: { persistSession: false } };
 const admin = createClient(url, process.env.SUPABASE_SECRET_KEY!, options);
 
-async function createUser() {
-  const email = `${randomUUID()}@example.test`;
-  const { data, error } = await admin.auth.admin.createUser({
-    email,
-    password: PASSWORD,
-    email_confirm: true,
-  });
-  if (error) throw error;
-  return { id: data.user.id, email };
-}
-
-export async function platformAdmin() {
-  const user = await createUser();
-  await admin.from("platform_admins").insert({ user_id: user.id }).throwOnError();
-  return user;
-}
-
+/** A clinic with its one owner login and an address, as the setup command makes it. */
 export async function createClinicOwner() {
-  const platform = await platformAdmin();
-  const session = createClient(url, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, options);
-  await session.auth.signInWithPassword({ email: platform.email, password: PASSWORD });
-  await enrol(session.auth.mfa);
+  const email = `${randomUUID()}@example.test`;
+  const user = await admin.auth.admin.createUser({ email, password: PASSWORD, email_confirm: true });
+  if (user.error) throw user.error;
   const name = `Clinic ${randomUUID().slice(0, 8)}`;
-  const clinic = await session
-    .rpc("create_clinic", { p_name: name, p_slug: name.toLowerCase().replace(" ", "-") })
-    .throwOnError();
-  const owner = await createUser();
-  await admin
-    .rpc("add_membership", {
-      p_actor: platform.id,
-      p_clinic: clinic.data,
-      p_user: owner.id,
-      p_role: "owner",
-    })
-    .throwOnError();
-  return { email: owner.email, clinicId: clinic.data as string, clinicName: name };
+  const db = new Client({ connectionString: process.env.SUPABASE_DB_URL });
+  await db.connect();
+  try {
+    const clinic = await db.query("insert into public.clinics (name, slug) values ($1, $2) returning id", [
+      name,
+      name.toLowerCase().replace(" ", "-"),
+    ]);
+    const clinicId = clinic.rows[0].id as string;
+    await db.query("insert into public.memberships (clinic_id, user_id, role) values ($1, $2, 'owner')", [
+      clinicId,
+      user.data.user.id,
+    ]);
+    return { email, clinicId, clinicName: name };
+  } finally {
+    await db.end();
+  }
 }
 
 const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
@@ -62,11 +39,7 @@ const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" 
 /** A clinic with one doctor sitting all of today, so the test works at any hour. */
 export async function readyClinic() {
   const owner = await createClinicOwner();
-  const db = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-    options,
-  );
+  const db = createClient(url, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, options);
   await db.auth.signInWithPassword({ email: owner.email, password: PASSWORD });
   const clinic_id = owner.clinicId;
   const add = async (table: string, row: object) =>
@@ -85,6 +58,14 @@ export async function readyClinic() {
     slot_min: 5,
   });
   return owner.email;
+}
+
+export async function signIn(page: Page, email: string) {
+  await page.goto("/login");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(PASSWORD);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("heading", { name: "Today", exact: true })).toBeVisible();
 }
 
 export const fitsTheScreen = async (page: Page) => {

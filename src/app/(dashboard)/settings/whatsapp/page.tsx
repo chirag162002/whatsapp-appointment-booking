@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
-import { resumeSending } from "@/features/inbox/actions";
+import { Field } from "@/components/field";
+import { Button } from "@/components/ui/button";
+import { resumeSending } from "@/features/whatsapp/actions";
 import { requireMember } from "@/lib/auth";
 import { createClient } from "@/lib/db/server";
 import { whatsappMode } from "@/lib/env";
-import { EmbeddedSignup } from "./embedded-signup";
 
 export default async function WhatsAppPage() {
   const { membership } = await requireMember(["owner"]);
@@ -16,8 +17,6 @@ export default async function WhatsAppPage() {
   if (account.error) throw account.error;
   if (templates.error) throw templates.error;
   const a = account.data;
-  const appId = process.env.NEXT_PUBLIC_META_APP_ID;
-  const configId = process.env.NEXT_PUBLIC_META_CONFIG_ID;
 
   return (
     <div className="flex max-w-3xl flex-col gap-5">
@@ -51,10 +50,22 @@ export default async function WhatsAppPage() {
           </Link>
           .
         </p>
-      ) : appId && configId ? (
-        <EmbeddedSignup appId={appId} configId={configId} connected={Boolean(a)} />
       ) : (
-        <p className="text-sm">Ask the platform team to connect your number.</p>
+        <form action="/api/whatsapp/connect" method="post" className="surface flex flex-col gap-3 p-4">
+          <h2 className="text-base font-bold">{a ? "Change the number" : "Connect your number"}</h2>
+          <p className="text-sm text-muted-foreground">
+            Copy these from your app on developers.facebook.com. The token is stored encrypted and never shown again.
+          </p>
+          <Field label="WhatsApp Business Account ID" name="wabaId" inputMode="numeric" required />
+          <Field label="Phone number ID" name="phoneNumberId" inputMode="numeric" required />
+          <Field label="Permanent access token" name="token" type="password" autoComplete="off" required />
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" name="register" /> This number is not yet registered on the Cloud API
+          </label>
+          <Button type="submit" className="self-start">
+            Connect
+          </Button>
+        </form>
       )}
       <p className="text-sm text-muted-foreground">
         Add a payment method in WhatsApp Manager, in INR, or replies stop after Meta&apos;s free tier.

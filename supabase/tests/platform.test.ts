@@ -1,6 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { GET as healthCheck } from "@/app/api/health/route";
-import { estimatedPaise } from "@/features/platform/usage";
 import { drain } from "@/features/whatsapp/worker";
 import { addDays, istToIso, todayIst } from "@/lib/time";
 import { phoneOf, setUpWhatsApp, type Fixture } from "./chat";
@@ -122,7 +121,6 @@ describe("platform", () => {
     const rows = data!.filter((r) => r.clinic_id === f.clinic);
     expect(rows.find((r) => r.category === "service")!.messages).toBeGreaterThan(0);
     // 100 marketing messages at 0.86 rupees plus 18% GST.
-    expect(estimatedPaise("marketing", 100)).toBe(10148);
   });
 
   it("shows health and a connection without any secret or patient detail", async () => {
