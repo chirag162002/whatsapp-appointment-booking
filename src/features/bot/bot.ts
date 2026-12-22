@@ -65,6 +65,11 @@ const WORDS: Record<string, string> = {
   language: "language", "भाषा": "language",
 };
 
+/** Anyone who writes these is told where to get help now; the chat is not watched. */
+const URGENT = /emergency|urgent|ambulance|इमरजेंसी|आपातकाल|एम्बुलेंस/i;
+/** Upcoming visits one phone number may hold, so nobody can fill the diary. */
+export const MAX_UPCOMING = 6;
+
 /** Which choices make sense at which step. Menu and language work anywhere. */
 const ACCEPTS: Record<string, Step[]> = {
   agree: ["consent"], decline: ["consent"],
@@ -117,6 +122,9 @@ class Turn {
     // STOP and START work whatever else is happening.
     if (word === "stop") return this.stop();
     if (word === "start") return this.start();
+    if (input.kind === "text" && URGENT.test(input.text)) {
+      return this.send(text(this.say("emergency", { phone: await this.phone() })));
+    }
 
     if (input.kind === "media") {
       if (!this.state.mediaWarned) this.send(text(this.say("media.warning")));
@@ -356,7 +364,21 @@ class Turn {
   private async begin(purpose: "book" | "family") {
     const draft: Draft = { purpose };
     if (purpose === "family") return this.askName(draft);
+    if (await this.full()) {
+      return this.send(text(this.say("limit.reached", { phone: await this.phone() })));
+    }
     return this.next(draft);
+  }
+
+  private async full() {
+    const { count, error } = await this.db
+      .from("appointments")
+      .select("id, patients!inner(contact_id)", { count: "exact", head: true })
+      .eq("patients.contact_id", this.chat.contact.id)
+      .eq("status", "booked")
+      .gte("start_at", new Date().toISOString());
+    if (error) throw error;
+    return (count ?? 0) >= MAX_UPCOMING;
   }
 
   private askName(draft: Draft) {

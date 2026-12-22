@@ -1,4 +1,5 @@
 // The job runner: handles saved events, then sends what is waiting.
+import { whatsappMode } from "@/lib/env";
 import * as Sentry from "@sentry/nextjs";
 import { must, type Db } from "@/features/bot/data";
 import { preview, type Language } from "@/features/bot/replies";
@@ -119,8 +120,9 @@ async function handleMessage(db: Db, event: Event, message: Inbound) {
         clinic_id: clinicId,
         conversation_id: conversation.id,
         direction: "in",
-        payload: message as unknown as NonNullable<Json>,
-        body,
+        // Typed words may hold health details, so real chats do not keep them.
+        payload: { type: message.type },
+        body: input.kind === "text" && whatsappMode() === "meta" ? "(typed message, not kept)" : body,
         dedupe_key: `in:${message.id}`,
         wa_message_id: message.id,
         status: "received",

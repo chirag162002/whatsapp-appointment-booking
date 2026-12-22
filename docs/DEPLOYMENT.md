@@ -17,30 +17,29 @@ Both Supabase projects are in `ap-south-1`. Vercel functions run in `bom1` (`ver
 |---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | no | |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | no | Client key |
-| `SUPABASE_SECRET_KEY` | yes | Webhooks, jobs, platform |
+| `SUPABASE_SECRET_KEY` | yes | Webhooks, jobs, setup |
 | `APP_URL` | no | Links and callbacks |
 | `ENCRYPTION_KEYS` | yes | Versioned AES keys |
 | `JOBS_SECRET` | yes | Cron to job runner (also stored in Supabase Vault for Cron) |
 | `FLOW_TOKEN_SECRET` | yes | Signs Flow tokens |
-| `META_APP_ID`, `NEXT_PUBLIC_META_APP_ID`, `NEXT_PUBLIC_META_CONFIG_ID` | no | Embedded Signup |
-| `META_APP_SECRET` | yes | Signature check, token exchange |
+| `META_APP_SECRET` | yes | Signature check |
 | `META_VERIFY_TOKEN` | yes | Webhook setup |
 | `META_GRAPH_VERSION` | no | `v27.0` |
 | `FLOW_PRIVATE_KEY`, `FLOW_PRIVATE_KEY_PASSPHRASE` | yes | Flow decryption |
 | `WHATSAPP_MODE` | no | `simulator` or `meta`; build fails if production uses simulator |
 | `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT` | no | Error reporting |
 | `SENTRY_AUTH_TOKEN` | yes | Source map upload |
-| `SUPABASE_DB_URL` | yes | Local tests only |
+| `SUPABASE_DB_URL` | yes | Local tests and `clinic:setup` |
 
 | `SENDING_PAUSED` | no | `true` holds all outgoing messages |
 
 ## First setup of a cloud project
-- Authentication settings: turn **off** new sign-ups, set minimum password length 10, and check that authenticator-app (TOTP) factors are enabled.
-- After the migrations, confirm that a password-only session of a user with two-step sign-in gets `MFA_REQUIRED` from the API.
-- Lost authenticator: check who is asking, then `npm run admin:reset-mfa -- <email>`.
-- Create the first platform admin: `npm run admin:create -- <email>` with that project's values in `.env.local`.
+One clinic per installation. Before selling, see [SALE_CHECKLIST.md](SALE_CHECKLIST.md).
+- Authentication settings: turn **off** new sign-ups and set the minimum password length to 10.
+- Apply migrations with `npx supabase db push`.
+- Create the clinic and its login: `npm run clinic:setup -- <email> "<name>" <phone>` with that project's values in `.env.local`.
 
-Razorpay keys are per clinic, stored encrypted in the database. `.env.example` lists names only.
+`.env.example` lists names only.
 
 ## WhatsApp setup (each cloud project)
 1. Set the variables above. Locally `npm run env:local` makes the secrets; in the cloud make new ones.
@@ -50,7 +49,7 @@ Razorpay keys are per clinic, stored encrypted in the database. `.env.example` l
    select vault.create_secret('the same value as JOBS_SECRET', 'jobs_secret');
    ```
    Without these, messages are only handled right after a webhook or a staff action: reminders, retries and monitoring never run.
-Embedded Signup needs a Facebook Login for Business configuration set to **v4**; its ID is `NEXT_PUBLIC_META_CONFIG_ID`.
+Then the clinic owner pastes the WhatsApp account ID, phone number ID and permanent token under Settings, WhatsApp.
 
 3. In the Meta app, set the webhook to `<APP_URL>/api/webhooks/whatsapp` with `META_VERIFY_TOKEN`, and subscribe to `messages` and `message_template_status_update`.
 4. Optional booking form: create a 2048-bit key and set it as `FLOW_PRIVATE_KEY`, then connect (or reconnect) the number.

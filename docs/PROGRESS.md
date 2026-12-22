@@ -1,6 +1,6 @@
 # Progress
 
-**Next step:** you check the simplified app, then set up the Meta WhatsApp account.
+**Next step:** work through [SALE_CHECKLIST.md](SALE_CHECKLIST.md).
 
 ## Simplified to one clinic (2026-12-22, your decision)
 The product is now WhatsApp booking and a dashboard for **one clinic**. Where the older sections and docs below differ, this section is right.
@@ -16,13 +16,18 @@ Choices made while cutting:
 - A message that did not reach a patient still shows on every screen with their number, so someone can phone them.
 - "Talk to staff" in the chat became "Call the clinic": there is no inbox to reply from.
 - WhatsApp is connected by pasting three values from Meta.
-- **Your side:** there is no screen to export or erase a patient's data. Such requests (DPDP) must be handled by hand in the database.
+- The owner can download or erase a patient's data from the patient page.
 
 ### Verify
 1. Start Docker, then `npx supabase start` and `npx supabase migration up`.
 2. `npm run clinic:setup -- you@example.com "Your Clinic" 9876543210`, then open the printed link and set a password.
 3. `npm run dev`, sign in, add a doctor, a service and timings under Settings.
 4. Open `/dev/simulator`, send "Hi" and book. The booking appears on Today.
+
+## Ready to sell: security and policy (2026-12-22)
+Added: privacy and terms pages (English, Hindi), privacy contact, patient data download and erase, typed chat text no longer kept, emergency reply (112), limit of 6 upcoming bookings per number, extra security headers. Migration 011. Findings and known gaps: [SECURITY_COMPLIANCE.md](SECURITY_COMPLIANCE.md). Draft agreements: `docs/legal/`.
+
+Verify: Settings, Clinic (save a privacy contact, open both pages); a patient's page (download, erase a test patient); in the simulator send "emergency".
 
 ## Glass look (2026-12-22, from your reference picture)
 White and blue glass, a top menu instead of the sidebar, and on Today a month to pick a day and the day's doctors. Today has a Day view (the list with buttons) and a Week view (a grid by hour, at your request); Day is the default because that is where patients are marked Arrived and Done. Only the top bar and pop-ups blur, to avoid the lag of the first glass try.

@@ -137,14 +137,14 @@ isOneToOne: false
                   ]
                 },"clinics": {
                   Row: {
-                    "cancel_cutoff_min": number,"created_at": string,"hold_minutes": number,"id": string,"last_receipt_no": number,"name": string,"pay_mode": string,"remind_24h": boolean,"remind_2h": boolean,"slug": string,"status": Database["public"]['Enums']["clinic_status"],"timezone": string,"updated_at": string
+                    "cancel_cutoff_min": number,"created_at": string,"hold_minutes": number,"id": string,"last_receipt_no": number,"name": string,"pay_mode": string,"privacy_contact": string,"remind_24h": boolean,"remind_2h": boolean,"slug": string,"status": Database["public"]['Enums']["clinic_status"],"timezone": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "cancel_cutoff_min"?: number,"created_at"?: string,"hold_minutes"?: number,"id"?: string,"last_receipt_no"?: number,"name": string,"pay_mode"?: string,"remind_24h"?: boolean,"remind_2h"?: boolean,"slug": string,"status"?: Database["public"]['Enums']["clinic_status"],"timezone"?: string,"updated_at"?: string
+                    "cancel_cutoff_min"?: number,"created_at"?: string,"hold_minutes"?: number,"id"?: string,"last_receipt_no"?: number,"name": string,"pay_mode"?: string,"privacy_contact"?: string,"remind_24h"?: boolean,"remind_2h"?: boolean,"slug": string,"status"?: Database["public"]['Enums']["clinic_status"],"timezone"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "cancel_cutoff_min"?: number,"created_at"?: string,"hold_minutes"?: number,"id"?: string,"last_receipt_no"?: number,"name"?: string,"pay_mode"?: string,"remind_24h"?: boolean,"remind_2h"?: boolean,"slug"?: string,"status"?: Database["public"]['Enums']["clinic_status"],"timezone"?: string,"updated_at"?: string
+                    "cancel_cutoff_min"?: number,"created_at"?: string,"hold_minutes"?: number,"id"?: string,"last_receipt_no"?: number,"name"?: string,"pay_mode"?: string,"privacy_contact"?: string,"remind_24h"?: boolean,"remind_2h"?: boolean,"slug"?: string,"status"?: Database["public"]['Enums']["clinic_status"],"timezone"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -1050,7 +1050,7 @@ isOneToOne: true
                            },
 "public_clinic":
 { Args: { "p_slug": string }; Returns: {
-              "name": string,"phone": string
+              "address": string,"name": string,"phone": string,"privacy_contact": string
             }[]
                            },
 "queue_health":
@@ -1126,6 +1126,9 @@ isOneToOne: true
                            },
 "set_member_branches":
 { Args: { "p_branches": (string)[],"p_membership": string }; Returns: undefined
+                           },
+"set_privacy_contact":
+{ Args: { "p_clinic": string,"p_contact": string }; Returns: undefined
                            },
 "set_subscription":
 { Args: { "p_clinic": string,"p_plan": string }; Returns: undefined

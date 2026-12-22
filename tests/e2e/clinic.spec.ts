@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { randomInt } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { fitsTheScreen, readyClinic, signIn } from "./helpers";
 
 test("desk books a walk-in and marks them done", async ({ page }) => {
@@ -37,6 +38,16 @@ test("desk books a walk-in and marks them done", async ({ page }) => {
   await page.getByRole("link", { name: "Asha Verma" }).click();
   await expect(page.getByText("Appointment messages: agreed")).toBeVisible();
   await fitsTheScreen(page);
+
+  // The patient asks for their data, then to be forgotten.
+  await page.getByText("Patient data requests").click();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download their data" }).click();
+  expect(await readFile(await (await download).path(), "utf8")).toContain("Asha Verma");
+  await page.getByRole("checkbox", { name: /cannot be undone/ }).check();
+  await page.getByRole("button", { name: "Erase their data" }).click();
+  await expect(page).toHaveURL(/\/patients$/);
+  await expect(page.getByRole("main")).not.toContainText("Asha Verma");
 });
 
 test("a patient books on WhatsApp and the clinic sees it", async ({ page, browser }) => {
@@ -87,5 +98,7 @@ test("a patient books on WhatsApp and the clinic sees it", async ({ page, browse
   const visitor = await browser.newPage();
   await visitor.goto(link);
   await expect(visitor.getByRole("heading", { name: /Privacy notice/ })).toBeVisible();
+  await visitor.getByRole("link", { name: "Booking terms" }).click();
+  await expect(visitor.getByRole("heading", { name: /Booking terms/ })).toBeVisible();
   await visitor.close();
 });

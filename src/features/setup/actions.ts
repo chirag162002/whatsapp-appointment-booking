@@ -58,6 +58,16 @@ export async function saveBranch(_: ActionState, form: FormData): Promise<Action
   return error ? fromDbError(error) : done();
 }
 
+const privacy = z.object({ contact: z.string().trim().min(3).max(200) });
+
+export async function savePrivacyContact(_: ActionState, form: FormData): Promise<ActionState> {
+  const parsed = privacy.safeParse(Object.fromEntries(form));
+  if (!parsed.success) return failure("Enter who patients should contact.");
+  const { clinicId, supabase } = await owner();
+  const { error } = await supabase.rpc("set_privacy_contact", { p_clinic: clinicId, p_contact: parsed.data.contact });
+  return error ? fromDbError(error) : done();
+}
+
 const service = z.object({
   id: optionalId,
   nameEn: z.string().trim().min(2).max(80),

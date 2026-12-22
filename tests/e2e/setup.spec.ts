@@ -14,8 +14,8 @@ test("owner sets up a clinic and sees the right slots", async ({ page }) => {
   await signIn(page, (await createClinicOwner()).email);
 
   await page.goto("/settings/branches");
-  await page.getByLabel("Name").fill("MG Road");
-  await page.getByLabel("Phone").fill("080 4000 1234");
+  await page.getByLabel("Name", { exact: true }).fill("MG Road");
+  await page.getByLabel("Phone", { exact: true }).fill("080 4000 1234");
   await page.getByRole("button", { name: "Add address" }).click();
   await expect(page.locator("summary", { hasText: "MG Road" })).toBeVisible();
 

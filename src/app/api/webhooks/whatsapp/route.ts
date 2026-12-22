@@ -1,6 +1,7 @@
 import { after } from "next/server";
 import { storeWebhook } from "@/features/whatsapp/webhook";
 import { drain } from "@/features/whatsapp/worker";
+import { sameText } from "@/lib/crypto";
 import { createAdminClient } from "@/lib/db/admin";
 import { serverEnv } from "@/lib/env";
 import { validSignature } from "@/lib/whatsapp/client";
@@ -12,7 +13,7 @@ export function GET(request: Request) {
   const query = new URL(request.url).searchParams;
   const ok =
     query.get("hub.mode") === "subscribe" &&
-    query.get("hub.verify_token") === serverEnv("META_VERIFY_TOKEN");
+    sameText(query.get("hub.verify_token") ?? "", serverEnv("META_VERIFY_TOKEN"));
   return ok
     ? new Response(query.get("hub.challenge"))
     : new Response("Forbidden", { status: 403 });

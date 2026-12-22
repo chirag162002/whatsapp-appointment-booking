@@ -14,6 +14,7 @@ One clinic, one login. Every screen works at 360 px.
 | Sign in | `/login` | Wrong password, deactivated |
 | Accept invite / set password | `/invite` | Link expired or used |
 | Privacy notice | `/c/{clinic}/privacy` | en/hi |
+| Booking terms | `/c/{clinic}/terms` | en/hi |
 
 ## Clinic
 | Screen | Path | Contents |
@@ -22,7 +23,7 @@ One clinic, one login. Every screen works at 360 px.
 | Add booking | `/book` | Find or add the patient, doctor, service, date, time, walk-in |
 | Appointment | `/appointments/{id}` | Details, history, reschedule, cancel |
 | Patients | `/patients` | Search by name or phone |
-| Patient | `/patients/{id}` | Family, visits, agreement to messages, edit, book |
+| Patient | `/patients/{id}` | Family, visits, agreement to messages, edit, book; owner: download or erase data |
 | Settings | `/settings/...` | Clinic address and phone, doctors, services and fees, timings and holidays, WhatsApp |
 
 A banner on every screen lists patients a message did not reach.

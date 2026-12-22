@@ -11,9 +11,12 @@ const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   // Not "no-referrer": that makes browsers send "Origin: null" on our own form posts.
   { key: "Referrer-Policy", value: "same-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
 ];
 
 const nextConfig: NextConfig = {
+  // Do not tell visitors which software serves them.
+  poweredByHeader: false,
   // Local invite links use 127.0.0.1; without this the dev server blocks its scripts.
   allowedDevOrigins: ["127.0.0.1"],
   // CLAUDE.md is written by hand; stop Next.js generating AGENTS.md.

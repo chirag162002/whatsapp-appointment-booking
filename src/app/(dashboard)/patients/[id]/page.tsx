@@ -4,6 +4,7 @@ import { z } from "zod";
 import { ActionForm } from "@/components/action-form";
 import { STATUS_LABELS } from "@/features/desk/queries";
 import { recordConsent } from "@/features/patients/actions";
+import { DataControls } from "@/features/patients/data-controls";
 import { PatientForm } from "@/features/patients/patient-form";
 import { requireMember } from "@/lib/auth";
 import { createClient } from "@/lib/db/server";
@@ -134,6 +135,8 @@ export default async function PatientPage({ params }: PageProps<"/patients/[id]"
           />
         </details>
       )}
+
+      {membership.role === "owner" && <DataControls patientId={id} />}
     </div>
   );
 }

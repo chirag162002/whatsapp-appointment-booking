@@ -1,10 +1,10 @@
 {
   "language.ask": "Choose your language.\nअपनी भाषा चुनें।",
-  "consent.ask": "We will use your name and number only to manage your appointments at {clinic}. Privacy notice: {link}",
+  "consent.ask": "This is an automated booking assistant for {clinic}. In an emergency call 112. We use your name and number only to manage your appointments. Privacy notice: {link}",
   "consent.agree": "Agree",
   "consent.no": "No",
   "consent.declined": "Understood. To book, please call the clinic: {phone}",
-  "menu.body": "{clinic}\nHow can we help?",
+  "menu.body": "{clinic}\nHow can we help? In an emergency call 112.",
   "menu.button": "Options",
   "menu.book": "Book",
   "menu.mine": "My appointments",
@@ -70,5 +70,7 @@
   "confirm.thanks": "Thank you. See you then.",
   "expired": "That option has expired.",
   "unavailable": "Booking on WhatsApp is not available right now. Please call {phone}",
-  "problem": "Something did not work. Please try again."
+  "problem": "Something did not work. Please try again.",
+  "emergency": "This chat cannot help in an emergency. Call 112 or go to the nearest hospital now. Clinic: {phone}",
+  "limit.reached": "This number already has several upcoming appointments. To book more, please call the clinic: {phone}"
 }
