@@ -50,10 +50,13 @@ export default async function BookPage({ searchParams }: PageProps<"/book">) {
   if (!patient) {
     const q = String(params.q ?? "");
     const matches = q ? await searchPatients(clinicId, q, 10) : [];
+    // "Walk-in" has to survive finding or adding the patient.
+    const walking = params.walkin === "true";
     return (
       <div className="flex max-w-3xl flex-col gap-4">
         <h1 className="text-2xl font-bold tracking-tight">New booking</h1>
         <form className="flex gap-2">
+          {walking && <input type="hidden" name="walkin" value="true" />}
           <Input name="q" aria-label="Find patient" placeholder="Name or phone" defaultValue={q} />
           <Button type="submit" variant="outline">
             Find
@@ -63,7 +66,7 @@ export default async function BookPage({ searchParams }: PageProps<"/book">) {
         <ul aria-label="Matches" className="divide-y text-sm">
           {matches.map((m) => (
             <li key={m.id} className="py-2">
-              <Link href={`/book?patient=${m.id}`} className="underline">
+              <Link href={`/book?patient=${m.id}${walking ? "&walkin=true" : ""}`} className="underline">
                 {m.name}
               </Link>{" "}
               <span className="text-muted-foreground">{m.contacts.phone}</span>
@@ -72,7 +75,7 @@ export default async function BookPage({ searchParams }: PageProps<"/book">) {
         </ul>
         <section className="surface p-4">
           <h2 className="mb-3 text-base font-bold">New patient</h2>
-          <PatientForm next="book" />
+          <PatientForm next="book" walkIn={walking} />
         </section>
       </div>
     );
@@ -111,7 +114,7 @@ export default async function BookPage({ searchParams }: PageProps<"/book">) {
       <p className="text-sm">
         {patient.name} · {patient.contacts.phone}{" "}
         {!old && (
-          <Link href="/book" className="underline">
+          <Link href={walkIn ? "/book?walkin=true" : "/book"} className="underline">
             Change patient
           </Link>
         )}

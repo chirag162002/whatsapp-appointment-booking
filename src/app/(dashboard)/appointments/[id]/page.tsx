@@ -36,7 +36,7 @@ export default async function AppointmentPage({
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-2xl font-bold tracking-tight">Appointment</h1>
-      {justBooked && (
+      {justBooked && (a.status === "booked" || a.status === "checked_in") && (
         <p role="alert" className="rounded-md bg-muted px-3 py-2 text-sm">
           Booked.
         </p>

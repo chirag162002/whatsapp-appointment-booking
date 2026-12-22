@@ -6,16 +6,15 @@ import { fitsTheScreen, readyClinic, signIn } from "./helpers";
 test("desk books a walk-in and marks them done", async ({ page }) => {
   await signIn(page, await readyClinic());
 
-  await page.goto("/book");
+  await page.goto("/book?walkin=true");
   await page.getByLabel("Patient name").fill("Asha Verma");
   await page.getByLabel("Mobile number").fill("98765 43210");
   await page.getByLabel(/Agreed to appointment messages/).check();
   await page.getByRole("button", { name: "Add patient" }).click();
   await expect(page.getByText("Asha Verma · +919876543210")).toBeVisible();
-  await page.getByLabel("Walk-in (here now)").check();
-  await page.getByRole("button", { name: "Show times" }).click();
-  await expect(page).toHaveURL(/walkin=true/);
-  await page.getByRole("radio").first().check();
+  // Still a walk-in after adding the patient, with the next free time picked.
+  await expect(page.getByLabel("Walk-in (here now)")).toBeChecked();
+  await expect(page.getByRole("radio").first()).toBeChecked();
   await fitsTheScreen(page);
   await page.getByRole("button", { name: "Book", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Appointment" })).toBeVisible();

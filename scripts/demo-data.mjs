@@ -37,6 +37,12 @@ for (const name of ["Dr Meera Iyer", "Dr Arjun Nair"]) {
   const doctor = await id("insert into public.doctors (clinic_id, display_name) values ($1, $2)", [clinic, name]);
   await db.query("insert into public.doctor_branches values ($1, $2, $3)", [clinic, doctor, branch]);
   await db.query("insert into public.doctor_services values ($1, $2, $3, null)", [clinic, doctor, service]);
+  // Open every day, so booking can be tried from the desk and the chat.
+  await db.query(
+    `insert into public.schedules (clinic_id, doctor_id, branch_id, weekday, start_time, end_time, slot_min)
+     select $1, $2, $3, d, '09:00', '20:00', 15 from generate_series(0, 6) d`,
+    [clinic, doctor, branch],
+  );
   doctors.push(doctor);
 }
 

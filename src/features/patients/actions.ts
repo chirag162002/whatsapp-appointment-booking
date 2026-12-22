@@ -28,6 +28,7 @@ const patient = z.object({
   guardian: checkbox,
   messages: checkbox,
   next: z.enum(["book", "profile"]),
+  walkin: checkbox,
 });
 
 export async function savePatient(_: ActionState, form: FormData): Promise<ActionState> {
@@ -58,7 +59,7 @@ export async function savePatient(_: ActionState, form: FormData): Promise<Actio
     if (consent.error) return fromDbError(consent.error);
   }
   revalidatePath("/", "layout");
-  if (!p.id) redirect(p.next === "book" ? `/book?patient=${id}` : `/patients/${id}`);
+  if (!p.id) redirect(p.next === "book" ? `/book?patient=${id}${p.walkin ? "&walkin=true" : ""}` : `/patients/${id}`);
   return success("Saved.");
 }
 

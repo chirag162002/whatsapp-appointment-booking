@@ -5,6 +5,7 @@ import { savePatient } from "./actions";
 
 type Props = {
   next: "book" | "profile";
+  walkIn?: boolean;
   patient?: {
     id: string;
     name: string;
@@ -15,10 +16,11 @@ type Props = {
   };
 };
 
-export function PatientForm({ next, patient }: Props) {
+export function PatientForm({ next, walkIn, patient }: Props) {
   return (
     <ActionForm action={savePatient} submit={patient ? "Save" : "Add patient"}>
       <input type="hidden" name="next" value={next} />
+      {walkIn && <input type="hidden" name="walkin" value="true" />}
       {patient && <input type="hidden" name="id" value={patient.id} />}
       <Field label="Patient name" name="name" defaultValue={patient?.name} required />
       <Field
