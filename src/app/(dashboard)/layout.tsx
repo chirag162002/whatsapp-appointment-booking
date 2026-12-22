@@ -35,7 +35,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
     <Shell items={items} search={<PatientSearch />} account={viewer.email} signOut={signOut} clinicName={membership.clinics.name}>
       <OfflineBanner />
       {desk && <MessageAlerts clinicId={membership.clinic_id} />}
-      <main className="screen mx-auto flex max-w-[1100px] flex-col gap-3 p-3 wide:gap-4 wide:p-5">{children}</main>
+      <main className="screen mx-auto flex max-w-[1240px] flex-col gap-3 p-3 wide:gap-4 wide:p-5">{children}</main>
     </Shell>
   );
 }

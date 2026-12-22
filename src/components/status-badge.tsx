@@ -12,7 +12,7 @@ const TONE: Partial<Record<Status, string>> = {
 export function StatusBadge({ status }: { status: Status }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-sm bg-current/10 px-2 py-0.5 text-[13px] font-medium ${TONE[status] ?? "text-cancelled"}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-current/10 px-2.5 py-0.5 text-[13px] font-medium ${TONE[status] ?? "text-cancelled"}`}
     >
       <span aria-hidden className="size-1.5 rounded-full bg-current" />
       {STATUS_LABELS[status]}

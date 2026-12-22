@@ -6,9 +6,18 @@ import { formatTime } from "@/lib/time";
 import type { Row } from "./queries";
 import { MoveButton } from "./quick-actions";
 
+/** Each state has its own tint, so the day can be read at a glance. */
+const CARD: Partial<Record<Row["status"], string>> = {
+  booked: "border-booked/25 bg-blue-soft/45",
+  checked_in: "border-checked-in/30 bg-amber-soft/45",
+  with_doctor: "border-with-doctor/25 bg-violet-soft/45",
+  completed: "border-completed/25 bg-green-soft/45",
+  no_show: "border-no-show/25 bg-red-soft/45",
+};
+
 export function Panel({ title, count, children }: { title: string; count?: number; children: ReactNode }) {
   return (
-    <section aria-label={title} className="surface rounded-lg">
+    <section aria-label={title} className="surface">
       <h2 className="flex items-center gap-2 border-b px-4 py-2.5 text-sm font-semibold">
         {title}
         {count !== undefined && <span className="font-normal text-muted-foreground">{count}</span>}
@@ -42,12 +51,12 @@ function Actions({ row, late }: { row: Row; late: boolean }) {
 
 export function Rows({ rows, now }: { rows: Row[]; now: number }) {
   return (
-    <ul className="divide-y">
+    <ul className="flex flex-col gap-2 p-2.5">
       {rows.map((row) => {
         const late = row.status === "booked" && Date.parse(row.start_at) + row.delay_min * 60_000 < now;
         return (
-          <li key={row.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5">
-            <span className="w-[4.5rem] shrink-0 whitespace-nowrap text-sm font-semibold">
+          <li key={row.id} className={`flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border px-3.5 py-2.5 ${CARD[row.status] ?? ""}`}>
+            <span className="w-[4.5rem] shrink-0 whitespace-nowrap text-sm font-semibold text-primary">
               {row.mode === "token" ? `#${row.token_no}` : formatTime(row.start_at)}
             </span>
             {/* Both lines are the link, so it is big enough to tap. */}

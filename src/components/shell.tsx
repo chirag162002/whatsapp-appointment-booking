@@ -1,17 +1,15 @@
 "use client";
 
-// Navy sidebar (icons only under 1200px), top bar, and bottom navigation on phones.
+// A floating glass bar with the menu as pills, and a bottom bar on phones.
 import { Dialog } from "@base-ui/react/dialog";
 import { Menu } from "@base-ui/react/menu";
 import {
-  Building2, CalendarPlus, ChevronDown, Home, Settings, Users, type LucideIcon,
+  CalendarPlus, ChevronDown, Home, Settings, Users, type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
-
-export const PRODUCT = "Clinic bookings";
 
 const ICONS: Record<string, LucideIcon> = {
   Today: Home,
@@ -31,93 +29,18 @@ type Props = {
   children: ReactNode;
 };
 
-const link =
-  "flex min-h-10 items-center gap-3 max-md:min-h-11 rounded-md px-3 text-sm transition-colors duration-150 hover:bg-white/12";
-const on = "bg-[#0b5cd5] font-semibold hover:bg-[#0b5cd5]";
+const pill =
+  "flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-5 text-sm font-medium transition-colors duration-150";
+const on = "bg-linear-to-r from-primary to-primary-bright text-primary-foreground shadow-md shadow-primary/25";
+const off = "bg-muted/60 hover:bg-muted";
 
 const isHere = (path: string, href: string) =>
   href === "/" ? path === href : path === href || path.startsWith(`${href}/`);
 const holds = (path: string, item: NavItem) => (item.more ?? [["", item.href]]).some(([, href]) => isHere(path, href!));
 
-function NavLink({ item, compact, onGo }: { item: NavItem; compact?: boolean; onGo?: () => void }) {
-  const path = usePathname();
-  const Icon = ICONS[item.label] ?? Home;
-  const active = holds(path, item);
-  return (
-    <Link
-      href={item.href}
-      onClick={onGo}
-      title={item.label}
-      aria-current={active ? "page" : undefined}
-      className={`${link} ${active ? on : "text-white/85"} ${compact ? "max-wide:justify-center max-wide:px-0" : ""}`}
-    >
-      <Icon aria-hidden className="size-5 shrink-0" />
-      <span className={compact ? "max-wide:sr-only" : ""}>{item.label}</span>
-    </Link>
-  );
-}
-
-function Group({ item, onGo }: { item: NavItem; onGo?: () => void }) {
-  const path = usePathname();
-  const [open, setOpen] = useState(holds(path, item));
-  const Icon = ICONS[item.label] ?? Home;
-  return (
-    <details open={open} onToggle={(e) => setOpen(e.currentTarget.open)} className="group">
-      <summary className={`${link} cursor-pointer list-none text-white/85`}>
-        <Icon aria-hidden className="size-5" />
-        {item.label}
-        <ChevronDown aria-hidden className="ml-auto size-4 group-open:rotate-180" />
-      </summary>
-      <div className="ml-6 flex flex-col">
-        {item.more!.map(([label, href]) => (
-          <Link
-            key={href}
-            href={href}
-            onClick={onGo}
-            aria-current={isHere(path, href) ? "page" : undefined}
-            className={`${link} min-h-9 text-sm max-md:min-h-11 ${isHere(path, href) ? on : "text-white/80"}`}
-          >
-            {label}
-          </Link>
-        ))}
-      </div>
-    </details>
-  );
-}
-
-function Sidebar({ items }: { items: NavItem[] }) {
-  return (
-    <aside className="surface-navy sticky top-0 flex h-screen flex-col gap-4 p-3 max-md:hidden">
-      <p className="flex h-12 shrink-0 items-center gap-2.5 px-1 text-base font-bold max-wide:justify-center">
-        <span className="grid size-9 shrink-0 place-items-center rounded-md bg-[#0b5cd5]">
-          <CalendarPlus aria-hidden className="size-5" />
-        </span>
-        <span className="max-wide:sr-only">{PRODUCT}</span>
-      </p>
-      <nav aria-label="Main" className="flex min-h-0 flex-col gap-1 overflow-y-auto">
-        {items.map((item) =>
-          item.more ? (
-            <div key={item.label}>
-              <div className="max-wide:hidden">
-                <Group item={item} />
-              </div>
-              <div className="wide:hidden">
-                <NavLink item={item} compact />
-              </div>
-            </div>
-          ) : (
-            <NavLink key={item.label} item={item} compact />
-          ),
-        )}
-      </nav>
-    </aside>
-  );
-}
-
-const trigger =
-  "flex h-11 items-center gap-2 rounded-md px-2 text-sm font-medium transition-colors hover:bg-muted sm:px-3";
+const trigger = "flex h-11 cursor-pointer items-center gap-2 rounded-full px-1 text-sm font-medium transition-colors hover:bg-muted";
 const row =
-  "flex min-h-10 w-full cursor-pointer items-center rounded-sm px-3 text-left outline-none data-highlighted:bg-muted";
+  "flex min-h-10 w-full cursor-pointer items-center rounded-md px-3 text-left outline-none data-highlighted:bg-muted";
 
 function Dropdown({ label, button, children }: { label: string; button: ReactNode; children: ReactNode }) {
   return (
@@ -134,31 +57,70 @@ function Dropdown({ label, button, children }: { label: string; button: ReactNod
   );
 }
 
-function TopBar({ search, clinicName, account, signOut }: Omit<Props, "items" | "children">) {
+function Tabs({ items }: { items: NavItem[] }) {
+  const path = usePathname();
   return (
-    <header className="sticky top-0 z-20 flex h-14 items-center gap-1 border-b border-border bg-card px-2 sm:gap-3 sm:px-4 wide:px-6">
-      <p className="flex shrink-0 items-center gap-2 px-2 text-sm font-medium">
-        <Building2 aria-hidden className="size-5 shrink-0 text-primary" />
-        <span className="truncate max-lg:sr-only">{clinicName}</span>
-      </p>
-      <div className="flex min-w-0 flex-1 justify-center">{search}</div>
-      <ThemeToggle />
-      <Dropdown
-        label="Your account"
-        button={
-          <>
-            <span className="grid size-9 place-items-center rounded-full bg-[#0b2554] text-xs font-semibold text-white">
+    <nav aria-label="Main" className="flex flex-1 justify-center gap-2 max-md:hidden">
+      {items.map((item) => {
+        const look = `${pill} ${holds(path, item) ? on : off}`;
+        if (!item.more) {
+          return (
+            <Link key={item.label} href={item.href} aria-current={holds(path, item) ? "page" : undefined} className={look}>
+              {item.label}
+            </Link>
+          );
+        }
+        return (
+          <Menu.Root key={item.label}>
+            <Menu.Trigger className={look}>
+              {item.label}
+              <ChevronDown aria-hidden className="size-4" />
+            </Menu.Trigger>
+            <Menu.Portal>
+              <Menu.Positioner sideOffset={8} className="z-40">
+                <Menu.Popup className="surface-overlay min-w-56 rounded-lg p-1.5 text-sm outline-none">
+                  {item.more.map(([label, href]) => (
+                    <Menu.LinkItem key={href} className={row} closeOnClick render={<Link href={href} />}>
+                      {label}
+                    </Menu.LinkItem>
+                  ))}
+                </Menu.Popup>
+              </Menu.Positioner>
+            </Menu.Portal>
+          </Menu.Root>
+        );
+      })}
+    </nav>
+  );
+}
+
+function TopBar({ items, search, clinicName, account, signOut }: Omit<Props, "children">) {
+  return (
+    <header className="sticky top-0 z-20 px-3 pt-3 wide:px-5">
+      <div className="surface-blur mx-auto flex min-h-16 max-w-[1240px] items-center gap-2 rounded-xl px-3 sm:gap-3 sm:px-4">
+        <Link href="/" className="flex min-h-11 min-w-0 items-center gap-2.5 text-base font-bold max-md:flex-1">
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-linear-to-br from-primary to-primary-bright text-primary-foreground">
+            <CalendarPlus aria-hidden className="size-5" />
+          </span>
+          <span className="truncate md:max-wide:sr-only md:max-w-80">{clinicName}</span>
+        </Link>
+        <Tabs items={items} />
+        {search}
+        <ThemeToggle />
+        <Dropdown
+          label="Your account"
+          button={
+            <span className="grid size-10 place-items-center rounded-full border-2 border-primary/30 bg-field text-xs font-semibold text-primary">
               {account.slice(0, 2).toUpperCase()}
             </span>
-            <ChevronDown aria-hidden className="size-4 max-sm:hidden" />
-          </>
-        }
-      >
-        <p className="truncate px-3 py-2 text-muted-foreground">{account}</p>
-        <Menu.Item className={row} onClick={() => void signOut()}>
-          Sign out
-        </Menu.Item>
-      </Dropdown>
+          }
+        >
+          <p className="truncate px-3 py-2 text-muted-foreground">{account}</p>
+          <Menu.Item className={row} onClick={() => void signOut()}>
+            Sign out
+          </Menu.Item>
+        </Dropdown>
+      </div>
     </header>
   );
 }
@@ -167,9 +129,9 @@ function BottomNav({ items }: { items: NavItem[] }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const tab =
-    "flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-[11px] text-white/85 aria-[current]:bg-[#0b5cd5] aria-[current]:font-semibold aria-[current]:text-white";
+    "flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-[11px] text-muted-foreground aria-[current]:bg-muted aria-[current]:font-semibold aria-[current]:text-primary";
   return (
-    <nav aria-label="Main tabs" className="surface-navy fixed inset-x-0 bottom-0 z-20 flex md:hidden">
+    <nav aria-label="Main tabs" className="surface-blur fixed inset-x-0 bottom-0 z-20 flex overflow-hidden rounded-t-lg md:hidden">
       {items.map((i) => {
         const Icon = ICONS[i.label] ?? Home;
         if (!i.more) {
@@ -187,8 +149,8 @@ function BottomNav({ items }: { items: NavItem[] }) {
               {i.label}
             </Dialog.Trigger>
             <Dialog.Portal>
-              <Dialog.Backdrop className="fixed inset-0 z-30 bg-[#0b2554]/40" />
-              <Dialog.Popup className="surface-navy fixed inset-x-0 bottom-0 z-40 flex max-h-[80vh] flex-col overflow-y-auto rounded-t-xl p-3 outline-none">
+              <Dialog.Backdrop className="fixed inset-0 z-30 bg-black/30" />
+              <Dialog.Popup className="surface-overlay fixed inset-x-0 bottom-0 z-40 flex max-h-[80vh] flex-col overflow-y-auto rounded-t-xl p-3 outline-none">
                 <Dialog.Title className="sr-only">{i.label}</Dialog.Title>
                 {i.more.map(([label, href]) => (
                   <Link
@@ -196,7 +158,7 @@ function BottomNav({ items }: { items: NavItem[] }) {
                     href={href}
                     onClick={() => setOpen(false)}
                     aria-current={isHere(path, href) ? "page" : undefined}
-                    className={`${link} ${isHere(path, href) ? on : "text-white/85"}`}
+                    className={`${pill} justify-center ${isHere(path, href) ? on : ""}`}
                   >
                     {label}
                   </Link>
@@ -210,15 +172,12 @@ function BottomNav({ items }: { items: NavItem[] }) {
   );
 }
 
-export function Shell({ items, children, ...top }: Props) {
+export function Shell({ children, ...top }: Props) {
   return (
-    <div className="min-h-screen md:grid md:grid-cols-[76px_minmax(0,1fr)] wide:grid-cols-[240px_minmax(0,1fr)]">
-      <Sidebar items={items} />
-      <div className="min-w-0 max-md:pb-16">
-        <TopBar {...top} />
-        {children}
-      </div>
-      <BottomNav items={items} />
+    <div className="min-h-screen max-md:pb-16">
+      <TopBar {...top} />
+      {children}
+      <BottomNav items={top.items} />
     </div>
   );
 }

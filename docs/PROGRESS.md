@@ -12,7 +12,7 @@ The product is now WhatsApp booking and a dashboard for **one clinic**. Where th
 Choices made while cutting:
 - The code is deleted and stays in Git history (last full version: `06c0e7e`). Database tables are left in place, unused, so nothing is lost and it can be undone.
 - One new migration (010) lets a patient go from Arrived straight to Done.
-- Today has a date box, the only way to look at other days now.
+- Today has a small month and arrows to look at other days.
 - A message that did not reach a patient still shows on every screen with their number, so someone can phone them.
 - "Talk to staff" in the chat became "Call the clinic": there is no inbox to reply from.
 - WhatsApp is connected by pasting three values from Meta.
@@ -23,6 +23,9 @@ Choices made while cutting:
 2. `npm run clinic:setup -- you@example.com "Your Clinic" 9876543210`, then open the printed link and set a password.
 3. `npm run dev`, sign in, add a doctor, a service and timings under Settings.
 4. Open `/dev/simulator`, send "Hi" and book. The booking appears on Today.
+
+## Glass look (2026-12-22, from your reference picture)
+White and blue glass, a top menu instead of the sidebar, and on Today a month to pick a day and the day's doctors. The reference's week calendar was not rebuilt; Today keeps its list. Only the top bar and pop-ups blur, to avoid the lag of the first glass try.
 
 ## Phases
 - [x] **0 Docs** (approved 2026-12-16)

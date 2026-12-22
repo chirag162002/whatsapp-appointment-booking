@@ -1,28 +1,27 @@
-# Design system (dashboard and platform admin)
+# Design system (dashboard)
 
-The layout follows the reference picture ([design-reference.webp](design-reference.webp)). The owner found the glass finish unprofessional and slow, and chose plain solid panels with the navy sidebar.
-
-The public website has its own rules (the design-taste-frontend skill). Nothing here applies to it.
+White and blue glass, after a reference picture the owner sent on 2026-12-22.
 
 **For:** a receptionist on an ordinary laptop all day, often interrupted, and a doctor checking the queue on a phone. Speed and clarity come before decoration.
 
-## Look: solid and quiet
-- Flat light grey page, white panels with a 1px border. No blur, gradients or decorative shapes. Light by default, whatever the system says; the theme button switches to dark and remembers it.
-- Solid navy sidebar. Shadows only on overlays.
-- No decorative banner or photo boxes: a page starts with its title.
+## Look: glass, white and blue
+- A soft blue background with see-through white panels, bright edges, soft shadows and large rounded corners.
+- **Blur only on the top bar, bottom bar and overlays.** Blurring every panel made scrolling lag, so keep it that way.
+- Pill buttons and menu; the primary action has a blue gradient.
+- Light by default; the theme button switches to a navy version and remembers it.
 
 ## Colour
 Tokens are in `src/app/globals.css`; each holds a light and a dark value.
 
 | Token | Use |
 |---|---|
-| `foreground` | Navy `#0B2554` text |
-| `primary` | `#0B5CD5`. Actions and selection only (dark theme: `#7FB0FF` with dark text) |
+| `foreground` | Navy text |
+| `primary` | `#1A4FD0`. Actions, selection and page titles (dark theme: `#8AB8FF` with dark text) |
 | `card`, `popover`, `field` | Panels, overlays, fields |
-| `blue-soft`, `green-soft`, `violet-soft` | Calendar blocks, icon tiles, tags |
+| `blue-soft`, `green-soft`, `violet-soft`, `amber-soft`, `red-soft` | Appointment tints, initials |
 | `destructive` | Destructive actions and errors |
 
-Calendar blocks take a steady colour per service (follow-ups lavender) and always name the service.
+Appointment rows are tinted by status.
 
 ### Status colours
 Always a text label and a dot, never colour alone.
@@ -49,7 +48,7 @@ Inter (English) and Noto Sans Devanagari (Hindi), self-hosted by Next.js. Tabula
 
 ## Space and shape
 - 4px grid. Panels pad 16px; rows 10 to 12px.
-- Radius: 8px panels, 6px controls, 4px tags.
+- Radius: 20px panels, pill buttons and tags, 12px fields.
 
 ## Icons
 Lucide. 16px in buttons and rows, 20px in navigation.
@@ -63,7 +62,7 @@ Lucide. 16px in buttons and rows, 20px in navigation.
 | Button | 36px high, 44px on phones. One primary per area |
 | Status badge | Dot and label |
 | Panel | `surface`: title row, list of rows. Never a panel inside a panel |
-| Shell | `components/shell.tsx`: sidebar, top bar (clinic, search, theme, notifications, account), bottom bar on phones |
+| Shell | `components/shell.tsx`: floating top bar (clinic, menu, search, theme, account), bottom bar on phones |
 | Row | Time or token, name, detail, status, one next action |
 | Undo bar | After a status change; 10 seconds |
 | Search | Ctrl/Cmd+K from anywhere; arrows and Enter |
@@ -71,5 +70,5 @@ Lucide. 16px in buttons and rows, 20px in navigation.
 ## Behaviour
 - Status changes are one click with **Undo**. Only destructive actions (cancel, erase, refund) ask first. Cancel is not undoable: the patient is told at once.
 - Every screen has loading, empty, error, offline and no-permission states.
-- Layouts work at 360, 768 and 1440px. Under 768px: bottom bar and the calendar opens on the day. Under 1200px: icon sidebar, and the appointment panel slides over.
+- Layouts work at 360, 768 and 1440px. Under 1024px the month and doctors move below the day's list. Under 768px: bottom bar.
 - WCAG 2.2 AA: 4.5:1 text contrast, visible focus ring, every input labelled.

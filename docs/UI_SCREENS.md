@@ -18,7 +18,7 @@ One clinic, one login. Every screen works at 360 px.
 ## Clinic
 | Screen | Path | Contents |
 |---|---|---|
-| Today | `/` | Arrived, Booked and Finished lists with counts; Arrived, Done and No-show buttons with undo; date box for other days; Walk-in |
+| Today | `/` | Arrived, Booked and Finished lists with counts; Arrived, Done and No-show buttons with undo; month and arrows for other days, the day's doctors; Walk-in |
 | Add booking | `/book` | Find or add the patient, doctor, service, date, time, walk-in |
 | Appointment | `/appointments/{id}` | Details, history, reschedule, cancel |
 | Patients | `/patients` | Search by name or phone |

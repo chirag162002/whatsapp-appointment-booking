@@ -32,6 +32,8 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-field: var(--field);
+  --color-primary-bright: var(--primary-bright);
+  --color-glass-edge: var(--glass-edge);
   --color-booked: var(--booked);
   --color-checked-in: var(--checked-in);
   --color-with-doctor: var(--with-doctor);
@@ -43,27 +45,32 @@
   --color-violet-soft: var(--violet-soft);
   --color-red-soft: var(--red-soft);
   --color-amber-soft: var(--amber-soft);
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 10px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
 }
 
 :root {
   color-scheme: light;
-  --background: light-dark(#f5f7fa, #0d121c);
-  --foreground: light-dark(#14233f, #e6eaf2);
-  --card: light-dark(#ffffff, #151c2a);
-  --popover: light-dark(#ffffff, #1a2233);
-  --field: light-dark(#ffffff, #111826);
-  --muted: light-dark(#eef1f6, #1f2839);
-  --muted-foreground: light-dark(#55627a, #a3aec2);
-  --primary: light-dark(#0b5cd5, #7fb0ff);
+  --background: light-dark(#e8eefb, #0a1020);
+  --foreground: light-dark(#12234a, #e8edf8);
+  --card: light-dark(rgb(255 255 255 / 0.7), rgb(28 40 68 / 0.62));
+  --popover: light-dark(rgb(255 255 255 / 0.9), rgb(24 34 60 / 0.92));
+  --field: light-dark(rgb(255 255 255 / 0.88), rgb(12 19 36 / 0.7));
+  --muted: light-dark(rgb(37 99 235 / 0.08), rgb(127 176 255 / 0.12));
+  --muted-foreground: light-dark(#4d5b7a, #a9b5ce);
+  --primary: light-dark(#1a4fd0, #8ab8ff);
   --primary-foreground: light-dark(#ffffff, #071a3d);
+  --primary-bright: light-dark(#2f6ce5, #a9cbff);
+  --glass-edge: light-dark(rgb(255 255 255 / 0.95), rgb(190 212 255 / 0.18));
+  --glass-shadow: light-dark(rgb(31 72 160 / 0.1), rgb(0 0 0 / 0.35));
+  --glow-a: light-dark(#bcd3ff, #17357a);
+  --glow-b: light-dark(#d3e8ff, #0f2a5c);
   --destructive: light-dark(#b42318, #fca5a0);
-  --border: light-dark(#e2e6ee, #273146);
+  --border: light-dark(rgb(40 80 170 / 0.13), rgb(160 190 255 / 0.16));
   --input: light-dark(#7f8aa3, #5c6a87);
-  --ring: light-dark(#0b5cd5, #7fb0ff);
+  --ring: light-dark(#1a4fd0, #8ab8ff);
   --booked: light-dark(#0b3f94, #a9caff);
   --checked-in: light-dark(#8a4b06, #fcd34d);
   --with-doctor: light-dark(#3b2a85, #c3b5fd);
@@ -90,7 +97,19 @@
     font-variant-numeric: tabular-nums;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply text-foreground;
+  }
+  /* The colour behind the glass. A fixed layer painted once, so scrolling stays smooth. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(60rem 40rem at 8% -5%, var(--glow-a), transparent 70%),
+      radial-gradient(50rem 45rem at 105% 30%, var(--glow-b), transparent 70%),
+      radial-gradient(55rem 40rem at 35% 115%, var(--glow-a), transparent 70%),
+      var(--background);
   }
   :focus-visible {
     outline: 2px solid var(--ring);
@@ -115,29 +134,39 @@
   }
 }
 
+/* Glass without blur: a see-through panel with a bright edge. Blurring every
+   panel made scrolling lag, so only the top bar and overlays blur. */
 @utility surface {
   background-color: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 20px;
+  box-shadow: 0 8px 28px var(--glass-shadow);
+}
+
+@utility surface-blur {
+  background-color: var(--card);
+  border: 1px solid var(--glass-edge);
+  box-shadow: 0 8px 28px var(--glass-shadow);
+  backdrop-filter: blur(14px) saturate(1.4);
 }
 
 @utility surface-overlay {
   background-color: var(--popover);
-  border: 1px solid var(--border);
-  box-shadow: 0 12px 32px rgb(10 20 40 / 0.18);
-}
-
-@utility surface-navy {
-  color: #ffffff;
-  background-color: #0b2554;
+  border: 1px solid var(--glass-edge);
+  box-shadow: 0 16px 40px rgb(10 30 80 / 0.22);
+  backdrop-filter: blur(18px);
 }
 
 /* Lists and detail tables of the working screens get their own panel. */
 @layer components {
+  .screen h1 {
+    color: var(--primary);
+  }
   .screen :is(ul.divide-y, ol.divide-y, dl.grid) {
     background-color: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 8px;
+    border: 1px solid var(--glass-edge);
+    border-radius: 20px;
+    box-shadow: 0 8px 28px var(--glass-shadow);
     padding-inline: 1rem;
   }
   .screen dl.grid {
@@ -147,6 +176,7 @@
   .screen .surface :is(ul.divide-y, ol.divide-y, dl.grid) {
     background: transparent;
     border: 0;
+    box-shadow: none;
     padding: 0;
   }
   .screen :is(ul, ol):empty {

@@ -68,10 +68,10 @@ export function PatientSearch({ find = findPatients, onPick, label = "Search pat
 
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger className="flex h-9 max-w-md min-w-0 flex-1 items-center gap-2 rounded-md border bg-field px-3 text-sm text-muted-foreground max-md:min-h-11">
+      <Dialog.Trigger aria-label="Find a patient"
+        title={label}
+        className="flex size-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border bg-field text-sm text-muted-foreground">
         <Search aria-hidden className="size-4 shrink-0" />
-        <span className="truncate">{label}</span>
-        <kbd className="ml-auto rounded-sm border px-1.5 font-sans text-xs max-md:hidden">Ctrl K</kbd>
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-30 bg-black/30" />
