@@ -3,6 +3,7 @@
 import { ActionForm } from "@/components/action-form";
 import { createClient } from "@/lib/db/server";
 import { markHandled } from "./actions";
+import { alertText } from "./alert-text";
 
 const CHANGES = ["cancelled", "delay", "rescheduled"] as const;
 
@@ -12,7 +13,7 @@ export async function MessageAlerts({ clinicId }: { clinicId: string }) {
     supabase.from("whatsapp_accounts").select("status").eq("clinic_id", clinicId).maybeSingle(),
     supabase
       .from("messages")
-      .select("id, conversations(contacts(phone))")
+      .select("id, kind, appointments(start_at, patients(name)), conversations(contacts(phone, patients(name)))")
       .eq("clinic_id", clinicId)
       .in("status", ["failed", "unknown"])
       .is("handled_at", null)
@@ -20,7 +21,7 @@ export async function MessageAlerts({ clinicId }: { clinicId: string }) {
       .limit(10),
     supabase
       .from("notices")
-      .select("id, contacts(phone)")
+      .select("id, kind, problem, appointments(start_at, patients(name)), contacts(phone, patients(name))")
       .eq("clinic_id", clinicId)
       .in("kind", [...CHANGES])
       .not("problem", "is", null)
@@ -31,8 +32,27 @@ export async function MessageAlerts({ clinicId }: { clinicId: string }) {
   if (failed.error) throw failed.error;
   if (unsent.error) throw unsent.error;
   const calls = [
-    ...failed.data.map((m) => ({ key: "message", id: m.id, phone: m.conversations?.contacts?.phone })),
-    ...unsent.data.map((n) => ({ key: "notice", id: n.id, phone: n.contacts?.phone })),
+    ...failed.data.map((m) => ({
+      key: "message",
+      id: m.id,
+      phone: m.conversations?.contacts?.phone,
+      ...alertText({
+        kind: m.kind,
+        appointment: m.appointments,
+        family: m.conversations?.contacts?.patients ?? [],
+      }),
+    })),
+    ...unsent.data.map((n) => ({
+      key: "notice",
+      id: n.id,
+      phone: n.contacts?.phone,
+      ...alertText({
+        kind: n.kind,
+        problem: n.problem,
+        appointment: n.appointments,
+        family: n.contacts?.patients ?? [],
+      }),
+    })),
   ];
 
   return (
@@ -48,7 +68,10 @@ export async function MessageAlerts({ clinicId }: { clinicId: string }) {
           <ul>
             {calls.map((c) => (
               <li key={`${c.key}${c.id}`} className="flex items-center gap-3 py-1">
-                <span>{c.phone ?? "No phone number shared"}</span>
+                <span>
+                  <strong>{c.name}</strong> · {c.phone ?? "No phone number shared"}
+                  <span className="block text-muted-foreground">{c.reason}</span>
+                </span>
                 <ActionForm action={markHandled} submit="Done" variant="outline">
                   <input type="hidden" name={c.key} value={c.id} />
                 </ActionForm>

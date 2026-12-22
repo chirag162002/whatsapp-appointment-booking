@@ -25,7 +25,7 @@ Choices made while cutting:
 4. Open `/dev/simulator`, send "Hi" and book. The booking appears on Today.
 
 ## End-to-end test (2026-12-22)
-All checks passed (193 unit and database, 6 browser) and every screen and the chat (English, Hindi) were used by hand on the simulator. Fixed: "Walk-in" was lost after finding or adding a patient; "Booked." stayed on a cancelled appointment; demo data had no opening hours. Left as is: the "Please phone" list shows only a number; the bot stops replying after 30 messages to one patient in an hour.
+All checks passed (193 unit and database, 6 browser) and every screen and the chat (English, Hindi) were used by hand on the simulator. Fixed: "Walk-in" was lost after finding or adding a patient; "Booked." stayed on a cancelled appointment; demo data had no opening hours. The "Please phone" list now shows the name and reason. Left as is: the bot stops replying after 30 messages to one patient in an hour.
 
 ## Ready to sell: security and policy (2026-12-22)
 Added: privacy and terms pages (English, Hindi), privacy contact, patient data download and erase, typed chat text no longer kept, emergency reply (112), limit of 6 upcoming bookings per number, extra security headers. Migration 011. Findings and known gaps: [SECURITY_COMPLIANCE.md](SECURITY_COMPLIANCE.md). Draft agreements: `docs/legal/`.
