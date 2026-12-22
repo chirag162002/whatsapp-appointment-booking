@@ -16,7 +16,7 @@ The software passes its tests with a simulator. **It has never run on the intern
 
 ## 3. Hosting
 - [ ] Supabase project in Mumbai on a paid plan. The free plan pauses quiet projects and has no automatic backups. Pro is listed at about $25 a month ([pricing](https://supabase.com/pricing)).
-- [ ] Vercel Pro, about $20 a month ([pricing](https://vercel.com/pricing)). As far as I know the free Hobby plan is for non-commercial use only; confirm in Vercel's terms.
+- [ ] Vercel Pro, about $20 a month ([pricing](https://vercel.com/pricing)). The free Hobby plan is only for "personal or non-commercial use" ([Vercel terms, section 4](https://vercel.com/legal/terms)), so it cannot be used for a paying clinic.
 - [ ] A domain name
 - [ ] Sentry project with email alerts, and an uptime monitor on `/api/health`
 - [ ] Follow [DEPLOYMENT.md](DEPLOYMENT.md): turn off sign-ups, set the variables and the two Vault secrets (without them no reminders go out).
