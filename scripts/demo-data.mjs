@@ -93,9 +93,9 @@ for (const [name, doctor, minutes, status] of day) {
   const end = new Date(start.getTime() + 15 * 60_000);
   await db.query(
     `insert into public.appointments (clinic_id, branch_id, doctor_id, service_id, patient_id,
-       start_at, end_at, block_end_at, mode, seat, status, source, fee_paise, delay_min)
-     values ($1, $2, $3, $4, $5, $6, $7, $7, 'slot', 1, $8, 'phone', 50000, $9)`,
-    [clinic, branch, doctors[doctor], service, patient, start, end, status, doctor === 1 && status === "booked" && Math.abs(minutes) < 180 ? 20 : 0],
+       start_at, end_at, block_end_at, mode, seat, status, source, fee_paise)
+     values ($1, $2, $3, $4, $5, $6, $7, $7, 'slot', 1, $8, 'phone', 50000)`,
+    [clinic, branch, doctors[doctor], service, patient, start, end, status],
   );
 }
 await db.end();
