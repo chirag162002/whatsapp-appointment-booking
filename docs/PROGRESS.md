@@ -10,7 +10,7 @@ The product is now WhatsApp booking and a dashboard for **one clinic**. Where th
 **Removed:** many clinics and the platform admin, online payments, subscription billing, broadcasts, reports, follow-ups, the chat inbox, staff roles, two-step sign-in, the audit and privacy screens, the queue and calendar screens, patient merge, CSV export, Meta's Embedded Signup.
 
 Choices made while cutting:
-- The code is deleted and stays in Git history (last full version: `06c0e7e`). Database tables are left in place, unused, so nothing is lost and it can be undone.
+- The code is deleted and stays in Git history (last full version: `0b0f2af`). Database tables are left in place, unused, so nothing is lost and it can be undone.
 - One new migration (010) lets a patient go from Arrived straight to Done.
 - Today has a small month and arrows to look at other days.
 - A message that did not reach a patient still shows on every screen with their number, so someone can phone them.
